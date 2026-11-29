@@ -249,6 +249,7 @@
       nightTimerMinutesInput: 1,
       nightTimerRemainingSeconds: 0,
       nightTimerRunning: false,
+      roomTimer: null,
       resetArmed: false,
       banner: null
     };
@@ -260,6 +261,20 @@
       var mins = Math.floor(clamped / 60);
       var secs = clamped % 60;
       return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function buildRoomTimerPayload() {
+      var remaining = Math.max(0, Math.floor(Number(state.nightTimerRemainingSeconds || 0)));
+      var running = Boolean(state.nightTimerRunning && remaining > 0);
+      var payload = {
+        timerRunning: running,
+        timerEndAt: running ? (Date.now() + remaining * 1000) : 0,
+        timerRemainingSec: remaining,
+        timerLabel: state.nightTimerEnabled ? 'Conto alla rovescia per La Notte' : 'Timer disattivato',
+        updatedAt: Date.now()
+      };
+      state.roomTimer = payload;
+      return payload;
     }
 
     function getRoomRef() {
@@ -372,6 +387,10 @@
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
       if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
 
+      if (data.roomTimer && typeof data.roomTimer === 'object') {
+        state.roomTimer = Object.assign({}, data.roomTimer);
+      }
+
       var activeList = getActivePlayers();
       if (!state.tvKillTarget && activeList.length > 0) {
         state.tvKillTarget = activeList[0].name;
@@ -406,12 +425,16 @@
         cur.tvRevealTick = state.tvRevealTick;
         cur.masterChat = state.masterChat;
         cur.traitorChat = state.traitorChat;
+        if (state.roomTimer) cur.roomTimer = state.roomTimer;
         cur.updatedAt = Date.now();
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
     }
 
     async function pushRoomUpdate(extra) {
+      if (extra && extra.roomTimer) {
+        state.roomTimer = extra.roomTimer;
+      }
       saveLocal();
       var ref = getRoomRef();
       if (!ref) return;
@@ -436,8 +459,25 @@
           tvRevealTick: state.tvRevealTick,
           masterChat: state.masterChat,
           traitorChat: state.traitorChat,
+          roomTimer: state.roomTimer || buildRoomTimerPayload(),
           updatedAt: Date.now()
         }, extra || {}), { merge: true });
+        state.syncStatus = 'Cloud Firestore attivo';
+      } catch (_e) {
+        state.syncStatus = 'Locale (controlla regole Firestore)';
+      }
+    }
+
+    async function syncRoomTimerOnly() {
+      var payload = buildRoomTimerPayload();
+      saveLocal();
+      var ref = getRoomRef();
+      if (!ref) return;
+      try {
+        await setDoc(ref, {
+          roomTimer: payload,
+          updatedAt: Date.now()
+        }, { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
         state.syncStatus = 'Locale (controlla regole Firestore)';
@@ -457,11 +497,14 @@
           'Ricorda ai giocatori di usare i poteri: l’Assassino può uccidere al massimo 1 persona a notte (convalida morte durante La Notte; prima di ogni Notte, eccetto la prima, c’è il Tavolo Ovale).',
         type: 'info'
       };
-      await pushRoomUpdate({ phaseIndex: state.phaseIndex });
+      await pushRoomUpdate({
+        phaseIndex: state.phaseIndex,
+        roomTimer: buildRoomTimerPayload()
+      });
       render();
     }
 
-    window.toggleNightTimerOption = function (checked) {
+    window.toggleNightTimerOption = async function (checked) {
       state.nightTimerEnabled = Boolean(checked);
       if (!state.nightTimerEnabled) {
         state.nightTimerRunning = false;
@@ -471,18 +514,24 @@
           nightTimerInterval = null;
         }
       }
+      await syncRoomTimerOnly();
       render();
     };
 
-    window.setNightTimerMinutes = function (val) {
+    window.setNightTimerMinutes = async function (val) {
       var parsed = parseFloat(val);
       if (isNaN(parsed) || parsed <= 0) parsed = 1;
       state.nightTimerMinutesInput = Math.max(0.25, Math.min(60, parsed));
+      if (!state.nightTimerRunning) {
+        state.nightTimerRemainingSeconds = Math.round(state.nightTimerMinutesInput * 60);
+        await syncRoomTimerOnly();
+        render();
+      }
     };
 
-    window.startNightCountdown = function () {
+    window.startNightCountdown = async function () {
       if (!state.nightTimerEnabled) {
-        enterNightPhaseNow(false);
+        await enterNightPhaseNow(false);
         return;
       }
       var mins = Math.max(0.25, Math.min(60, Number(state.nightTimerMinutesInput || 1)));
@@ -494,6 +543,7 @@
         text: 'Timer notte avviato (' + formatSecondsAsMmSs(secs) + '): allo scadere partirà La Notte. Ricorda ai giocatori di usare i poteri!',
         type: 'info'
       };
+      await syncRoomTimerOnly();
       render();
       nightTimerInterval = setInterval(async function () {
         if (!state.nightTimerRunning) return;
@@ -506,13 +556,14 @@
       }, 1000);
     };
 
-    window.stopNightCountdown = function () {
+    window.stopNightCountdown = async function () {
       state.nightTimerRunning = false;
       state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
         clearInterval(nightTimerInterval);
         nightTimerInterval = null;
       }
+      await syncRoomTimerOnly();
       render();
     };
 
@@ -604,6 +655,12 @@
       state.cycleCount = 1;
       state.ovalActive = false;
       state.ovalRoundCount = 0;
+      state.nightTimerRunning = false;
+      state.nightTimerRemainingSeconds = 0;
+      if (nightTimerInterval) {
+        clearInterval(nightTimerInterval);
+        nightTimerInterval = null;
+      }
       state.tvMode = 'idle';
       state.tvKillTarget = state.players[0] ? state.players[0].name : '';
       state.tvExileTarget = state.players[0] ? state.players[0].name : '';
@@ -619,7 +676,8 @@
 
       await pushRoomUpdate({
         ovalSessionActive: false,
-        ovalTableOpen: false
+        ovalTableOpen: false,
+        roomTimer: buildRoomTimerPayload()
       });
       render();
     };
