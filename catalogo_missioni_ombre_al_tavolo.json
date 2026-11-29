@@ -1,218 +1,366 @@
 {
-  "game": "Ombre al Tavolo",
-  "version": "2.0",
   "missions": [
     {
-      "id": "TRD-C01",
+      "number": 1,
       "faction": "Traditori",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
       "title": "Sguardo d’Intesa",
+      "desc": "Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo."
+    },
+    {
+      "number": 2,
+      "faction": "Traditori",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Sfioramento Mirato",
+      "desc": "Entra in contatto fisico leggero o passa un oggetto in modo naturale."
+    },
+    {
+      "number": 3,
+      "faction": "Traditori",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Appoggio Silenzioso",
+      "desc": "Avvicinati o siediti accanto a un altro giocatore durante la discussione."
+    },
+    {
+      "number": 4,
+      "faction": "Traditori",
       "type": "Contatto",
       "repeatable": true,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Incrocia lo sguardo di un altro giocatore per almeno 2 secondi mentre qualcuno parla, senza sorridere in modo plateale."
+      "title": "Brindisi Sottovoce",
+      "desc": "Fai tintinnare il bicchiere o tocca quello di un altro giocatore senza attirare sospetti."
     },
     {
-      "id": "TRD-C02",
+      "number": 5,
       "faction": "Traditori",
-      "title": "Passaggio Discreto",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Passaggio d’Ombra",
+      "desc": "Fai arrivare un oggetto o un biglietto/segno a un altro giocatore in modo discreto."
+    },
+    {
+      "number": 6,
+      "faction": "Traditori",
       "type": "Contatto",
       "repeatable": true,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Passa o porgi un oggetto o una bevanda a un altro giocatore in modo naturale durante il turno."
+      "title": "Mano sul Tavolo",
+      "desc": "Appoggia la mano o l’avambraccio vicino a quelli di un altro giocatore."
     },
     {
-      "id": "TRD-C03",
+      "number": 7,
       "faction": "Traditori",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "title": "Parola Chiave",
+      "desc": "Pronuncia una parola concordata nel corso del turno in modo naturale."
+    },
+    {
+      "number": 8,
+      "faction": "Traditori",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Cambio di Fronte",
+      "desc": "Rispondi a un’accusa ribaltando il tema del discorso."
+    },
+    {
+      "number": 9,
+      "faction": "Traditori",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Alleanza di Facciata",
+      "desc": "Difendi pubblicamente la proposta di un altro giocatore per guadagnare credito."
+    },
+    {
+      "number": 10,
+      "faction": "Traditori",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
       "title": "Spalla a Spalla",
-      "type": "Contatto",
-      "repeatable": true,
-      "difficulty": "normal",
-      "points": 1,
-      "desc": "Avvicinati o orienta il busto verso un giocatore specifico durante una discussione accesa."
+      "desc": "Spostati accanto a un giocatore che sta per votare e scambia due parole a bassa voce."
     },
     {
-      "id": "TRD-C04",
+      "number": 11,
       "faction": "Traditori",
-      "title": "Tocca e Ritrai",
-      "type": "Contatto",
-      "repeatable": true,
-      "difficulty": "normal",
-      "points": 1,
-      "desc": "Sfiora brevemente l’avambraccio o la spalla di un altro giocatore per sottolineare una frase."
-    },
-    {
-      "id": "TRD-C05",
-      "faction": "Traditori",
-      "title": "Appoggio Laterale",
-      "type": "Contatto",
-      "repeatable": false,
-      "difficulty": "easy",
-      "points": 1,
-      "desc": "Sostieni apertamente la proposta di un giocatore in una singola occasione senza difenderlo a oltranza."
-    },
-    {
-      "id": "TRD-V06",
-      "faction": "Traditori",
-      "title": "Eco di Parola",
       "type": "Verbale",
       "repeatable": false,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Ripeti una parola insolita pronunciata poco prima da un altro giocatore nella stessa frase."
+      "title": "Semina il Dubbio",
+      "desc": "Sottolinea un’incertezza su un giocatore senza accusarlo apertamente."
     },
     {
-      "id": "TRD-R07",
+      "number": 12,
       "faction": "Traditori",
-      "title": "Finta Incertezza",
       "type": "Risposta",
       "repeatable": false,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Rispondi a una domanda diretta mostrando esitazione prima di dare la tua risposta."
+      "title": "Sorriso Inaspettato",
+      "desc": "Reagisci a un momento teso del tavolo con un sorriso calmo e spiazzante."
     },
 
     {
-      "id": "FED-V01",
+      "number": 13,
       "faction": "Fedeli",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
       "title": "Domanda Diretta",
+      "desc": "Fai una domanda diretta su un fatto avvenuto durante il turno."
+    },
+    {
+      "number": 14,
+      "faction": "Fedeli",
       "type": "Verbale",
       "repeatable": true,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Rivolgi una domanda chiara e diretta a un altro giocatore su ciò che ha detto o fatto."
-    },
-    {
-      "id": "FED-V02",
-      "faction": "Fedeli",
       "title": "Sintesi al Tavolo",
-      "type": "Verbale",
-      "repeatable": true,
-      "difficulty": "easy",
-      "points": 1,
-      "desc": "Riassumi in una breve frase i punti principali emersi fino a quel momento nella discussione."
+      "desc": "Riassumi a voce alta i punti principali emersi nella discussione."
     },
     {
-      "id": "FED-V03",
+      "number": 15,
       "faction": "Fedeli",
-      "title": "Richiesta di Coerenza",
       "type": "Verbale",
       "repeatable": true,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Chiedi a un giocatore di chiarire un possibile contrasto tra due affermazioni del turno."
+      "title": "Richiamo alla Prova",
+      "desc": "Chiedi a qualcuno di motivare con un esempio la propria posizione."
     },
     {
-      "id": "FED-V04",
+      "number": 16,
       "faction": "Fedeli",
-      "title": "Appello alla Calma",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "title": "Appello al Voto",
+      "desc": "Invita chi ha parlato poco a esprimere un parere prima della decisione."
+    },
+    {
+      "number": 17,
+      "faction": "Fedeli",
       "type": "Verbale",
       "repeatable": true,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Invita il tavolo a fare ordine o a procedere con metodo durante una fase confusa."
+      "title": "Punto d’Ascolto",
+      "desc": "Ripeti una frase chiave detta da un altro giocatore per verificarne il senso."
     },
     {
-      "id": "FED-V05",
+      "number": 18,
       "faction": "Fedeli",
-      "title": "Conferma Esplicita",
       "type": "Verbale",
-      "repeatable": false,
+      "repeatable": true,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Dichiara esplicitamente a voce alta con chi sei d’accordo in quel momento e perché."
+      "title": "Chiamata in Causa",
+      "desc": "Chiedi espressamente a un giocatore su chi ricada il suo sospetto principale."
     },
     {
-      "id": "FED-C06",
+      "number": 19,
       "faction": "Fedeli",
-      "title": "Sguardo di Verifica",
       "type": "Contatto",
       "repeatable": false,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Mantieni il contatto visivo con l’interlocutore mentre gli poni una domanda chiave."
+      "title": "Confronto Aperto",
+      "desc": "Rivolgiti apertamente a un giocatore mantenendo il contatto visivo mentre parli."
     },
     {
-      "id": "FED-R07",
+      "number": 20,
       "faction": "Fedeli",
-      "title": "Risposta Puntuale",
       "type": "Risposta",
       "repeatable": false,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Rispondi a un’obiezione rivolta a te entrando subito nel merito senza divagare."
+      "title": "Replica Pronta",
+      "desc": "Replica prontamente a una frase rivolta a te senza esitare."
+    },
+    {
+      "number": 21,
+      "faction": "Fedeli",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Verifica d’Incoerenza",
+      "desc": "Fai notare una discrepanza tra due affermazioni fatte al tavolo."
+    },
+    {
+      "number": 22,
+      "faction": "Fedeli",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "title": "Riepilogo dei Sospetti",
+      "desc": "Elenca i nomi più discussi del turno spiegando il motivo per ciascuno."
+    },
+    {
+      "number": 23,
+      "faction": "Fedeli",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Difesa Argomentata",
+      "desc": "Difendi la tua posizione portando almeno due elementi concreti del gioco."
+    },
+    {
+      "number": 24,
+      "faction": "Fedeli",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Stretta di Mano d’Intesa",
+      "desc": "Stringi la mano o batti il pugno con un giocatore con cui concordi sul turno."
     },
 
     {
-      "id": "NEU-R01",
+      "number": 25,
       "faction": "Neutro",
-      "title": "Risposta Misurata",
       "type": "Risposta",
       "repeatable": true,
-      "difficulty": "easy",
+      "difficulty": "normal",
       "points": 1,
-      "desc": "Rispondi a una provocazione o a una battuta mantenendo un tono calmo e distaccato."
+      "title": "Replica Misurata",
+      "desc": "Rispondi a una provocazione mantenendo un tono calmo e neutro."
     },
     {
-      "id": "NEU-R02",
+      "number": 26,
       "faction": "Neutro",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
       "title": "Controdomanda",
+      "desc": "Rispondi a una domanda ponendone un’altra allo stesso interlocutore."
+    },
+    {
+      "number": 27,
+      "faction": "Neutro",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Chiarimento Rapido",
+      "desc": "Chiarisci subito un malinteso sollevato da un altro partecipante."
+    },
+    {
+      "number": 28,
+      "faction": "Neutro",
       "type": "Risposta",
       "repeatable": true,
       "difficulty": "easy",
       "points": 1,
-      "desc": "Rispondi a una domanda ponendo a tua volta una domanda allo stesso giocatore."
+      "title": "Chiusura in Sospeso",
+      "desc": "Rispondi lasciando volutamente aperta la tua reale posizione."
     },
     {
-      "id": "NEU-R03",
+      "number": 29,
       "faction": "Neutro",
-      "title": "Replica Equilibrata",
+      "type": "Risposta",
+      "difficulty": "normal",
+      "repeatable": true,
+      "points": 1,
+      "title": "Rilancio Laterale",
+      "desc": "Rispondi spostando l’attenzione su un dettaglio marginale ma reale."
+    },
+    {
+      "number": 30,
+      "faction": "Neutro",
       "type": "Risposta",
       "repeatable": true,
-      "difficulty": "normal",
+      "difficulty": "easy",
       "points": 1,
-      "desc": "Rispondi a un commento facendo notare un aspetto che non favorisce né Fedeli né Traditori."
+      "title": "Risposta Sospesa",
+      "desc": "Prendi tempo prima di rispondere a una domanda diretta chiedendo di riformularla."
     },
     {
-      "id": "NEU-R04",
+      "number": 31,
       "faction": "Neutro",
-      "title": "Chiarimento Rapido",
-      "type": "Risposta",
-      "repeatable": true,
-      "difficulty": "normal",
-      "points": 1,
-      "desc": "Reagisci subito a un fraintendimento che ti riguarda spiegando la tua posizione in breve."
-    },
-    {
-      "id": "NEU-R05",
-      "faction": "Neutro",
-      "title": "Risposta Rimandata",
-      "type": "Risposta",
-      "repeatable": false,
-      "difficulty": "normal",
-      "points": 1,
-      "desc": "Rispondi a una sollecitazione dicendo che valuterai meglio prima di pronunciarti."
-    },
-    {
-      "id": "NEU-V06",
-      "faction": "Neutro",
-      "title": "Nota Imparziale",
       "type": "Verbale",
       "repeatable": false,
-      "difficulty": "easy",
+      "difficulty": "normal",
       "points": 1,
-      "desc": "Fai un’osservazione sul clima del tavolo senza schierarti da nessuna parte."
+      "title": "Osservazione Neutrale",
+      "desc": "Esprimi un commento imparziale senza schierarti con nessuna fazione."
     },
     {
-      "id": "NEU-C07",
+      "number": 32,
       "faction": "Neutro",
-      "title": "Cenno d’Ascolto",
       "type": "Contatto",
       "repeatable": false,
       "difficulty": "normal",
       "points": 1,
-      "desc": "Annui visibilmente con il capo mentre un altro giocatore espone il proprio ragionamento."
+      "title": "Cenno d’Ascolto",
+      "desc": "Mostra ascolto con un cenno del capo mentre qualcuno espone la sua tesi."
+    },
+    {
+      "number": 33,
+      "faction": "Neutro",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Mediazione Fredda",
+      "desc": "Riporta la calma tra due giocatori in disaccordo senza prendere partito."
+    },
+    {
+      "number": 34,
+      "faction": "Neutro",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "title": "Concessione Parziale",
+      "desc": "Riconosci un punto valido a un giocatore senza però sposarne la conclusione."
+    },
+    {
+      "number": 35,
+      "faction": "Neutro",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Bilancio del Turno",
+      "desc": "Fai un’osservazione distaccata su come si è svolta la discussione finora."
+    },
+    {
+      "number": 36,
+      "faction": "Neutro",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "title": "Sguardo Equidistante",
+      "desc": "Rivolgi uno sguardo sereno sia a chi accusa sia a chi si difende nello stesso scambio."
     }
   ]
 }
