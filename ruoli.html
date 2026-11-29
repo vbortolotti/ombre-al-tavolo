@@ -109,6 +109,14 @@
       gap: 8px;
     }
 
+    .rule-note {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(229, 184, 92, 0.3);
+      font-size: 12px;
+      color: var(--gold);
+    }
+
     .rule-box {
       background: var(--bg);
       border: 1px solid rgba(229, 184, 92, 0.35);
@@ -135,49 +143,54 @@
         key: 'assassino',
         name: 'Assassino',
         faction: 'Traditori',
-        summary: 'Può designare/uccidere in qualsiasi momento, ma può uccidere solo una persona a notte e l’eliminazione effettiva avviene durante la convalida della morte nella fase "La Notte". Se è presente il Traditore Segreto, indica 2 bersagli. Se l’Assassino viene buttato fuori, il Sabotatore diventa il nuovo Assassino.'
+        summary: 'Spendendo punti missione, usa "Uccidi" per selezionare 1 giocatore da eliminare durante "La Notte". Se in partita è presente il Traditore Segreto, l’Assassino deve selezionare 2 giocatori e spetta al Traditore Segreto decidere quale dei due far morire.',
+        rule: 'Regola speciale: se l’Assassino viene eliminato o esiliato, il Sabotatore diventa il nuovo Assassino (oppure l’ultimo Traditore Segreto rimasto).'
       },
       {
         key: 'sabotatore',
         name: 'Sabotatore',
         faction: 'Traditori',
-        summary: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui il nuovo Assassino (e per il Cacciatore è valido sia come Sabotatore sia come Assassino).'
+        summary: 'Spendendo punti missione, usa "Sabota" per selezionare uno o più giocatori da sabotare nel turno.',
+        rule: 'Regola speciale: il giocatore sabotato non sa di esserlo; quando proverà ad attivare il proprio potere, il potere non si attiverà e andrà comunque perso. Se l’Assassino dovesse uscire, il Sabotatore diventa lui l’Assassino.'
       },
       {
         key: 'traditore_segreto',
         name: 'Traditore Segreto',
         faction: 'Traditori',
-        summary: 'Conosce i Traditori (ma non viene mai mostrato a loro), decide quale dei 2 bersagli dell’Assassino eliminare e possiede anche il potere del Sabotatore.'
+        summary: 'Conosce i Traditori (ma non viene mai mostrato a loro). Riceve un avviso quando l’Assassino seleziona i 2 bersagli e decide quale dei due deve morire. Possiede inoltre il tasto "Sabota" come il Sabotatore.',
+        rule: 'Regola speciale: nel caso fosse l’ultimo Traditore rimasto in vita, diventa lui l’Assassino.'
       },
       {
         key: 'investigatore',
         name: 'Investigatore',
         faction: 'Fedeli',
-        summary: 'Acquisisce tutte le missioni dei Traditori (non solo quelle a bassa difficoltà), una per ogni volta che usa il potere.'
+        summary: 'Dispone del tasto "Taccuino" per consultare le missioni scoperte e del tasto "Indizio": spendendo punti missione, aggiorna il proprio taccuino rivelando una delle missioni dei Traditori.'
       },
       {
         key: 'guardia',
         name: 'Guardia',
         faction: 'Fedeli',
-        summary: 'Assegna uno Scudo Protettivo valido per 1 notte a un giocatore per difenderlo.'
+        summary: 'Spendendo punti missione, usa "Difendi" per selezionare uno o più giocatori a cui assegnare uno scudo temporaneo per la notte.',
+        rule: 'Regola speciale: lo scudo difende esclusivamente dall’attacco dell’Assassino e viene rimosso automaticamente al termine della notte.'
       },
       {
         key: 'martire',
         name: 'Martire',
         faction: 'Fedeli',
-        summary: 'Rileva un ruolo oppure assegna uno Scudo persistente. Se l’Assassino designa il giocatore protetto per ucciderlo, lo scudo del Martire sparisce.'
+        summary: 'È l’unico ruolo che non vede le proprie missioni, poiché ottiene punti quando subisce le missioni. Ha due pulsanti: "Difendi" (1 punto: assegna uno scudo che resta attivo anche nelle notti successive finché non blocca un attacco) e "Smaschera" (2 punti: seleziona un giocatore e ne rivela subito il ruolo).'
       },
       {
         key: 'mediatore',
         name: 'Mediatore',
         faction: 'Fedeli',
-        summary: 'Ha un voto extra (+1) durante le votazioni al Tavolo Ovale.'
+        summary: 'Non necessita di pulsanti attivi: nelle votazioni al Tavolo Ovale il suo voto vale +1.',
+        rule: 'Regola speciale: nel caso il Mediatore fosse al ballottaggio per uscire a pari voti con un altro giocatore, viene eliminato l’altro giocatore.'
       },
       {
         key: 'cacciatore',
         name: 'Cacciatore',
         faction: 'Neutro',
-        summary: 'Ha l’elenco di tutti i giocatori con i ruoli scoperti. Con "Informati" (spende 1 punto missione) apre l’elenco dei collaboratori/giocatori e, premendo, vede i ruoli attivi: se indovina esce verde, altrimenti rosso. Con "Uccidi" indica i ruoli di 3 giocatori (valgono anche i giocatori già morti). Se il Sabotatore è subentrato all’Assassino eliminato, vince sia che lo indichi come Sabotatore sia come Assassino.'
+        summary: 'Dispone del tasto "Taccuino" (mostra nome del giocatore verificato, ruolo scelto ed esito corretto/sbagliato) e del tasto "Indizio" (spendendo 1 punto missione, seleziona un giocatore e poi uno dei ruoli presenti in partita per sapere subito se è corretto oppure no). Con "Uccidi" vince indovinando i ruoli di 3 giocatori (anche morti).'
       }
     ];
 
@@ -247,6 +260,7 @@
               '<span class="badge badge-' + esc(r.faction) + '">' + esc(r.faction) + '</span>' +
             '</div>' +
             '<p class="subtext" style="color:#e5e7eb;margin:0;">' + esc(r.summary) + '</p>' +
+            (r.rule ? '<div class="rule-note">' + esc(r.rule) + '</div>' : '') +
           '</article>'
         );
       }).join('');
@@ -267,8 +281,8 @@
             '<div class="btn-row">' + navButtonsHtml + '</div>' +
           '</div>' +
           '<div class="rule-box">' +
-            '<span class="eyebrow" style="margin-bottom:4px;">Dinamica Chiave · Uccisione, "La Notte" e Tavolo Ovale</span>' +
-            '<p>L’<strong>Assassino</strong> può designare/uccidere in qualsiasi momento (ma <strong>una sola persona a notte</strong>), e l’eliminazione effettiva avviene durante la convalida della morte nella fase denominata <strong>"La Notte"</strong>. Prima di ogni Notte (eccetto la prima Notte) si tiene il <strong>Tavolo Ovale</strong>. Se l’Assassino designa un giocatore protetto dallo scudo del <strong>Martire</strong>, quello scudo sparisce. Se l’Assassino viene buttato fuori, il <strong>Sabotatore</strong> diventa il nuovo Assassino.</p>' +
+            '<span class="eyebrow" style="margin-bottom:4px;">Dinamica Chiave · Uccisione, "La Notte", Scudi e Tavolo Ovale</span>' +
+            '<p>L’<strong>Assassino</strong> designa 1 bersaglio a notte (2 se c’è il <strong>Traditore Segreto</strong>, che sceglie quale dei due eliminare) e la morte si risolve nella fase <strong>"La Notte"</strong>. Lo scudo della <strong>Guardia</strong> dura 1 sola notte, mentre quello del <strong>Martire</strong> persiste nelle notti successive finché non blocca un attacco. I giocatori <strong>sabotati</strong> non lo sanno e perdono il potere al momento dell’attivazione. Al <strong>Tavolo Ovale</strong> (prima di ogni Notte eccetto la prima), in caso di ballottaggio a pari voti col <strong>Mediatore</strong> esce l’altro giocatore.</p>' +
           '</div>' +
         '</header>' +
         '<section class="card">' +
