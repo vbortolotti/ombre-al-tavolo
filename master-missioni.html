@@ -187,24 +187,11 @@
       cacciatore: 'Neutro'
     };
 
+    // Fallback minimo solo se il file JSON esterno non è raggiungibile
     var FALLBACK_CATALOG = [
-      { id: 'TRD-01', faction: 'Traditori', title: 'Sguardo d’Intesa', type: 'Contatto', repeatable: true, difficulty: 'easy', points: 1, desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.' },
-      { id: 'TRD-02', faction: 'Traditori', title: 'Sfioramento Mirato', type: 'Contatto', repeatable: true, difficulty: 'normal', points: 1, desc: 'Entra in contatto fisico leggero o passa un oggetto in modo naturale.' },
-      { id: 'TRD-03', faction: 'Traditori', title: 'Appoggio Silenzioso', type: 'Contatto', repeatable: true, difficulty: 'normal', points: 1, desc: 'Avvicinati o siediti accanto a un altro giocatore durante la discussione.' },
-      { id: 'TRD-04', faction: 'Traditori', title: 'Parola Chiave', type: 'Verbale', repeatable: false, difficulty: 'easy', points: 1, desc: 'Pronuncia una parola concordata nel corso del turno.' },
-      { id: 'TRD-05', faction: 'Traditori', title: 'Cambio di Fronte', type: 'Risposta', repeatable: false, difficulty: 'normal', points: 1, desc: 'Rispondi a un’accusa ribaltando il tema del discorso.' },
-
-      { id: 'FED-01', faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, difficulty: 'easy', points: 1, desc: 'Fai una domanda diretta su un fatto avvenuto durante il turno.' },
-      { id: 'FED-02', faction: 'Fedeli', title: 'Sintesi al Tavolo', type: 'Verbale', repeatable: true, difficulty: 'easy', points: 1, desc: 'Riassumi a voce alta i punti principali emersi nella discussione.' },
-      { id: 'FED-03', faction: 'Fedeli', title: 'Richiamo alla Prova', type: 'Verbale', repeatable: true, difficulty: 'normal', points: 1, desc: 'Chiedi a qualcuno di motivare con un esempio la propria posizione.' },
-      { id: 'FED-04', faction: 'Fedeli', title: 'Confronto Aperto', type: 'Contatto', repeatable: false, difficulty: 'normal', points: 1, desc: 'Rivolgiti apertamente a un giocatore guardandolo negli occhi mentre parli.' },
-      { id: 'FED-05', faction: 'Fedeli', title: 'Replica Pronta', type: 'Risposta', repeatable: false, difficulty: 'normal', points: 1, desc: 'Replica prontamente a una frase rivolta a te senza esitare.' },
-
-      { id: 'NEU-01', faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, difficulty: 'normal', points: 1, desc: 'Rispondi a una provocazione mantenendo un tono calmo e neutro.' },
-      { id: 'NEU-02', faction: 'Neutro', title: 'Controdomanda', type: 'Risposta', repeatable: true, difficulty: 'normal', points: 1, desc: 'Rispondi a una domanda ponendone un’altra allo stesso interlocutore.' },
-      { id: 'NEU-03', faction: 'Neutro', title: 'Chiarimento Rapido', type: 'Risposta', repeatable: true, difficulty: 'normal', points: 1, desc: 'Chiarisci subito un malinteso sollevato da un altro partecipante.' },
-      { id: 'NEU-04', faction: 'Neutro', title: 'Osservazione Neutrale', type: 'Verbale', repeatable: false, difficulty: 'normal', points: 1, desc: 'Esprimi un commento imparziale senza schierarti con nessuna fazione.' },
-      { id: 'NEU-05', faction: 'Neutro', title: 'Cenno d’Ascolto', type: 'Contatto', repeatable: false, difficulty: 'normal', points: 1, desc: 'Mostra ascolto con un cenno del capo mentre qualcuno espone la sua tesi.' }
+      { number: 1, faction: 'Traditori', title: 'Contatto Discreto', type: 'Contatto', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
+      { number: 2, faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
+      { number: 3, faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, difficulty: 'normal', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' }
     ];
 
     function initFirestore() {
@@ -240,8 +227,9 @@
       missionAssignments: {},
       playerPoints: {},
       eliminatedPlayers: [],
-      catalog: FALLBACK_CATALOG.slice(),
+      catalog: normalizeCatalogItems(FALLBACK_CATALOG),
       selectedPlayerForMissions: '',
+      missionRollSeed: 1,
       banner: null
     };
 
@@ -252,6 +240,68 @@
 
     function nameKeyOf(n) {
       return String(n || '').trim().toLowerCase();
+    }
+
+    function parseMissionNumber(item, fallbackIdx) {
+      var raw = item && (item.number !== undefined ? item.number : (item.num !== undefined ? item.num : item.codeNumber));
+      var n = Number(raw);
+      if (!isNaN(n) && isFinite(n) && n > 0) return Math.floor(n);
+      var match = String((item && (item.id || item.code)) || '').match(/(\d+)/);
+      if (match) {
+        var parsedMatch = Number(match[1]);
+        if (!isNaN(parsedMatch) && parsedMatch > 0) return Math.floor(parsedMatch);
+      }
+      return (fallbackIdx || 0) + 1;
+    }
+
+    function normalizeCatalogItems(rawList) {
+      var usedNumbers = {};
+      var nextAuto = 1;
+      return (rawList || []).map(function (item, idx) {
+        var candidate = parseMissionNumber(item, idx);
+        while (usedNumbers[candidate]) candidate = nextAuto++;
+        usedNumbers[candidate] = true;
+        if (candidate >= nextAuto) nextAuto = candidate + 1;
+
+        return {
+          number: candidate,
+          id: item.id || ('M-' + candidate),
+          faction: item.faction || 'Fedeli',
+          title: item.title || item.name || ('Missione #' + candidate),
+          type: item.type || 'Verbale',
+          repeatable: Boolean(item.repeatable),
+          difficulty: item.difficulty || item.level || '',
+          points: Number(item.points || 1),
+          desc: item.desc || item.description || ''
+        };
+      });
+    }
+
+    function getCatalogItemByNumber(num) {
+      var n = Number(num);
+      return state.catalog.find(function (c) { return Number(c.number) === n; }) || null;
+    }
+
+    function missionNumberKey(item) {
+      return 'num:' + String(parseMissionNumber(item, 0));
+    }
+
+    function hashString(str) {
+      var s = String(str || '');
+      var h = 2166136261;
+      for (var i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0);
+    }
+
+    function seededRandom(seedNum) {
+      var x = (seedNum >>> 0) || 1;
+      return function () {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
     }
 
     function isMasterAccountName(n) {
@@ -278,10 +328,11 @@
       return ROLE_FACTIONS[pObj.assignedRoleKey] || 'Fedeli';
     }
 
-    function shuffleArray(items) {
+    function shuffleArray(items, rng) {
+      var rand = typeof rng === 'function' ? rng : Math.random;
       var arr = (items || []).slice();
       for (var i = arr.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
+        var j = Math.floor(rand() * (i + 1));
         var tmp = arr[i];
         arr[i] = arr[j];
         arr[j] = tmp;
@@ -319,98 +370,99 @@
       return t.indexOf('verbale') !== -1 || t.indexOf('verbal') !== -1;
     }
 
-    function missionScore(item, roleKey, faction) {
+    function missionScore(item, roleKey, faction, rng, usageMap) {
+      var rand = typeof rng === 'function' ? rng : Math.random;
       var score = 0;
-      if (matchesPreferredType(item, faction)) score += 10;
-      if (isSimpleRole(roleKey)) {
-        score += isEasyMission(item) ? 8 : -4;
-      }
-      score += Math.random() * 2;
+      if (matchesPreferredType(item, faction)) score += 6;
+      if (isSimpleRole(roleKey)) score += isEasyMission(item) ? 5 : -2;
+      var mKey = missionNumberKey(item);
+      var usedCount = usageMap && mKey ? Number(usageMap[mKey] || 0) : 0;
+      score -= usedCount * 14;
+      score += rand() * 7;
       return score;
     }
 
-    function takeDistinctFromPool(pool, count, usedIds, usedTitles) {
-      var picked = [];
-      var candidates = shuffleArray(pool);
-      for (var i = 0; i < candidates.length && picked.length < count; i++) {
-        var c = candidates[i];
-        var idKey = String(c.id || '');
-        var titleKey = nameKeyOf(c.title);
-        if ((idKey && usedIds[idKey]) || (titleKey && usedTitles[titleKey])) continue;
-        if (idKey) usedIds[idKey] = true;
-        if (titleKey) usedTitles[titleKey] = true;
-        picked.push(c);
+    function drawDistinctNumbersFromPool(pool, count, usedNumbersMap, rng) {
+      var pickedNumbers = [];
+      var candidates = shuffleArray(pool, rng);
+      for (var i = 0; i < candidates.length && pickedNumbers.length < count; i++) {
+        var num = parseMissionNumber(candidates[i], i);
+        if (usedNumbersMap[num]) continue;
+        usedNumbersMap[num] = true;
+        pickedNumbers.push(num);
       }
-      return picked;
+      return pickedNumbers;
     }
 
-    function pickRandomMissionsForPlayer(pObj) {
+    function pickRandomMissionsForPlayer(pObj, usageMap, extraSalt) {
       var roleKey = pObj && pObj.assignedRoleKey ? pObj.assignedRoleKey : null;
       var faction = getPlayerFaction(pObj);
+      var playerSeed = hashString(nameKeyOf(pObj && pObj.name) + '|' + String(faction) + '|' + String(state.missionRollSeed) + '|' + String(extraSalt || 0));
+      var rng = seededRandom(playerSeed);
 
       var factionPool = state.catalog.filter(function (item) {
         return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
       });
-      if (!factionPool.length) {
-        factionPool = FALLBACK_CATALOG.filter(function (item) {
-          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
-        });
-      }
       var basePool = factionPool.length ? factionPool : state.catalog.slice();
 
       var rankedPool = basePool.slice().sort(function (a, b) {
-        return missionScore(b, roleKey, faction) - missionScore(a, roleKey, faction);
+        return missionScore(b, roleKey, faction, rng, usageMap) - missionScore(a, roleKey, faction, rng, usageMap);
       });
 
       var repeatablePool = rankedPool.filter(function (m) { return Boolean(m.repeatable); });
       var nonRepeatablePool = rankedPool.filter(function (m) { return !Boolean(m.repeatable); });
 
-      var usedIds = {};
-      var usedTitles = {};
-      var selected = [];
+      var usedNumbersMap = {};
+      var drawnNumbers = [];
 
-      // 3 missioni ripetibili (priorità alle più affini per tipo e semplicità)
-      var repTop = takeDistinctFromPool(repeatablePool.slice(0, Math.max(4, repeatablePool.length)), 3, usedIds, usedTitles);
-      if (repTop.length < 3) {
-        repTop = repTop.concat(takeDistinctFromPool(repeatablePool, 3 - repTop.length, usedIds, usedTitles));
+      var repNums = drawDistinctNumbersFromPool(repeatablePool.slice(0, Math.max(4, repeatablePool.length)), 3, usedNumbersMap, rng);
+      if (repNums.length < 3) {
+        repNums = repNums.concat(drawDistinctNumbersFromPool(repeatablePool, 3 - repNums.length, usedNumbersMap, rng));
       }
-      selected = selected.concat(repTop);
+      drawnNumbers = drawnNumbers.concat(repNums);
 
-      // 2 missioni non ripetibili
-      var nonRepTop = takeDistinctFromPool(nonRepeatablePool.slice(0, Math.max(3, nonRepeatablePool.length)), 2, usedIds, usedTitles);
-      if (nonRepTop.length < 2) {
-        nonRepTop = nonRepTop.concat(takeDistinctFromPool(nonRepeatablePool, 2 - nonRepTop.length, usedIds, usedTitles));
+      var nonRepNums = drawDistinctNumbersFromPool(nonRepeatablePool.slice(0, Math.max(3, nonRepeatablePool.length)), 2, usedNumbersMap, rng);
+      if (nonRepNums.length < 2) {
+        nonRepNums = nonRepNums.concat(drawDistinctNumbersFromPool(nonRepeatablePool, 2 - nonRepNums.length, usedNumbersMap, rng));
       }
-      selected = selected.concat(nonRepTop);
+      drawnNumbers = drawnNumbers.concat(nonRepNums);
 
-      // Completamento fino a 5 missioni distinte se uno dei due sotto-insiemi non ne ha abbastanza
-      if (selected.length < 5) {
-        selected = selected.concat(takeDistinctFromPool(rankedPool, 5 - selected.length, usedIds, usedTitles));
+      if (drawnNumbers.length < 5) {
+        drawnNumbers = drawnNumbers.concat(drawDistinctNumbersFromPool(rankedPool, 5 - drawnNumbers.length, usedNumbersMap, rng));
       }
-      if (selected.length < 5) {
-        var fallbackAll = shuffleArray(state.catalog.concat(FALLBACK_CATALOG));
-        for (var k = 0; k < fallbackAll.length && selected.length < 5; k++) {
-          var fItem = fallbackAll[k];
-          var fId = String(fItem.id || '');
-          var fTitle = nameKeyOf(fItem.title);
-          if ((fId && usedIds[fId]) || (fTitle && usedTitles[fTitle])) continue;
-          if (fId) usedIds[fId] = true;
-          if (fTitle) usedTitles[fTitle] = true;
-          selected.push(fItem);
-        }
+      if (drawnNumbers.length < 5) {
+        drawnNumbers = drawnNumbers.concat(drawDistinctNumbersFromPool(state.catalog, 5 - drawnNumbers.length, usedNumbersMap, rng));
       }
 
-      var finalFive = shuffleArray(selected.slice(0, 5));
-      return finalFive.map(function (catItem, idx) {
+      var finalNumbers = shuffleArray(drawnNumbers.slice(0, 5), rng);
+      if (usageMap) {
+        finalNumbers.forEach(function (num) {
+          var mk = 'num:' + String(num);
+          usageMap[mk] = Number(usageMap[mk] || 0) + 1;
+        });
+      }
+
+      return finalNumbers.map(function (num, idx) {
+        var catItem = getCatalogItemByNumber(num) || state.catalog[idx % state.catalog.length] || {
+          number: num,
+          id: 'M-' + num,
+          title: 'Missione #' + num,
+          type: 'Verbale',
+          repeatable: false,
+          points: 1,
+          desc: ''
+        };
         return {
           slot: idx + 1,
-          id: catItem.id || ('M' + (idx + 1)),
-          title: catItem.title || ('Missione ' + (idx + 1)),
+          number: catItem.number,
+          id: catItem.id,
+          title: catItem.title,
           type: catItem.type || 'Verbale',
           repeatable: Boolean(catItem.repeatable),
           points: Number(catItem.points || 1),
-          desc: catItem.desc || catItem.description || '',
+          desc: catItem.desc || '',
           customAssigned: true,
+          approvedCount: 0,
           playerClaimedDone: false,
           masterApproved: false,
           done: false
@@ -418,43 +470,61 @@
       });
     }
 
-    function buildFiveMissionsForFaction(faction, existingList) {
-      var pool = state.catalog.filter(function (item) {
-        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
-      });
-      if (!pool.length) {
-        pool = FALLBACK_CATALOG.filter(function (item) {
-          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+    function buildFactionUsageMap(excludePlayerKey) {
+      var usage = {};
+      Object.keys(state.missionAssignments || {}).forEach(function (pk) {
+        if (excludePlayerKey && pk === excludePlayerKey) return;
+        var arr = Array.isArray(state.missionAssignments[pk]) ? state.missionAssignments[pk] : [];
+        arr.forEach(function (m) {
+          var mk = missionNumberKey(m);
+          if (mk) usage[mk] = Number(usage[mk] || 0) + 1;
         });
-      }
-      if (!pool.length) pool = FALLBACK_CATALOG.slice();
+      });
+      return usage;
+    }
+
+    function buildFiveMissionsForFaction(faction, existingList, playerObj) {
       var prev = Array.isArray(existingList) ? existingList : [];
+      var hasCustomList = prev.length >= 5 && prev.some(function (x) { return Boolean(x && x.customAssigned && (x.number || x.title)); });
+      if (!hasCustomList && playerObj) {
+        return pickRandomMissionsForPlayer(playerObj, buildFactionUsageMap(nameKeyOf(playerObj.name)), 11);
+      }
+
       var out = [];
       for (var i = 0; i < 5; i++) {
-        var catItem = pool[i % pool.length];
         var oldItem = prev[i] || {};
-        var approved = Boolean(oldItem.masterApproved);
+        var num = parseMissionNumber(oldItem, i);
+        var catItem = getCatalogItemByNumber(num) || oldItem;
+        var isRep = oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable);
+        var approved = isRep ? false : Boolean(oldItem.masterApproved);
         var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
         out.push({
           slot: i + 1,
-          id: catItem.id || ('M' + (i + 1)),
-          title: oldItem.title && oldItem.customAssigned ? oldItem.title : (catItem.title || ('Missione ' + (i + 1))),
-          type: oldItem.type && oldItem.customAssigned ? oldItem.type : (catItem.type || 'Verbale'),
-          repeatable: oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable),
-          points: Number(catItem.points || 1),
-          desc: oldItem.desc && oldItem.customAssigned ? oldItem.desc : (catItem.desc || catItem.description || ''),
+          number: num,
+          id: catItem.id || oldItem.id || ('M-' + num),
+          title: catItem.title || oldItem.title || ('Missione #' + num),
+          type: catItem.type || oldItem.type || 'Verbale',
+          repeatable: isRep,
+          points: Number(catItem.points || oldItem.points || 1),
+          desc: catItem.desc || oldItem.desc || '',
           customAssigned: Boolean(oldItem.customAssigned),
+          approvedCount: Number(oldItem.approvedCount || 0),
           playerClaimedDone: claimed,
           masterApproved: approved,
-          done: approved || claimed
+          done: isRep ? claimed : (approved || claimed)
         });
       }
       return out;
     }
 
     function recomputePlayerPoints(key, list) {
-      var approvedCount = (list || []).filter(function (m) { return Boolean(m.masterApproved); }).length;
-      state.playerPoints[key] = approvedCount;
+      var pts = 0;
+      (list || []).forEach(function (m) {
+        var cnt = Number(m.approvedCount || 0);
+        if (cnt > 0) pts += cnt * Number(m.points || 1);
+        else if (m.masterApproved) pts += Number(m.points || 1);
+      });
+      state.playerPoints[key] = pts;
     }
 
     function applyRoomSnapshot(data) {
@@ -519,15 +589,18 @@
     };
 
     window.randomizeMissionsForPlayer = async function (playerName) {
+      state.missionRollSeed = Number(state.missionRollSeed || 1) + 1;
       var k = nameKeyOf(playerName);
       var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
       if (!pObj) return;
       var faction = getPlayerFaction(pObj);
-      var randomList = pickRandomMissionsForPlayer(pObj);
+      var usageMap = buildFactionUsageMap(k);
+      var randomList = pickRandomMissionsForPlayer(pObj, usageMap, state.missionRollSeed);
+      var extractedNums = randomList.map(function (m) { return '#' + m.number; }).join(', ');
       state.missionAssignments[k] = randomList;
       recomputePlayerPoints(k, randomList);
       state.banner = {
-        text: 'Assegnate 5 missioni diverse (' + faction + ', 3 ripetibili / 2 non ripetibili) a ' + pObj.name + '.',
+        text: 'Estratti i numeri [' + extractedNums + '] (' + faction + ') per ' + pObj.name + '.',
         type: 'success'
       };
       await pushRoomUpdate();
@@ -535,46 +608,53 @@
     };
 
     window.randomizeMissionsForAllActive = async function () {
-      var activeList = getActivePlayers();
+      state.missionRollSeed = Number(state.missionRollSeed || 1) + 1;
+      var activeList = shuffleArray(getActivePlayers());
       if (!activeList.length) {
         state.banner = { text: 'Nessun giocatore attivo a cui assegnare missioni.', type: 'info' };
         render();
         return;
       }
-      activeList.forEach(function (pObj) {
+      var globalUsage = {};
+      activeList.forEach(function (pObj, idx) {
         var k = nameKeyOf(pObj.name);
-        var randomList = pickRandomMissionsForPlayer(pObj);
+        var randomList = pickRandomMissionsForPlayer(pObj, globalUsage, idx + 1);
         state.missionAssignments[k] = randomList;
         recomputePlayerPoints(k, randomList);
       });
       state.banner = {
-        text: 'Missioni casuali distribuite a ' + activeList.length + ' giocatori attivi in base a ruolo, fazione e tipo.',
+        text: 'Numeri di missione estratti e assegnati a ' + activeList.length + ' giocatori attivi.',
         type: 'success'
       };
       await pushRoomUpdate();
       render();
     };
 
-    window.assignCatalogMissionToSlot = async function (playerName, slotIdx, catalogId) {
+    window.assignCatalogMissionByNumber = async function (playerName, slotIdx, missionNumberVal) {
       var k = nameKeyOf(playerName);
       var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
       var faction = getPlayerFaction(pObj);
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-      var cat = state.catalog.find(function (c) { return String(c.id) === String(catalogId); });
+      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], pObj);
+      var cat = getCatalogItemByNumber(missionNumberVal);
       if (cat && list[slotIdx]) {
         list[slotIdx] = Object.assign({}, list[slotIdx], {
+          number: cat.number,
           id: cat.id,
           title: cat.title,
           type: cat.type || 'Verbale',
           repeatable: Boolean(cat.repeatable),
           points: Number(cat.points || 1),
-          desc: cat.desc || cat.description || '',
-          customAssigned: true
+          desc: cat.desc || '',
+          customAssigned: true,
+          approvedCount: 0,
+          playerClaimedDone: false,
+          masterApproved: false,
+          done: false
         });
       }
       state.missionAssignments[k] = list;
       recomputePlayerPoints(k, list);
-      state.banner = { text: 'Missione assegnata a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').', type: 'success' };
+      state.banner = { text: 'Assegnata missione #' + cat.number + ' a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').', type: 'success' };
       await pushRoomUpdate();
       render();
     };
@@ -583,22 +663,37 @@
       var k = nameKeyOf(playerName);
       var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
       var faction = getPlayerFaction(pObj);
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-      if (!list[slotIdx]) return;
-      var nextApproved = !list[slotIdx].masterApproved;
-      list[slotIdx].masterApproved = nextApproved;
-      if (nextApproved && list[slotIdx].repeatable) {
-        list[slotIdx].playerClaimedDone = false;
+      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], pObj);
+      var item = list[slotIdx];
+      if (!item) return;
+
+      var ptsVal = Number(item.points || 1);
+      if (item.repeatable) {
+        item.approvedCount = Number(item.approvedCount || 0) + 1;
+        item.masterApproved = false;
+        item.playerClaimedDone = false;
+        item.done = false;
+        recomputePlayerPoints(k, list);
+        state.banner = {
+          text: 'Missione ripetibile #' + item.number + ' "' + item.title + '" convalidata per ' + (pObj ? pObj.name : playerName) + ' (+' + ptsVal + ' pt): torna aperta.',
+          type: 'success'
+        };
+      } else {
+        var nextApproved = !item.masterApproved;
+        item.masterApproved = nextApproved;
+        item.approvedCount = nextApproved ? 1 : 0;
+        if (nextApproved) item.playerClaimedDone = false;
+        item.done = Boolean(item.masterApproved || item.playerClaimedDone);
+        recomputePlayerPoints(k, list);
+        state.banner = {
+          text: item.masterApproved
+            ? ('Missione #' + item.number + ' "' + item.title + '" confermata per ' + (pObj ? pObj.name : playerName) + ' (+' + ptsVal + ' pt).')
+            : ('Conferma rimossa per #' + item.number + ' "' + item.title + '".'),
+          type: 'success'
+        };
       }
-      list[slotIdx].done = list[slotIdx].masterApproved || list[slotIdx].playerClaimedDone;
+
       state.missionAssignments[k] = list;
-      recomputePlayerPoints(k, list);
-      state.banner = {
-        text: list[slotIdx].masterApproved
-          ? ('Missione "' + list[slotIdx].title + '" confermata per ' + (pObj ? pObj.name : playerName) + ' (+1 punto).')
-          : ('Conferma rimossa per "' + list[slotIdx].title + '".'),
-        type: 'success'
-      };
       await pushRoomUpdate();
       render();
     };
@@ -609,11 +704,8 @@
 
     function escapeHtml(value) {
       return String(value == null ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function escapeJsSingle(value) {
@@ -633,36 +725,38 @@
 
       var bodyHtml = '';
       if (!selectedPlayer) {
-        bodyHtml = '<p class="subtext" style="margin-top:10px;">Nessun giocatore attivo disponibile (i giocatori eliminati o esiliati sono esclusi da missioni e conteggi).</p>';
+        bodyHtml = '<p class="subtext" style="margin-top:10px;">Nessun giocatore attivo disponibile.</p>';
       } else {
         var k = nameKeyOf(selectedPlayer.name);
         var faction = getPlayerFaction(selectedPlayer);
-        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], selectedPlayer);
         var safePName = escapeJsSingle(selectedPlayer.name);
 
         var itemsHtml = missions.map(function (m, idx) {
-          var catOpts = state.catalog.map(function (c) {
-            var sel = String(c.id) === String(m.id) ? ' selected' : '';
-            return '<option value="' + escapeHtml(c.id) + '"' + sel + '>[' + escapeHtml(c.faction) + '] ' + escapeHtml(c.title) + '</option>';
+          var numOpts = state.catalog.map(function (c) {
+            var sel = Number(c.number) === Number(m.number) ? ' selected' : '';
+            return '<option value="' + Number(c.number) + '"' + sel + '>#' + Number(c.number) + ' · [' + escapeHtml(c.faction) + '] ' + escapeHtml(c.title) + '</option>';
           }).join('');
 
           var claimedBadge = m.playerClaimedDone
             ? '<span class="badge badge-Neutro">Segnalata dal Giocatore</span>'
             : '<span class="badge badge-Muted">Non segnalata</span>';
-          var approvedBadge = m.masterApproved
-            ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
-            : '<span class="badge badge-Muted">Da confermare</span>';
+          var approvedBadge = m.repeatable
+            ? ('<span class="badge badge-Indigo">Convalidata ' + Number(m.approvedCount || 0) + 'x · Torna Aperta</span>')
+            : (m.masterApproved
+                ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
+                : '<span class="badge badge-Muted">Da confermare</span>');
 
           return (
             '<div class="mission-item">' +
               '<div style="flex:1;min-width:240px;">' +
-                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + (m.repeatable ? ' · Ripetibile' : ' · Unica') + ')</span></div>' +
+                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. <span class="mono">#' + Number(m.number) + '</span> ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + (m.repeatable ? ' · Ripetibile' : ' · Unica') + ')</span></div>' +
                 '<div class="subtext">' + escapeHtml(m.desc) + '</div>' +
                 '<div class="btn-row" style="margin-top:6px;">' + claimedBadge + approvedBadge + '</div>' +
               '</div>' +
               '<div class="btn-row">' +
-                '<select style="width:auto;max-width:250px;" onchange="assignCatalogMissionToSlot(&#39;' + safePName + '&#39;, ' + idx + ', this.value)">' + catOpts + '</select>' +
-                '<button type="button" class="' + (m.masterApproved ? 'btn-emerald' : 'btn-gold') + '" onclick="toggleApproveMission(&#39;' + safePName + '&#39;, ' + idx + ')">' + (m.masterApproved ? 'Confermata ✓' : 'Conferma (+1 Pt)') + '</button>' +
+                '<select style="width:auto;max-width:270px;" onchange="assignCatalogMissionByNumber(&#39;' + safePName + '&#39;, ' + idx + ', this.value)">' + numOpts + '</select>' +
+                '<button type="button" class="' + (!m.repeatable && m.masterApproved ? 'btn-emerald' : 'btn-gold') + '" onclick="toggleApproveMission(&#39;' + safePName + '&#39;, ' + idx + ')">' + (!m.repeatable && m.masterApproved ? 'Confermata ✓' : 'Conferma (+1 Pt)') + '</button>' +
               '</div>' +
             '</div>'
           );
@@ -671,10 +765,10 @@
         bodyHtml =
           '<div class="mission-box">' +
             '<div class="header-row">' +
-              '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ')</span></div>' +
+              '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ' · Catalogo: ' + state.catalog.length + ' missioni numerate)</span></div>' +
               '<div class="btn-row">' +
                 '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
-                '<button type="button" class="btn-indigo" onclick="randomizeMissionsForPlayer(&#39;' + safePName + '&#39;)">Casuali per ' + escapeHtml(selectedPlayer.name) + '</button>' +
+                '<button type="button" class="btn-indigo" onclick="randomizeMissionsForPlayer(&#39;' + safePName + '&#39;)">Estrai Numeri per ' + escapeHtml(selectedPlayer.name) + '</button>' +
               '</div>' +
             '</div>' +
             itemsHtml +
@@ -684,9 +778,9 @@
       return (
         '<section class="card">' +
           '<div class="header-row">' +
-            '<div><span class="eyebrow">Catalogo & Verifica</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
+            '<div><span class="eyebrow">Estrazione per Numero · Catalogo JSON</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="randomizeMissionsForAllActive()">Distribuisci Casuali a Tutti</button>' +
+              '<button type="button" class="btn-gold" onclick="randomizeMissionsForAllActive()">Estrai Numeri per Tutti</button>' +
               (activePlayersList.length
                 ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
                 : '') +
@@ -731,18 +825,7 @@
         var json = await res.json();
         var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
         if (list.length > 0) {
-          state.catalog = list.map(function (item, idx) {
-            return {
-              id: item.id || ('CAT-' + (idx + 1)),
-              faction: item.faction || 'Fedeli',
-              title: item.title || item.name || ('Missione ' + (idx + 1)),
-              type: item.type || 'Verbale',
-              repeatable: Boolean(item.repeatable),
-              difficulty: item.difficulty || item.level || '',
-              points: Number(item.points || 1),
-              desc: item.desc || item.description || ''
-            };
-          });
+          state.catalog = normalizeCatalogItems(list);
           render();
         }
       } catch (_e) {}
