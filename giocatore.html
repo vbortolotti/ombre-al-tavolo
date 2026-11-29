@@ -99,6 +99,7 @@
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #fff; border: none; padding: 9px 13px; font-size: 12px; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
     .badge {
@@ -137,6 +138,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .role-guide-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .role-guide-card.is-mine {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(229, 184, 92, 0.25);
     }
 
     .chat-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
@@ -261,7 +284,9 @@
       tvRevealTick: 0,
       dismissedTick: -1,
       masterChat: [],
-      traitorChat: []
+      traitorChat: [],
+      roleGuideFilter: 'Tutti',
+      roleGuideExpanded: true
     };
 
     var chatDraft = '';
@@ -427,6 +452,21 @@
       render();
     };
 
+    window.setRoleGuideFilter = function (f) {
+      state.roleGuideFilter = f || 'Tutti';
+      state.roleGuideExpanded = true;
+      render();
+    };
+
+    window.toggleRoleGuideExpanded = function () {
+      state.roleGuideExpanded = !state.roleGuideExpanded;
+      render();
+    };
+
+    window.openRolesCompendium = function () {
+      window.location.href = 'ruoli.html';
+    };
+
     window.goToAccess = function () { window.location.href = 'index.html'; };
 
     function esc(s) {
@@ -500,6 +540,55 @@
       );
     }
 
+    function renderAlwaysVisibleRolesGuide() {
+      var myRoleKey = getMyRoleKey();
+      var filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
+      var filterBtns = filters.map(function (f) {
+        return '<button type="button" class="' + (state.roleGuideFilter === f ? 'btn-gold' : 'btn-ghost') + '" onclick="setRoleGuideFilter(&#39;' + f + '&#39;)">' + esc(f) + '</button>';
+      }).join('');
+
+      var cardsHtml = '';
+      if (state.roleGuideExpanded) {
+        var keys = Object.keys(ROLE_INFO).filter(function (rk) {
+          if (state.roleGuideFilter === 'Tutti') return true;
+          return ROLE_INFO[rk].faction === state.roleGuideFilter;
+        });
+
+        cardsHtml = '<div class="roles-grid">' + keys.map(function (rk) {
+          var info = ROLE_INFO[rk];
+          var isMine = rk === myRoleKey;
+          return (
+            '<div class="role-guide-card ' + (isMine ? 'is-mine' : '') + '">' +
+              '<div class="header-row">' +
+                '<strong>' + esc(info.name) + '</strong>' +
+                '<span class="badge badge-' + info.faction + '">' + esc(info.faction) + '</span>' +
+              '</div>' +
+              '<p class="subtext" style="margin:0;color:#e5e7eb;">' + esc(info.desc) + '</p>' +
+              (isMine ? '<span class="badge badge-Indigo" style="align-self:flex-start;">Il tuo ruolo</span>' : '') +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      return (
+        '<section id="spiegazione-ruoli" class="card">' +
+          '<div class="header-row">' +
+            '<div>' +
+              '<span class="eyebrow">Guida Sempre Disponibile</span>' +
+              '<h2>Spiegazione dei Ruoli e Poteri</h2>' +
+              '<p class="subtext">Consultabile in qualsiasi momento da tutti i giocatori, anche fuori turno o dopo l’eliminazione.</p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-ghost" onclick="toggleRoleGuideExpanded()">' + (state.roleGuideExpanded ? 'Riduci Lista' : 'Mostra Lista') + '</button>' +
+              '<button type="button" class="btn-gold" onclick="openRolesCompendium()">Scheda Completa (ruoli.html)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:12px;">' + filterBtns + '</div>' +
+          cardsHtml +
+        '</section>'
+      );
+    }
+
     function render() {
       var root = document.getElementById('player-app');
       if (!root) return;
@@ -552,6 +641,7 @@
             '</div>' +
             '<div class="btn-row">' +
               (elim ? '<span class="badge badge-Traditori">Eliminato / Esiliato</span>' : (roleInfo ? '<span class="badge badge-' + roleInfo.faction + '">' + esc(roleInfo.name) + ' · ' + esc(roleInfo.faction) + '</span>' : '<span class="badge badge-Muted">In attesa del ruolo</span>')) +
+              '<button type="button" class="btn-indigo" onclick="openRolesCompendium()">Spiegazione Ruoli</button>' +
               '<button type="button" class="btn-ghost" onclick="goToAccess()">Esci</button>' +
             '</div>' +
           '</div>' +
@@ -580,7 +670,8 @@
                 '</div>' +
               '</section>'
             )
-        );
+        ) +
+        renderAlwaysVisibleRolesGuide();
     }
 
     try {
