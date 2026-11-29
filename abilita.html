@@ -116,12 +116,8 @@
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { ROLE_INFO, getEffectiveRoleKeyForPlayer } from "./abilita.js";
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
@@ -135,49 +131,6 @@
       { step: 6, title: 'La Notte' },
       { step: 7, title: 'Risveglio' }
     ];
-
-    var ROLE_INFO = {
-      assassino: {
-        name: 'Assassino',
-        faction: 'Traditori',
-        desc: 'Può designare/uccidere in qualsiasi momento, ma può uccidere solo una persona a notte e l’eliminazione effettiva avviene durante la convalida della morte nella fase "La Notte". Se è presente il Traditore Segreto, indica 2 bersagli. Se l’Assassino viene buttato fuori, il Sabotatore diventa il nuovo Assassino.'
-      },
-      sabotatore: {
-        name: 'Sabotatore',
-        faction: 'Traditori',
-        desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui il nuovo Assassino (e per il Cacciatore è valido sia come Sabotatore sia come Assassino).'
-      },
-      traditore_segreto: {
-        name: 'Traditore Segreto',
-        faction: 'Traditori',
-        desc: 'Conosce i Traditori (ma non viene mai mostrato a loro), decide quale dei 2 bersagli dell’Assassino eliminare e possiede anche il potere del Sabotatore.'
-      },
-      investigatore: {
-        name: 'Investigatore',
-        faction: 'Fedeli',
-        desc: 'Acquisisce tutte le missioni dei Traditori (non solo quelle a bassa difficoltà), una per ogni volta che usa il potere.'
-      },
-      guardia: {
-        name: 'Guardia',
-        faction: 'Fedeli',
-        desc: 'Assegna uno Scudo Protettivo valido per 1 notte a un giocatore per difenderlo.'
-      },
-      martire: {
-        name: 'Martire',
-        faction: 'Fedeli',
-        desc: 'Rileva un ruolo oppure assegna uno Scudo persistente. Se l’Assassino designa il giocatore protetto per ucciderlo, lo scudo del Martire sparisce.'
-      },
-      mediatore: {
-        name: 'Mediatore',
-        faction: 'Fedeli',
-        desc: 'Ha un voto extra (+1) durante le votazioni al Tavolo Ovale.'
-      },
-      cacciatore: {
-        name: 'Cacciatore',
-        faction: 'Neutro',
-        desc: 'Ha l’elenco di tutti i giocatori con i ruoli scoperti. Con "Informati" (spende 1 punto missione) verifica il ruolo di un giocatore; con "Uccidi" indica i ruoli di 3 giocatori (valgono anche i giocatori già morti). Se il Sabotatore è subentrato all’Assassino eliminato, vale sia come Sabotatore sia come Assassino.'
-      }
-    };
 
     function escapeHtml(value) {
       return String(value == null ? '' : value)
@@ -215,6 +168,7 @@
     var acc = readAccess();
     var roomState = {
       players: [],
+      eliminatedPlayers: [],
       playerPoints: {},
       phaseIndex: 0,
       cycleCount: 1,
@@ -233,6 +187,7 @@
     function applyRoomData(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) roomState.players = data.players;
+      if (Array.isArray(data.eliminatedPlayers)) roomState.eliminatedPlayers = data.eliminatedPlayers;
       if (data.playerPoints && typeof data.playerPoints === 'object') {
         roomState.playerPoints = Object.assign({}, data.playerPoints);
       }
@@ -242,15 +197,6 @@
       if (typeof data.cycleCount === 'number') {
         roomState.cycleCount = Math.max(1, Number(data.cycleCount));
       }
-      try {
-        localStorage.setItem(ROOM_PREFIX + acc.roomCode, JSON.stringify(Object.assign({}, readLocalRoom(acc.roomCode), {
-          players: roomState.players,
-          playerPoints: roomState.playerPoints,
-          phaseIndex: roomState.phaseIndex,
-          cycleCount: roomState.cycleCount,
-          updatedAt: Date.now()
-        })));
-      } catch (_e) {}
     }
 
     function render() {
@@ -262,7 +208,7 @@
       var me = roomState.players.find(function (p) {
         return String(p && p.name || '').trim().toLowerCase() === pKey;
       });
-      var roleKey = me && me.assignedRoleKey ? me.assignedRoleKey : null;
+      var roleKey = me ? getEffectiveRoleKeyForPlayer(roomState, me) : null;
       var role = roleKey && ROLE_INFO[roleKey] ? ROLE_INFO[roleKey] : null;
       var pts = Number(roomState.playerPoints[pKey] || 0);
       var ph = GAME_PHASES[roomState.phaseIndex] || GAME_PHASES[0];
