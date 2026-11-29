@@ -46,6 +46,8 @@
       padding: 20px;
     }
 
+    .card-crimson { border-color: rgba(224, 82, 96, 0.42); }
+
     .header-row {
       display: flex;
       flex-wrap: wrap;
@@ -62,6 +64,8 @@
       color: var(--gold);
       display: block;
     }
+
+    .eyebrow-crimson { color: var(--crimson); }
 
     h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
@@ -96,8 +100,20 @@
     .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
-    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .banner {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
+    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
+
+    .chat-box { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
     .msg-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .msg-card-traitor { border-color: rgba(224, 82, 96, 0.32); }
     .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .msg-body { margin: 0; font-size: 13px; color: #e5e7eb; }
     .chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -162,10 +178,15 @@
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
       eliminatedPlayers: [],
-      masterChat: []
+      masterChat: [],
+      traitorChat: [],
+      clearMainArmed: false,
+      clearTraitorArmed: false,
+      banner: null
     };
 
     var masterChatDraft = '';
+    var traitorMasterDraft = '';
     var directTargetName = '';
 
     function getRoomRef() {
@@ -205,6 +226,7 @@
       }
       state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
+      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
       saveLocal();
     }
 
@@ -216,21 +238,23 @@
         cur.players = state.players;
         cur.eliminatedPlayers = state.eliminatedPlayers;
         cur.masterChat = state.masterChat;
+        cur.traitorChat = state.traitorChat;
         cur.updatedAt = Date.now();
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
     }
 
-    async function pushRoomUpdate() {
+    async function pushRoomUpdate(extra) {
       saveLocal();
       var ref = getRoomRef();
       if (!ref) return;
       try {
-        await setDoc(ref, {
+        await setDoc(ref, Object.assign({
           roomCode: state.roomCode,
           masterChat: state.masterChat,
+          traitorChat: state.traitorChat,
           updatedAt: Date.now()
-        }, { merge: true });
+        }, extra || {}), { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
         state.syncStatus = 'Locale (controlla regole Firestore)';
@@ -238,6 +262,7 @@
     }
 
     window.updateMasterChatDraft = function (v) { masterChatDraft = String(v || ''); };
+    window.updateTraitorMasterDraft = function (v) { traitorMasterDraft = String(v || ''); };
     window.setDirectTargetName = function (v) { directTargetName = String(v || ''); };
 
     window.sendMasterMessage = async function (onlyTraitorSecret) {
@@ -260,6 +285,63 @@
       render();
     };
 
+    window.sendTraitorChannelFromMaster = async function () {
+      var inp = document.getElementById('traitor-master-input');
+      var txt = String((inp ? inp.value : traitorMasterDraft) || '').trim();
+      if (!txt) return;
+      state.traitorChat = state.traitorChat.concat([{
+        id: 'tc_' + Date.now(),
+        senderName: state.masterName || 'Master',
+        senderRole: 'Regia',
+        text: txt,
+        createdAt: Date.now()
+      }]).slice(-150);
+      traitorMasterDraft = '';
+      if (inp) inp.value = '';
+      await pushRoomUpdate({ traitorChat: state.traitorChat });
+      render();
+    };
+
+    window.armClearMainChat = function () {
+      state.clearMainArmed = true;
+      state.banner = { text: 'Clicca "Conferma Pulizia Chat" per svuotare tutti i messaggi della chat giocatori/Master.', type: 'info' };
+      render();
+    };
+
+    window.cancelClearMainChat = function () {
+      state.clearMainArmed = false;
+      state.banner = null;
+      render();
+    };
+
+    window.clearMainChat = async function () {
+      state.clearMainArmed = false;
+      state.masterChat = [];
+      state.banner = { text: 'Chat giocatori/Master svuotata.', type: 'success' };
+      await pushRoomUpdate({ masterChat: [] });
+      render();
+    };
+
+    window.armClearTraitorChat = function () {
+      state.clearTraitorArmed = true;
+      state.banner = { text: 'Clicca "Conferma Pulizia Traditori" per svuotare la chat dedicata ai Traditori.', type: 'info' };
+      render();
+    };
+
+    window.cancelClearTraitorChat = function () {
+      state.clearTraitorArmed = false;
+      state.banner = null;
+      render();
+    };
+
+    window.clearTraitorChat = async function () {
+      state.clearTraitorArmed = false;
+      state.traitorChat = [];
+      state.banner = { text: 'Chat dedicata ai Traditori svuotata.', type: 'success' };
+      await pushRoomUpdate({ traitorChat: [] });
+      render();
+    };
+
     window.goToMasterHome = function () { window.location.href = 'master.html'; };
     window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
     window.goToMasterMissions = function () { window.location.href = 'master-missioni.html'; };
@@ -271,6 +353,28 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function renderMainClearBtns() {
+      if (!state.masterChat.length) return '';
+      if (!state.clearMainArmed) {
+        return '<button type="button" class="btn-ghost" onclick="armClearMainChat()">Pulisci Chat</button>';
+      }
+      return (
+        '<button type="button" class="btn-crimson" onclick="clearMainChat()">Conferma Pulizia Chat</button>' +
+        '<button type="button" class="btn-ghost" onclick="cancelClearMainChat()">Annulla</button>'
+      );
+    }
+
+    function renderTraitorClearBtns() {
+      if (!(state.traitorChat || []).length) return '';
+      if (!state.clearTraitorArmed) {
+        return '<button type="button" class="btn-ghost" onclick="armClearTraitorChat()">Pulisci Chat Traditori</button>';
+      }
+      return (
+        '<button type="button" class="btn-crimson" onclick="clearTraitorChat()">Conferma Pulizia Traditori</button>' +
+        '<button type="button" class="btn-ghost" onclick="cancelClearTraitorChat()">Annulla</button>'
+      );
     }
 
     function renderChatSection() {
@@ -293,8 +397,11 @@
       return (
         '<section class="card">' +
           '<div class="header-row">' +
-            '<div><span class="eyebrow">Comunicazioni Segrete</span><h2>Chat Diretta e Notifiche Giocatori</h2></div>' +
-            '<select style="width:auto;min-width:210px;" onchange="setDirectTargetName(this.value)">' + targetOpts + '</select>' +
+            '<div><span class="eyebrow">Comunicazioni Segrete</span><h2>Chat Diretta e Notifiche Giocatori (' + state.masterChat.length + ')</h2></div>' +
+            '<div class="btn-row">' +
+              '<select style="width:auto;min-width:210px;" onchange="setDirectTargetName(this.value)">' + targetOpts + '</select>' +
+              renderMainClearBtns() +
+            '</div>' +
           '</div>' +
           '<div class="chat-box">' + msgsHtml + '</div>' +
           '<div class="chat-form">' +
@@ -306,9 +413,41 @@
       );
     }
 
+    function renderTraitorChatSection() {
+      var tMsgs = state.traitorChat || [];
+      var tMsgsHtml = tMsgs.length
+        ? tMsgs.slice().reverse().map(function (m) {
+            return (
+              '<div class="msg-card msg-card-traitor">' +
+                '<div class="msg-head"><strong>' + escapeHtml(m.senderName || 'Traditore') + '</strong><span>' + escapeHtml(m.senderRole || 'Traditori') + '</span></div>' +
+                '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun messaggio nella chat dedicata ai Traditori.</p>';
+
+      return (
+        '<section class="card card-crimson">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow eyebrow-crimson">Canale Riservato Fazione</span><h2>Chat Dedicata ai Traditori (' + tMsgs.length + ')</h2></div>' +
+            '<div class="btn-row">' + renderTraitorClearBtns() + '</div>' +
+          '</div>' +
+          '<div class="chat-box">' + tMsgsHtml + '</div>' +
+          '<div class="chat-form">' +
+            '<input id="traitor-master-input" type="text" value="' + escapeHtml(traitorMasterDraft) + '" oninput="updateTraitorMasterDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendTraitorChannelFromMaster();}" placeholder="Invia un messaggio nella chat dei Traditori..." style="flex:1;min-width:220px;" />' +
+            '<button type="button" class="btn-crimson" onclick="sendTraitorChannelFromMaster()">Invia ai Traditori</button>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+
     function render() {
       var root = document.getElementById('master-chat-app');
       if (!root) return;
+
+      var bannerHtml = state.banner
+        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
+        : '';
 
       root.innerHTML =
         '<header class="card">' +
@@ -325,7 +464,9 @@
             '</div>' +
           '</div>' +
         '</header>' +
-        renderChatSection();
+        bannerHtml +
+        renderChatSection() +
+        renderTraitorChatSection();
     }
 
     try {
