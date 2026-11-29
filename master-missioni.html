@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ombre al Tavolo — Gestione Missioni</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --surface: #151924;
+      --surface-2: #1d2230;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #e5b85c;
+      --crimson: #e05260;
+      --emerald: #3ec98c;
+      --indigo: #7c8cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+    }
+
+    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, select {
+      font-family: inherit;
+      border-radius: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
+    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
+    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
+    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+
+    .banner {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
+    .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
+    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
+
+    .mission-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+
+  <script>
+    window.OMBRE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDTTdNc3bTlrCWeYHWH_vYG7u9CpPPQ2Xk",
+      authDomain: "ombre-al-tavolo.firebaseapp.com",
+      projectId: "ombre-al-tavolo",
+      storageBucket: "ombre-al-tavolo.firebasestorage.app",
+      messagingSenderId: "97309042699",
+      appId: "1:97309042699:web:a457efd353f770f2a0bf0e",
+      measurementId: "G-BZ4K22W409"
+    };
+  </script>
+</head>
+<body>
+  <div id="master-missions-app" class="app-wrap"></div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
+    var ROOM_PREFIX = 'ombre_stanza_sync_';
+    var MISSION_CATALOG_URL = 'catalogo_missioni_ombre_al_tavolo.json';
+
+    var ROLE_FACTIONS = {
+      assassino: 'Traditori',
+      sabotatore: 'Traditori',
+      traditore_segreto: 'Traditori',
+      investigatore: 'Fedeli',
+      guardia: 'Fedeli',
+      martire: 'Fedeli',
+      mediatore: 'Fedeli',
+      cacciatore: 'Neutro'
+    };
+
+    var FALLBACK_CATALOG = [
+      { id: 'TRD-01', faction: 'Traditori', title: 'Sussurro Complice', type: 'Verbale', repeatable: true, points: 1, desc: 'Infila una parola chiave concordata nel discorso al tavolo senza destare sospetti.' },
+      { id: 'FED-01', faction: 'Fedeli', title: 'Indagine Aperta', type: 'Verbale', repeatable: false, points: 1, desc: 'Poni una domanda diretta su un episodio avvenuto nel turno precedente.' },
+      { id: 'NEU-01', faction: 'Neutro', title: 'Osservatore Solitario', type: 'Reazione', repeatable: true, points: 1, desc: 'Osserva chi difende chi senza schierarti apertamente.' }
+    ];
+
+    function initFirestore() {
+      try {
+        if (!window.OMBRE_FIREBASE_CONFIG || !window.OMBRE_FIREBASE_CONFIG.projectId) return null;
+        var app = getApps().length ? getApps()[0] : initializeApp(window.OMBRE_FIREBASE_CONFIG);
+        return getFirestore(app);
+      } catch (_e) { return null; }
+    }
+
+    var firestoreDb = initFirestore();
+
+    function readAccess() {
+      try {
+        var raw = localStorage.getItem(ACCESS_KEY);
+        if (!raw) return { roomCode: 'TAVOLO1', playerName: 'Master' };
+        var parsed = JSON.parse(raw);
+        return {
+          roomCode: String(parsed.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
+          playerName: String(parsed.playerName || 'Master').trim() || 'Master'
+        };
+      } catch (_e) {
+        return { roomCode: 'TAVOLO1', playerName: 'Master' };
+      }
+    }
+
+    var access = readAccess();
+    var state = {
+      roomCode: access.roomCode,
+      masterName: access.playerName,
+      syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
+      players: [],
+      missionAssignments: {},
+      playerPoints: {},
+      eliminatedPlayers: [],
+      catalog: FALLBACK_CATALOG.slice(),
+      selectedPlayerForMissions: '',
+      banner: null
+    };
+
+    function getRoomRef() {
+      if (!firestoreDb) return null;
+      return doc(firestoreDb, 'stanze', state.roomCode);
+    }
+
+    function nameKeyOf(n) {
+      return String(n || '').trim().toLowerCase();
+    }
+
+    function isMasterAccountName(n) {
+      var k = nameKeyOf(n);
+      return !k || k === 'master' || k === nameKeyOf(state.masterName);
+    }
+
+    function isPlayerEliminated(name) {
+      var k = nameKeyOf(name);
+      if (!k) return false;
+      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
+      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
+      return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
+    }
+
+    function getActivePlayers() {
+      return (state.players || []).filter(function (p) {
+        return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
+      });
+    }
+
+    function getPlayerFaction(pObj) {
+      if (!pObj || !pObj.assignedRoleKey) return 'Fedeli';
+      return ROLE_FACTIONS[pObj.assignedRoleKey] || 'Fedeli';
+    }
+
+    function buildFiveMissionsForFaction(faction, existingList) {
+      var pool = state.catalog.filter(function (item) {
+        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+      });
+      if (!pool.length) {
+        pool = FALLBACK_CATALOG.filter(function (item) {
+          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+        });
+      }
+      if (!pool.length) pool = FALLBACK_CATALOG.slice();
+      var prev = Array.isArray(existingList) ? existingList : [];
+      var out = [];
+      for (var i = 0; i < 5; i++) {
+        var catItem = pool[i % pool.length];
+        var oldItem = prev[i] || {};
+        var approved = Boolean(oldItem.masterApproved);
+        var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
+        out.push({
+          slot: i + 1,
+          id: catItem.id || ('M' + (i + 1)),
+          title: oldItem.title && oldItem.customAssigned ? oldItem.title : (catItem.title || ('Missione ' + (i + 1))),
+          type: oldItem.type && oldItem.customAssigned ? oldItem.type : (catItem.type || 'Verbale'),
+          repeatable: oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable),
+          points: Number(catItem.points || 1),
+          desc: oldItem.desc && oldItem.customAssigned ? oldItem.desc : (catItem.desc || catItem.description || ''),
+          customAssigned: Boolean(oldItem.customAssigned),
+          playerClaimedDone: claimed,
+          masterApproved: approved,
+          done: approved || claimed
+        });
+      }
+      return out;
+    }
+
+    function recomputePlayerPoints(key, list) {
+      var approvedCount = (list || []).filter(function (m) { return Boolean(m.masterApproved); }).length;
+      state.playerPoints[key] = approvedCount;
+    }
+
+    function applyRoomSnapshot(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.players)) {
+        state.players = data.players.filter(function (p) {
+          return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
+        });
+      }
+      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
+      if (data.missionAssignments && typeof data.missionAssignments === 'object') {
+        state.missionAssignments = Object.assign({}, data.missionAssignments);
+      }
+      if (data.playerPoints && typeof data.playerPoints === 'object') {
+        state.playerPoints = Object.assign({}, data.playerPoints);
+      }
+
+      var activeList = getActivePlayers();
+      if (!state.selectedPlayerForMissions && activeList.length > 0) {
+        state.selectedPlayerForMissions = activeList[0].name;
+      }
+
+      saveLocal();
+    }
+
+    function saveLocal() {
+      try {
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        cur.roomCode = state.roomCode;
+        cur.players = state.players;
+        cur.missionAssignments = state.missionAssignments;
+        cur.playerPoints = state.playerPoints;
+        cur.eliminatedPlayers = state.eliminatedPlayers;
+        cur.updatedAt = Date.now();
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
+      } catch (_e) {}
+    }
+
+    async function pushRoomUpdate(extra) {
+      saveLocal();
+      var ref = getRoomRef();
+      if (!ref) return;
+      try {
+        await setDoc(ref, Object.assign({
+          roomCode: state.roomCode,
+          players: state.players,
+          missionAssignments: state.missionAssignments,
+          playerPoints: state.playerPoints,
+          eliminatedPlayers: state.eliminatedPlayers,
+          updatedAt: Date.now()
+        }, extra || {}), { merge: true });
+        state.syncStatus = 'Cloud Firestore attivo';
+      } catch (_e) {
+        state.syncStatus = 'Locale (controlla regole Firestore)';
+      }
+    }
+
+    window.selectPlayerForMissions = function (playerName) {
+      state.selectedPlayerForMissions = String(playerName || '');
+      render();
+    };
+
+    window.assignCatalogMissionToSlot = async function (playerName, slotIdx, catalogId) {
+      var k = nameKeyOf(playerName);
+      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
+      var faction = getPlayerFaction(pObj);
+      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+      var cat = state.catalog.find(function (c) { return String(c.id) === String(catalogId); });
+      if (cat && list[slotIdx]) {
+        list[slotIdx] = Object.assign({}, list[slotIdx], {
+          id: cat.id,
+          title: cat.title,
+          type: cat.type || 'Verbale',
+          repeatable: Boolean(cat.repeatable),
+          points: Number(cat.points || 1),
+          desc: cat.desc || cat.description || '',
+          customAssigned: true
+        });
+      }
+      state.missionAssignments[k] = list;
+      recomputePlayerPoints(k, list);
+      state.banner = { text: 'Missione assegnata a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').', type: 'success' };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.toggleApproveMission = async function (playerName, slotIdx) {
+      var k = nameKeyOf(playerName);
+      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
+      var faction = getPlayerFaction(pObj);
+      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+      if (!list[slotIdx]) return;
+      list[slotIdx].masterApproved = !list[slotIdx].masterApproved;
+      list[slotIdx].done = list[slotIdx].masterApproved || list[slotIdx].playerClaimedDone;
+      state.missionAssignments[k] = list;
+      recomputePlayerPoints(k, list);
+      state.banner = {
+        text: list[slotIdx].masterApproved
+          ? ('Missione "' + list[slotIdx].title + '" confermata per ' + (pObj ? pObj.name : playerName) + ' (+1 punto).')
+          : ('Conferma rimossa per "' + list[slotIdx].title + '".'),
+        type: 'success'
+      };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.goToMasterHome = function () { window.location.href = 'master.html'; };
+    window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
+    window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(value) {
+      return escapeHtml(value).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
+    }
+
+    function renderMissionsManagerSection() {
+      var activePlayersList = getActivePlayers();
+      var selectedPlayer = activePlayersList.find(function (p) {
+        return nameKeyOf(p.name) === nameKeyOf(state.selectedPlayerForMissions);
+      }) || activePlayersList[0] || null;
+
+      var playerOpts = activePlayersList.map(function (p) {
+        var sel = selectedPlayer && nameKeyOf(p.name) === nameKeyOf(selectedPlayer.name) ? ' selected' : '';
+        return '<option value="' + escapeHtml(p.name) + '"' + sel + '>' + escapeHtml(p.name) + '</option>';
+      }).join('');
+
+      var bodyHtml = '';
+      if (!selectedPlayer) {
+        bodyHtml = '<p class="subtext" style="margin-top:10px;">Nessun giocatore attivo disponibile (i giocatori eliminati o esiliati sono esclusi da missioni e conteggi).</p>';
+      } else {
+        var k = nameKeyOf(selectedPlayer.name);
+        var faction = getPlayerFaction(selectedPlayer);
+        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+        var safePName = escapeJsSingle(selectedPlayer.name);
+
+        var itemsHtml = missions.map(function (m, idx) {
+          var catOpts = state.catalog.map(function (c) {
+            var sel = String(c.id) === String(m.id) ? ' selected' : '';
+            return '<option value="' + escapeHtml(c.id) + '"' + sel + '>[' + escapeHtml(c.faction) + '] ' + escapeHtml(c.title) + '</option>';
+          }).join('');
+
+          var claimedBadge = m.playerClaimedDone
+            ? '<span class="badge badge-Neutro">Segnalata dal Giocatore</span>'
+            : '<span class="badge badge-Muted">Non segnalata</span>';
+          var approvedBadge = m.masterApproved
+            ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
+            : '<span class="badge badge-Muted">Da confermare</span>';
+
+          return (
+            '<div class="mission-item">' +
+              '<div style="flex:1;min-width:240px;">' +
+                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + ')</span></div>' +
+                '<div class="subtext">' + escapeHtml(m.desc) + '</div>' +
+                '<div class="btn-row" style="margin-top:6px;">' + claimedBadge + approvedBadge + '</div>' +
+              '</div>' +
+              '<div class="btn-row">' +
+                '<select style="width:auto;max-width:250px;" onchange="assignCatalogMissionToSlot(&#39;' + safePName + '&#39;, ' + idx + ', this.value)">' + catOpts + '</select>' +
+                '<button type="button" class="' + (m.masterApproved ? 'btn-emerald' : 'btn-gold') + '" onclick="toggleApproveMission(&#39;' + safePName + '&#39;, ' + idx + ')">' + (m.masterApproved ? 'Confermata ✓' : 'Conferma (+1 Pt)') + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        bodyHtml =
+          '<div class="mission-box">' +
+            '<div class="header-row">' +
+              '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ')</span></div>' +
+              '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
+            '</div>' +
+            itemsHtml +
+          '</div>';
+      }
+
+      return (
+        '<section class="card">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow">Catalogo & Verifica</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
+            (activePlayersList.length
+              ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
+              : '') +
+          '</div>' +
+          bodyHtml +
+        '</section>'
+      );
+    }
+
+    function render() {
+      var root = document.getElementById('master-missions-app');
+      if (!root) return;
+
+      var bannerHtml = state.banner
+        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
+        : '';
+
+      root.innerHTML =
+        '<header class="card">' +
+          '<div class="header-row">' +
+            '<div>' +
+              '<span class="eyebrow">Modulo Missioni · ' + escapeHtml(state.syncStatus) + '</span>' +
+              '<h1>Assegnazione e Convalida Missioni</h1>' +
+              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong></p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-gold" onclick="goToMasterHome()">← Regia Principale</button>' +
+              '<button type="button" class="btn-ghost" onclick="goToMasterRoles()">Ruoli & Cerimonia</button>' +
+              '<button type="button" class="btn-ghost" onclick="goToMasterChat()">Chat</button>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        bannerHtml +
+        renderMissionsManagerSection();
+    }
+
+    async function loadMissionCatalog() {
+      try {
+        var res = await fetch(MISSION_CATALOG_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        var json = await res.json();
+        var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
+        if (list.length > 0) {
+          state.catalog = list.map(function (item, idx) {
+            return {
+              id: item.id || ('CAT-' + (idx + 1)),
+              faction: item.faction || 'Fedeli',
+              title: item.title || item.name || ('Missione ' + (idx + 1)),
+              type: item.type || 'Verbale',
+              repeatable: Boolean(item.repeatable),
+              points: Number(item.points || 1),
+              desc: item.desc || item.description || ''
+            };
+          });
+          render();
+        }
+      } catch (_e) {}
+    }
+
+    try {
+      var initialRaw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+      if (initialRaw) {
+        applyRoomSnapshot(JSON.parse(initialRaw));
+      }
+    } catch (_e) {}
+
+    render();
+    loadMissionCatalog();
+
+    var ref = getRoomRef();
+    if (ref) {
+      getDoc(ref).then(function (snap) {
+        if (snap.exists()) {
+          applyRoomSnapshot(snap.data() || {});
+          render();
+        }
+      }).catch(function () {});
+
+      onSnapshot(ref, function (snap) {
+        state.syncStatus = 'Cloud Firestore attivo';
+        if (!snap.exists()) return;
+        applyRoomSnapshot(snap.data() || {});
+        render();
+      });
+    }
+  </script>
+</body>
+</html>
