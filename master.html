@@ -73,7 +73,7 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, select {
+    button, select, input[type="number"] {
       font-family: inherit;
       border-radius: 10px;
     }
@@ -87,14 +87,16 @@
     button:hover:not(:disabled) { opacity: 0.92; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    select {
-      width: 100%;
+    select, input[type="number"] {
       background: var(--bg);
       color: #ffffff;
       border: 1px solid var(--border);
       padding: 10px 12px;
       font-size: 13px;
     }
+
+    select { width: 100%; }
+    input[type="number"] { width: 96px; }
 
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
@@ -126,6 +128,13 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .timer-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
     }
 
     .nav-tile {
@@ -171,11 +180,11 @@
     var GAME_PHASES = [
       { step: 1, title: 'Cerimonia dei Ruoli' },
       { step: 2, title: 'Interludio Ludico' },
-      { step: 3, title: 'Notte (Primo Assassinio)' },
+      { step: 3, title: 'La Notte (Prima Notte)' },
       { step: 4, title: 'Risveglio' },
-      { step: 5, title: 'Interludio Ludico' },
-      { step: 6, title: 'Tavolo Ovale' },
-      { step: 7, title: 'Notte (Assassino)' }
+      { step: 5, title: 'Tavolo Ovale' },
+      { step: 6, title: 'La Notte' },
+      { step: 7, title: 'Risveglio' }
     ];
 
     function initFirestore() {
@@ -225,9 +234,14 @@
       tvRevealTick: 0,
       masterChat: [],
       traitorChat: [],
+      nightTimerSecondsInput: 60,
+      nightTimerRemaining: 0,
+      nightTimerRunning: false,
       resetArmed: false,
       banner: null
     };
+
+    var nightTimerInterval = null;
 
     function getRoomRef() {
       if (!firestoreDb) return null;
@@ -257,6 +271,22 @@
       });
     }
 
+    function promoteSabotatorIfAssassinEliminated() {
+      var assassins = (state.players || []).filter(function (p) { return p && p.assignedRoleKey === 'assassino'; });
+      if (!assassins.length) return false;
+      var allDead = assassins.every(function (a) { return isPlayerEliminated(a.name); });
+      if (!allDead) return false;
+      var promoted = false;
+      state.players = (state.players || []).map(function (p) {
+        if (p && p.assignedRoleKey === 'sabotatore' && !isPlayerEliminated(p.name)) {
+          promoted = true;
+          return Object.assign({}, p, { assignedRoleKey: 'assassino', promotedFromSabotator: true });
+        }
+        return p;
+      });
+      return promoted;
+    }
+
     function purgeEliminatedPlayerFromState(playerName) {
       var k = nameKeyOf(playerName);
       if (!k) return;
@@ -271,6 +301,7 @@
       if (state.playerPoints && state.playerPoints[k] !== undefined) {
         state.playerPoints[k] = 0;
       }
+      promoteSabotatorIfAssassinEliminated();
     }
 
     function applyRoomSnapshot(data) {
@@ -394,6 +425,98 @@
       }
     }
 
+    async function enterNightPhaseNow(fromTimer) {
+      state.phaseIndex = 5;
+      state.nightTimerRunning = false;
+      state.nightTimerRemaining = 0;
+      if (nightTimerInterval) {
+        clearInterval(nightTimerInterval);
+        nightTimerInterval = null;
+      }
+      state.banner = {
+        text: (fromTimer ? 'Timer scaduto: inizia LA NOTTE! ' : 'Fase impostata su LA NOTTE. ') +
+          'Ricorda ai giocatori di usare i poteri: l’Assassino può uccidere al massimo 1 persona a notte (convalida morte durante La Notte; prima di ogni Notte, eccetto la prima, c’è il Tavolo Ovale).',
+        type: 'info'
+      };
+      await pushRoomUpdate({ phaseIndex: state.phaseIndex });
+      render();
+    }
+
+    window.setNightTimerSeconds = function (val) {
+      var n = Math.max(5, Math.min(900, Number(val || 60)));
+      state.nightTimerSecondsInput = n;
+    };
+
+    window.startNightCountdown = function () {
+      var secs = Math.max(5, Math.min(900, Number(state.nightTimerSecondsInput || 60)));
+      state.nightTimerRemaining = secs;
+      state.nightTimerRunning = true;
+      if (nightTimerInterval) clearInterval(nightTimerInterval);
+      state.banner = {
+        text: 'Timer avviato (' + secs + 's): allo scadere partirà La Notte e i giocatori dovranno ricordare di usare i poteri.',
+        type: 'info'
+      };
+      render();
+      nightTimerInterval = setInterval(async function () {
+        if (!state.nightTimerRunning) return;
+        state.nightTimerRemaining -= 1;
+        if (state.nightTimerRemaining <= 0) {
+          await enterNightPhaseNow(true);
+        } else {
+          render();
+        }
+      }, 1000);
+    };
+
+    window.stopNightCountdown = function () {
+      state.nightTimerRunning = false;
+      state.nightTimerRemaining = 0;
+      if (nightTimerInterval) {
+        clearInterval(nightTimerInterval);
+        nightTimerInterval = null;
+      }
+      render();
+    };
+
+    window.validateNightDeath = async function () {
+      var target = state.tvKillTarget;
+      if (!target) return;
+      var k = nameKeyOf(target);
+      var hasMartyrShield = (state.martyrShieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
+      if (hasMartyrShield) {
+        // Se l'Assassino designa il giocatore protetto per ucciderlo, lo scudo del Martire sparisce
+        state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) { return nameKeyOf(n) !== k; });
+        state.banner = {
+          text: target + ' era protetto dallo scudo del Martire: lo scudo è svanito e il giocatore è salvo per questa notte.',
+          type: 'success'
+        };
+        await pushRoomUpdate({ martyrShieldedPlayers: state.martyrShieldedPlayers });
+        render();
+        return;
+      }
+
+      var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
+      if (idx !== -1) {
+        state.players[idx].eliminated = true;
+        state.players[idx].alive = false;
+        state.players[idx].status = 'eliminated';
+      }
+      if (!state.eliminatedPlayers.some(function (n) { return nameKeyOf(n) === k; })) {
+        state.eliminatedPlayers.push(target);
+      }
+      purgeEliminatedPlayerFromState(target);
+      state.banner = {
+        text: 'Morte convalidata nella fase La Notte: ' + target + ' è stato eliminato (1 sola vittima per notte).',
+        type: 'success'
+      };
+      await pushRoomUpdate({
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
+        martyrShieldedPlayers: state.martyrShieldedPlayers
+      });
+      render();
+    };
+
     window.armRestartGame = function () {
       state.resetArmed = true;
       state.banner = {
@@ -473,7 +596,7 @@
       var isOpen = Boolean(open);
       state.ovalActive = isOpen;
       if (isOpen) {
-        state.phaseIndex = 5;
+        state.phaseIndex = 4;
         state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
       }
       state.banner = {
@@ -512,20 +635,6 @@
       state.tvMode = cleanMode;
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-
-      if (cleanMode === 'kill' && state.tvKillTarget) {
-        var killKey = nameKeyOf(state.tvKillTarget);
-        var killIdx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === killKey; });
-        if (killIdx !== -1) {
-          state.players[killIdx].eliminated = true;
-          state.players[killIdx].alive = false;
-          state.players[killIdx].status = 'eliminated';
-        }
-        if (!state.eliminatedPlayers.some(function (n) { return nameKeyOf(n) === killKey; })) {
-          state.eliminatedPlayers.push(state.tvKillTarget);
-        }
-        purgeEliminatedPlayerFromState(state.tvKillTarget);
-      }
 
       if (cleanMode === 'exile' && state.tvExileTarget) {
         var exKey = nameKeyOf(state.tvExileTarget);
@@ -580,6 +689,7 @@
     window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
     window.goToMasterMissions = function () { window.location.href = 'master-missioni.html'; };
     window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
+    window.goToMasterUnified = function () { window.location.href = 'master-missioni-chat.html'; };
     window.goToRolesPage = function () { window.location.href = 'ruoli.html'; };
     window.goToAccessPage = function () { window.location.href = 'index.html'; };
 
@@ -617,11 +727,14 @@
             '</div>' +
             '<div class="nav-tile">' +
               '<div>' +
-                '<span class="eyebrow">Comunicazioni</span>' +
-                '<h3 style="margin:4px 0 0;font-size:16px;">Chat e Messaggi (' + state.masterChat.length + ')</h3>' +
-                '<p class="subtext">Scrivi messaggi generali o diretti e gestisci le comunicazioni riservate.</p>' +
+                '<span class="eyebrow">Vista Unificata & Chat</span>' +
+                '<h3 style="margin:4px 0 0;font-size:16px;">Missioni + Chat (' + state.masterChat.length + ')</h3>' +
+                '<p class="subtext">Controlla missioni e chat insieme o apri la chat dedicata.</p>' +
               '</div>' +
-              '<button type="button" class="btn-gold" onclick="goToMasterChat()">Apri Chat</button>' +
+              '<div class="btn-row">' +
+                '<button type="button" class="btn-indigo" onclick="goToMasterUnified()">Vista Unica</button>' +
+                '<button type="button" class="btn-ghost" onclick="goToMasterChat()">Chat</button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</section>'
@@ -636,16 +749,22 @@
 
       var activeForTargets = getActivePlayers();
       var targetOpts = activeForTargets.map(function (p) {
-        return '<option value="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</option>';
+        var selKill = nameKeyOf(state.tvKillTarget) === nameKeyOf(p.name) ? ' selected' : '';
+        return '<option value="' + escapeHtml(p.name) + '"' + selKill + '>' + escapeHtml(p.name) + '</option>';
+      }).join('');
+
+      var exileOpts = activeForTargets.map(function (p) {
+        var selEx = nameKeyOf(state.tvExileTarget) === nameKeyOf(p.name) ? ' selected' : '';
+        return '<option value="' + escapeHtml(p.name) + '"' + selEx + '>' + escapeHtml(p.name) + '</option>';
       }).join('');
 
       return (
         '<section class="card card-indigo">' +
           '<div class="header-row">' +
             '<div>' +
-              '<span class="eyebrow eyebrow-indigo">Regia Fasi · Tavolo Ovale · TV</span>' +
+              '<span class="eyebrow eyebrow-indigo">Regia Fasi · La Notte · Tavolo Ovale · TV</span>' +
               '<h2>Fase Corrente: ' + curPhase.step + '. ' + escapeHtml(curPhase.title) + ' (Ciclo #' + state.cycleCount + ')</h2>' +
-              '<p class="subtext">Nota: al Tavolo Ovale il <strong>Master non vota</strong>; coordina discussione, esito e regia TV.</p>' +
+              '<p class="subtext">Prima di ogni <strong>La Notte</strong> (tranne la prima) c’è il <strong>Tavolo Ovale</strong>. L’Assassino può designare in qualsiasi momento (1 sola persona a notte), ma l’eliminazione si convalida in <strong>La Notte</strong>.</p>' +
             '</div>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn-indigo" onclick="masterNextPhase()">Fase Successiva →</button>' +
@@ -658,6 +777,21 @@
 
           '<div class="panel-box">' +
             '<div class="header-row">' +
+              '<div>' +
+                '<strong>Timer Avvio "La Notte" & Promemoria Poteri</strong>' +
+                '<div class="subtext">Avvia il conto alla rovescia per far partire La Notte e ricordare ai giocatori di usare i poteri.</div>' +
+              '</div>' +
+              '<div class="btn-row">' +
+                '<span class="timer-readout">' + (state.nightTimerRunning ? (state.nightTimerRemaining + 's') : (state.nightTimerSecondsInput + 's')) + '</span>' +
+                '<input type="number" min="5" max="900" value="' + Number(state.nightTimerSecondsInput || 60) + '" onchange="setNightTimerSeconds(this.value)" />' +
+                '<button type="button" class="btn-gold" onclick="startNightCountdown()">Avvia Timer Notte</button>' +
+                '<button type="button" class="btn-ghost" onclick="stopNightCountdown()">Ferma</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="panel-box">' +
+            '<div class="header-row">' +
               '<div><strong>Controllo Tavolo Ovale (Senza Voto Master)</strong><div class="subtext">Stato attuale: <strong>' + (state.ovalActive ? 'APERTO' : 'CHIUSO') + '</strong> · Giri svolti: ' + state.ovalRoundCount + '</div></div>' +
               '<div class="btn-row">' +
                 '<button type="button" class="btn-emerald" onclick="masterToggleOvalSession(true)">Apri Tavolo Ovale</button>' +
@@ -667,10 +801,19 @@
           '</div>' +
 
           '<div class="panel-box">' +
-            '<strong>Regia Video & Scene TV (TV + Schede Giocatore)</strong>' +
+            '<strong>Regia Video & Convalida Morte in "La Notte"</strong>' +
             '<div class="grid-2">' +
-              '<div><label class="subtext" style="display:block;margin-bottom:4px;">Protagonista Eliminazione Notte</label><select onchange="setTvKillTarget(this.value)">' + (targetOpts || '<option value="">-- Nessun giocatore --</option>') + '</select></div>' +
-              '<div><label class="subtext" style="display:block;margin-bottom:4px;">Protagonista Esilio Tavolo Ovale</label><select onchange="setTvExileTarget(this.value)">' + (targetOpts || '<option value="">-- Nessun giocatore --</option>') + '</select></div>' +
+              '<div>' +
+                '<label class="subtext" style="display:block;margin-bottom:4px;">Bersaglio Designato per Eliminazione (max 1 a notte)</label>' +
+                '<div class="btn-row">' +
+                  '<select style="flex:1;" onchange="setTvKillTarget(this.value)">' + (targetOpts || '<option value="">-- Nessun giocatore --</option>') + '</select>' +
+                  '<button type="button" class="btn-crimson" onclick="validateNightDeath()">Convalida Morte (La Notte)</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<label class="subtext" style="display:block;margin-bottom:4px;">Protagonista Esilio Tavolo Ovale</label>' +
+                '<select onchange="setTvExileTarget(this.value)">' + (exileOpts || '<option value="">-- Nessun giocatore --</option>') + '</select>' +
+              '</div>' +
             '</div>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn-gold" onclick="masterTriggerTvScene(&#39;intro&#39;)">Video Ingresso</button>' +
