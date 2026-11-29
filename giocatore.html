@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ombre al Tavolo — Scheda Giocatore</title>
+  <title>Ombre al Tavolo — Tavolo Ovale</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -24,40 +24,36 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
 
     .app-wrap {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 20px 14px 56px;
+      padding: 24px 16px 64px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
+      border-radius: 16px;
+      padding: 20px;
     }
 
-    .card-crimson { border-color: rgba(224, 82, 96, 0.42); }
     .card-gold { border-color: rgba(229, 184, 92, 0.42); }
-    .card-emerald { border-color: rgba(62, 201, 140, 0.42); }
-    .card-indigo { border-color: rgba(124, 140, 255, 0.42); }
-    .card-eliminated { border-color: rgba(224, 82, 96, 0.55); }
 
     .header-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .eyebrow {
@@ -70,218 +66,163 @@
     }
 
     .eyebrow-crimson { color: var(--crimson); }
-    .eyebrow-emerald { color: var(--emerald); }
-    .eyebrow-indigo { color: var(--indigo); }
 
-    h1 { margin: 2px 0 0; font-size: 22px; font-weight: 800; color: #fff; }
-    h2 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; }
+    h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, select, input[type="text"] {
+    button {
       font-family: inherit;
       border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
     }
 
-    button { cursor: pointer; font-weight: 600; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    select, input[type="text"] {
-      width: 100%;
-      background: var(--bg);
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      font-size: 13px;
-    }
-
-    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 8px 12px; font-size: 12px; font-weight: 700; }
-    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 8px 12px; font-size: 12px; font-weight: 700; }
-    .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 8px 12px; font-size: 12px; font-weight: 700; }
-    .btn-indigo { background: var(--indigo); color: #fff; border: none; padding: 8px 12px; font-size: 12px; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; font-size: 12px; }
+    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
+    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
+    .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #fff; border: none; padding: 9px 14px; font-size: 12px; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; font-size: 12px; }
 
     .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid transparent;
       white-space: nowrap;
     }
 
-    .badge-Traditori { background: rgba(224, 82, 96, 0.15); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
-    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
-    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
+    .badge-Gold { background: rgba(229, 184, 92, 0.16); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
+    .badge-Emerald { background: rgba(62, 201, 140, 0.16); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
+    .badge-Crimson { background: rgba(224, 82, 96, 0.16); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
     .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
 
-    .timer-banner {
-      background: var(--bg);
-      border: 1px solid rgba(229, 184, 92, 0.35);
-      border-radius: 12px;
-      padding: 10px 14px;
+    .candidate-list {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
+      margin-top: 12px;
     }
 
-    .timer-clock {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: 0.04em;
-    }
-
-    .timer-clock.is-running {
-      color: var(--emerald);
-    }
-
-    .alert-box {
-      background: rgba(224, 82, 96, 0.16);
-      border: 1px solid rgba(224, 82, 96, 0.5);
+    .candidate-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      margin-top: 10px;
-    }
-
-    .eliminated-lock {
-      background: rgba(224, 82, 96, 0.14);
-      border: 1px solid rgba(224, 82, 96, 0.45);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .eliminated-lock h2 { color: #ff8b96; }
-    .eliminated-lock p { margin: 6px 0 0; font-size: 14px; }
-
-    .mission-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-top: 8px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .sub-panel {
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .avatar-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid rgba(229, 184, 92, 0.45);
+      background: var(--surface-2);
+    }
+
+    .rule-banner {
+      background: rgba(229, 184, 92, 0.1);
+      border: 1px solid rgba(229, 184, 92, 0.35);
       border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .guess-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 8px;
-    }
-
-    .guess-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .roster-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .roster-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .feedback-ok {
-      background: rgba(62, 201, 140, 0.16);
-      border: 1px solid rgba(62, 201, 140, 0.45);
-      color: var(--emerald);
-      border-radius: 10px;
-      padding: 9px 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
       font-size: 13px;
-      font-weight: 700;
+      color: #e5e7eb;
     }
 
-    .feedback-ko {
-      background: rgba(224, 82, 96, 0.16);
-      border: 1px solid rgba(224, 82, 96, 0.45);
-      color: #ff8b96;
-      border-radius: 10px;
-      padding: 9px 12px;
+    .banner {
+      border-radius: 12px;
+      padding: 12px 16px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
+      border: 1px solid transparent;
     }
 
-    .roles-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
+    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
 
-    .role-guide-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .role-guide-card.is-mine { border-color: var(--gold); }
-
-    .chat-box { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-    .msg-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; }
-    .msg-card-traitor { border-color: rgba(224, 82, 96, 0.32); }
-    .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .msg-body { margin: 0; font-size: 13px; }
-    .chat-form { display: flex; gap: 8px; }
-
-    .tv-overlay {
+    .oval-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(8, 10, 16, 0.94);
+      background: rgba(7, 9, 15, 0.96);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
     }
 
-    .tv-modal {
+    .oval-modal {
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       background: var(--surface);
       border: 1px solid rgba(229, 184, 92, 0.45);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
       gap: 12px;
     }
 
-    video { width: 100%; max-height: 340px; border-radius: 10px; background: #000; }
+    .selfie-stage {
+      width: 156px;
+      height: 156px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      background: var(--surface-2);
+    }
+
+    .selfie-exile {
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 3px solid var(--crimson);
+      background: var(--surface-2);
+    }
+
+    .voted-target-box {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid rgba(224, 82, 96, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .voted-target-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: block;
+    }
+
+    .voted-target-name {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ff8b96;
+      margin-top: 2px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 340px;
+      border-radius: 12px;
+      background: #000;
+    }
   </style>
 
   <script>
@@ -297,7 +238,7 @@
   </script>
 </head>
 <body>
-  <div id="player-app" class="app-wrap"></div>
+  <div id="oval-app" class="app-wrap"></div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -305,75 +246,7 @@
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
-    var VIDEO_DIR = 'video/';
-
-    var ROLE_INFO = {
-      assassino: {
-        name: 'Assassino',
-        faction: 'Traditori',
-        desc: 'Usa "Uccidi" (1 pt) per designare 1 bersaglio (2 se c’è il Traditore Segreto); la morte si risolve durante "La Notte". Se esce, il Sabotatore diventa Assassino.'
-      },
-      sabotatore: {
-        name: 'Sabotatore',
-        faction: 'Traditori',
-        desc: 'Usa "Sabota" (1 pt per giocatore) per sabotare silenziosamente uno o più giocatori: quando attiveranno il potere lo perderanno senza effetto. Se esce l’Assassino diventa lui Assassino.'
-      },
-      traditore_segreto: {
-        name: 'Traditore Segreto',
-        faction: 'Traditori',
-        desc: 'Conosce i Traditori (restando nascosto a loro), ha il tasto "Sabota", riceve avviso quando l’Assassino designa i 2 bersagli e sceglie chi deve morire. Se resta l’ultimo Traditore diventa Assassino.'
-      },
-      investigatore: {
-        name: 'Investigatore',
-        faction: 'Fedeli',
-        desc: 'Usa "Taccuino" per consultare le missioni scoperte e "Indizio" (1 pt) per rivelare nel taccuino una missione dei Traditori.'
-      },
-      guardia: {
-        name: 'Guardia',
-        faction: 'Fedeli',
-        desc: 'Usa "Difendi" (1 pt per giocatore) per dare uno scudo temporaneo di 1 notte contro l’Assassino.'
-      },
-      martire: {
-        name: 'Martire',
-        faction: 'Fedeli',
-        desc: 'Non vede le missioni (guadagna punti subendole). Usa "Difendi" (1 pt: scudo persistente nelle notti successive) e "Smaschera" (2 pt: rivela il ruolo di un giocatore).'
-      },
-      mediatore: {
-        name: 'Mediatore',
-        faction: 'Fedeli',
-        desc: 'Il tuo voto al Tavolo Ovale vale +1. In caso di ballottaggio a pari voti con un altro giocatore, esce l’altro giocatore.'
-      },
-      cacciatore: {
-        name: 'Cacciatore',
-        faction: 'Neutro',
-        desc: 'Usa "Taccuino" per lo storico verifiche, "Indizio" (1 pt) per testare il ruolo di un giocatore tra quelli presenti in partita, e "Uccidi" per indovinare 3 ruoli.'
-      }
-    };
-
-    var VIDEO_MAP = {
-      intro: { file: VIDEO_DIR + 'ingresso.mp4', title: 'Ingresso al Tavolo' },
-      ingresso: { file: VIDEO_DIR + 'ingresso.mp4', title: 'Ingresso al Tavolo' },
-      kill: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
-      eliminazione: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
-      exile: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
-      esilio: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
-      win_fedeli: { file: VIDEO_DIR + 'vittoria-leali.mp4', title: 'Vittoria dei Fedeli' },
-      win_leali: { file: VIDEO_DIR + 'vittoria-leali.mp4', title: 'Vittoria dei Fedeli' },
-      win_traditori: { file: VIDEO_DIR + 'vittoria-traditori.mp4', title: 'Vittoria dei Traditori' },
-      win_solitario: { file: VIDEO_DIR + 'vittoria-solitario.mp4', title: 'Vittoria del Cacciatore' }
-    };
-
-    function resolveVideoSrc(raw) {
-      var val = String(raw || '').trim();
-      if (!val) return '';
-      if (/^https?:\/\//i.test(val) || val.indexOf('/') === 0) return val;
-      if (val.indexOf(VIDEO_DIR) === 0 || val.indexOf('./' + VIDEO_DIR) === 0) {
-        return val.replace(/^\.\//, '');
-      }
-      var clean = val.replace(/^(\.\/)+/, '').replace(/^video\//i, '');
-      if (!/\.mp4$/i.test(clean)) clean = clean + '.mp4';
-      return VIDEO_DIR + clean;
-    }
+    var EXILE_VIDEO_SRC = 'video/esilio.mp4';
 
     function initFirestore() {
       try {
@@ -385,369 +258,326 @@
 
     var firestoreDb = initFirestore();
 
-    function readAccess() {
+    function readParamsAndAccess() {
+      var params = new URLSearchParams(window.location.search || '');
+      var stored = {};
       try {
         var raw = localStorage.getItem(ACCESS_KEY);
-        var p = raw ? JSON.parse(raw) : {};
-        return {
-          roomCode: String(p.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
-          playerName: String(p.playerName || 'Giocatore').trim() || 'Giocatore'
-        };
-      } catch (_e) {
-        return { roomCode: 'TAVOLO1', playerName: 'Giocatore' };
-      }
+        if (raw) stored = JSON.parse(raw);
+      } catch (_e) {}
+
+      var roomCode = String(params.get('room') || stored.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1';
+      var playerName = String(params.get('player') || stored.playerName || 'Giocatore').trim() || 'Giocatore';
+      var isMasterView = params.get('master') === '1' || String(stored.role || '').toLowerCase() === 'master';
+
+      return { roomCode: roomCode, playerName: playerName, isMasterView: isMasterView };
     }
 
-    var acc = readAccess();
+    var ctx = readParamsAndAccess();
+
     var state = {
-      roomCode: acc.roomCode,
-      playerName: acc.playerName,
+      roomCode: ctx.roomCode,
+      playerName: ctx.playerName,
+      isMasterView: ctx.isMasterView,
+      syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
-      rolesConfirmed: true,
-      missionAssignments: {},
-      playerPoints: {},
       eliminatedPlayers: [],
-      shieldedPlayers: [],
-      martyrShieldedPlayers: [],
-      sabotagedPlayers: [],
-      nightKillCandidates: [],
-      nightKillTarget: '',
-      ovalActive: false,
-      tvMode: 'idle',
-      tvVideoSrc: '',
-      tvTitle: '',
-      tvKillTarget: '',
-      tvExileTarget: '',
-      tvRevealTick: 0,
-      dismissedTick: -1,
-      timerRunning: false,
-      timerEndAt: 0,
-      timerRemainingSec: 0,
-      timerLabel: '',
-      masterChat: [],
-      traitorChat: [],
-      investigatorNotebooks: {},
-      martyrReveals: {},
-      hunterKnownRoles: {},
-      hunterNotebook: {},
-
-      // UI state abilità
-      assassinKillOpen: false,
-      assassinDraftTargets: [],
-      assassinFeedback: null,
-
-      saboteurOpen: false,
-      saboteurFeedback: null,
-
-      secretTraitorFeedback: null,
-
-      investigatorNotebookOpen: false,
-      investigatorFeedback: null,
-
-      guardOpen: false,
-      guardFeedback: null,
-
-      martyrDefendOpen: false,
-      martyrUnmaskOpen: false,
-      martyrFeedback: null,
-
-      hunterNotebookOpen: false,
-      hunterInformOpen: false,
-      hunterInformTarget: '',
-      hunterInformRoleChoice: '',
-      hunterInformLastResult: null,
-      hunterKillOpen: false,
-      hunterKillGuesses: [
-        { player: '', role: '' },
-        { player: '', role: '' },
-        { player: '', role: '' }
-      ],
-      hunterKillVerdict: null,
-
-      roleGuideFilter: 'Tutti',
-      roleGuideExpanded: false
+      ovalActive: true,
+      ovalRoundCount: 0,
+      ovalVotes: {},
+      mediatorBoosted: false,
+      cycleCount: 1,
+      banner: null,
+      closingOpen: false,
+      closingStage: 'votes',
+      closingVoteIndex: 0,
+      closingVotesList: [],
+      closingExiledName: '',
+      closingExiledPhoto: '',
+      closingTick: 0,
+      lastPlayedTick: 0,
+      closingInProgress: false
     };
 
-    var chatDraft = '';
-    var traitorChatDraft = '';
-    var timerIntervalId = null;
+    var redirectingToPlayer = false;
+    var closingSequenceTimer = null;
 
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
-    function isRepeatableMission(m) {
-      if (!m || typeof m !== 'object') return false;
-      if (m.repeatable === true || m.isRepeatable === true || m.ripetibile === true) return true;
-      var freq = String(m.frequency || m.type || m.kind || '').toLowerCase();
-      return freq === 'repeatable' || freq === 'ripetibile';
+    function findPlayerByName(name) {
+      var k = nameKey(name);
+      return (state.players || []).find(function (pl) { return nameKey(pl && pl.name) === k; }) || null;
     }
 
-    function normalizeMissionSlot(m) {
-      var copy = Object.assign({}, m);
-      if (isRepeatableMission(copy)) {
-        copy.masterApproved = false;
-        if (!copy.playerClaimedDone) copy.done = false;
-      }
-      return copy;
+    function getPlayerPhoto(name) {
+      var p = findPlayerByName(name);
+      return (p && (p.selfie || p.photo || p.avatar || p.image)) || '';
     }
 
-    function isPlayerEliminatedByName(name) {
+    function isEliminated(name) {
       var k = nameKey(name);
       if (!k) return false;
       if ((state.eliminatedPlayers || []).some(function (x) { return nameKey(x) === k; })) return true;
-      var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === k; });
+      var p = findPlayerByName(name);
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
     }
 
-    function isEliminated() { return isPlayerEliminatedByName(state.playerName); }
-
-    function clearEliminatedActiveState() {
-      state.assassinKillOpen = false;
-      state.saboteurOpen = false;
-      state.guardOpen = false;
-      state.martyrDefendOpen = false;
-      state.martyrUnmaskOpen = false;
-      state.hunterInformOpen = false;
-      state.hunterInformTarget = '';
-      state.hunterInformRoleChoice = '';
-      state.hunterInformLastResult = null;
-      state.hunterKillOpen = false;
-      state.hunterKillVerdict = null;
-      state.dismissedTick = state.tvRevealTick;
-      if (timerIntervalId) {
-        window.clearInterval(timerIntervalId);
-        timerIntervalId = null;
-      }
+    function getPlayerDestinationUrl() {
+      return 'giocatore.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName);
     }
 
-    function getMyPlayerObj() {
-      return (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(state.playerName); }) || null;
+    function redirectNonMasterWhenOvalClosed() {
+      if (state.isMasterView || state.closingOpen || state.ovalActive !== false || redirectingToPlayer) return true;
+      redirectingToPlayer = true;
+      window.location.replace(getPlayerDestinationUrl());
+      return true;
     }
 
-    function getBaseRoleKey() {
-      if (state.rolesConfirmed === false) return null;
-      var pObj = getMyPlayerObj();
-      return pObj && pObj.assignedRoleKey && ROLE_INFO[pObj.assignedRoleKey] ? pObj.assignedRoleKey : null;
-    }
-
-    function isAssassinEliminated() {
-      var assassins = (state.players || []).filter(function (p) { return p && p.assignedRoleKey === 'assassino'; });
-      if (!assassins.length) return false;
-      return assassins.every(function (a) { return isPlayerEliminatedByName(a.name); });
-    }
-
-    function isLastTraitorAlive(playerObj) {
-      if (!playerObj || isPlayerEliminatedByName(playerObj.name)) return false;
-      var aliveTraitors = (state.players || []).filter(function (p) {
-        if (!p || !p.name || isPlayerEliminatedByName(p.name)) return false;
-        var rk = p.assignedRoleKey;
-        return rk && ROLE_INFO[rk] && ROLE_INFO[rk].faction === 'Traditori';
-      });
-      return aliveTraitors.length === 1 && nameKey(aliveTraitors[0].name) === nameKey(playerObj.name);
-    }
-
-    function getEffectiveRoleKeyForPlayer(pObj) {
-      if (!pObj || !pObj.assignedRoleKey) return '';
-      if (pObj.assignedRoleKey === 'sabotatore' && isAssassinEliminated()) return 'assassino';
-      if (pObj.assignedRoleKey === 'traditore_segreto' && isLastTraitorAlive(pObj)) return 'assassino';
-      return pObj.assignedRoleKey;
-    }
-
-    function getMyRoleKey() {
-      var base = getBaseRoleKey();
-      if (!base) return null;
-      var me = getMyPlayerObj();
-      return getEffectiveRoleKeyForPlayer(me) || base;
-    }
-
-    function hasAliveSecretTraitor() {
-      return (state.players || []).some(function (p) {
-        return p && p.name && !isPlayerEliminatedByName(p.name) && p.assignedRoleKey === 'traditore_segreto' && getEffectiveRoleKeyForPlayer(p) === 'traditore_segreto';
-      });
-    }
-
-    function isTraitorFaction() {
-      var rk = getMyRoleKey();
-      return Boolean(rk && ROLE_INFO[rk].faction === 'Traditori');
-    }
-
-    function getVisibleTraitorTeammates() {
-      if (!isTraitorFaction()) return [];
-      var myK = nameKey(state.playerName);
+    function getAliveVoters() {
       return (state.players || []).filter(function (p) {
-        if (!p || !p.name || nameKey(p.name) === myK) return false;
-        var rk = p.assignedRoleKey;
-        if (!rk || !ROLE_INFO[rk] || rk === 'traditore_segreto') return false;
-        return ROLE_INFO[rk].faction === 'Traditori';
+        if (!p || !p.name) return false;
+        if (p.isMaster === true || nameKey(p.name) === 'master') return false;
+        return !isEliminated(p.name);
       });
     }
 
-    function hunterGuessMatchesPlayer(pObj, guessedRoleKey) {
-      if (!pObj || !pObj.assignedRoleKey || !guessedRoleKey) return false;
-      if (pObj.assignedRoleKey === guessedRoleKey) return true;
-      var eff = getEffectiveRoleKeyForPlayer(pObj);
-      return eff === guessedRoleKey;
+    function getVoterWeight(voterName) {
+      var p = findPlayerByName(voterName);
+      if (p && p.assignedRoleKey === 'mediatore' && state.mediatorBoosted) {
+        return 2;
+      }
+      return 1;
     }
 
-    function getActiveGameRoleKeys() {
-      var seen = {};
-      var keys = [];
-      (state.players || []).forEach(function (p) {
-        if (!p || !p.assignedRoleKey || !ROLE_INFO[p.assignedRoleKey]) return;
-        if (!seen[p.assignedRoleKey]) {
-          seen[p.assignedRoleKey] = true;
-          keys.push(p.assignedRoleKey);
-        }
-        var eff = getEffectiveRoleKeyForPlayer(p);
-        if (eff && ROLE_INFO[eff] && !seen[eff]) {
-          seen[eff] = true;
-          keys.push(eff);
-        }
+    function isMediatorPlayer(playerName) {
+      var p = findPlayerByName(playerName);
+      return Boolean(p && p.assignedRoleKey === 'mediatore');
+    }
+
+    function computeVoteTallies() {
+      var tallies = {};
+      getAliveVoters().forEach(function (p) {
+        tallies[nameKey(p.name)] = 0;
       });
-      return keys.length ? keys : Object.keys(ROLE_INFO);
+      var votesObj = state.ovalVotes || {};
+      Object.keys(votesObj).forEach(function (voterKey) {
+        var voterAlive = getAliveVoters().some(function (v) { return nameKey(v.name) === nameKey(voterKey); });
+        if (!voterAlive) return;
+        var targetKey = nameKey(votesObj[voterKey]);
+        if (!targetKey || tallies[targetKey] === undefined) return;
+        tallies[targetKey] += getVoterWeight(voterKey);
+      });
+      return tallies;
     }
 
-    // Sabotaggio silenzioso: consuma lo stato sabotato e ritorna true se l'azione va bloccata silenziosamente
-    function consumeSilentSabotageIfAny() {
-      var myK = nameKey(state.playerName);
-      var wasSabotaged = (state.sabotagedPlayers || []).some(function (n) { return nameKey(n) === myK; });
-      if (wasSabotaged) {
-        state.sabotagedPlayers = (state.sabotagedPlayers || []).filter(function (n) { return nameKey(n) !== myK; });
+    function getTopVotedCandidateName(tallies) {
+      var voters = getAliveVoters();
+      if (!voters.length) return '';
+
+      var maxVotes = -1;
+      voters.forEach(function (v) {
+        var c = Number(tallies[nameKey(v.name)] || 0);
+        if (c > maxVotes) maxVotes = c;
+      });
+
+      var tiedCandidates = voters.filter(function (v) {
+        return Number(tallies[nameKey(v.name)] || 0) === maxVotes;
+      });
+
+      if (!tiedCandidates.length) return voters[0].name;
+      if (tiedCandidates.length === 1) return tiedCandidates[0].name;
+
+      var nonMediators = tiedCandidates.filter(function (v) {
+        return !isMediatorPlayer(v.name);
+      });
+
+      if (nonMediators.length > 0) {
+        return nonMediators[0].name;
       }
-      return wasSabotaged;
+
+      return tiedCandidates[0].name;
     }
 
-    function getCurrentTimerSeconds() {
-      var endAt = Number(state.timerEndAt || 0);
-      if (state.timerRunning && endAt > 0) {
-        var diff = Math.ceil((endAt - Date.now()) / 1000);
-        return diff > 0 ? diff : 0;
+    function buildVotesSummaryList(votesSnapshot) {
+      var votesObj = votesSnapshot || state.ovalVotes || {};
+      return getAliveVoters().map(function (voter) {
+        var vk = nameKey(voter.name);
+        var targetKey = nameKey(votesObj[vk]);
+        var targetPlayer = (state.players || []).find(function (pl) { return nameKey(pl && pl.name) === targetKey; });
+        return {
+          voter: voter.name,
+          voterPhoto: getPlayerPhoto(voter.name),
+          target: targetPlayer ? targetPlayer.name : (votesObj[vk] || 'Nessuno')
+        };
+      });
+    }
+
+    function haveAllAliveVotersVoted() {
+      var voters = getAliveVoters();
+      if (!voters.length) return false;
+      var votesObj = state.ovalVotes || {};
+      return voters.every(function (v) {
+        return Boolean(String(votesObj[nameKey(v.name)] || '').trim());
+      });
+    }
+
+    function clearClosingTimer() {
+      if (closingSequenceTimer) {
+        window.clearTimeout(closingSequenceTimer);
+        closingSequenceTimer = null;
       }
-      var rem = Number(state.timerRemainingSec || 0);
-      return rem > 0 ? Math.floor(rem) : 0;
     }
 
-    function formatTimerClock(totalSec) {
-      var sec = Math.max(0, Math.floor(Number(totalSec || 0)));
-      var mins = Math.floor(sec / 60);
-      var rem = sec % 60;
-      var mm = mins < 10 ? ('0' + mins) : String(mins);
-      var ss = rem < 10 ? ('0' + rem) : String(rem);
-      return mm + ':' + ss;
-    }
-
-    function ensureTimerTicker() {
-      var active = Boolean(!isEliminated() && state.timerRunning && Number(state.timerEndAt || 0) > Date.now());
-      if (active && !timerIntervalId) {
-        timerIntervalId = window.setInterval(function () {
-          var clockEl = document.getElementById('player-timer-clock');
-          var sec = getCurrentTimerSeconds();
-          if (clockEl) clockEl.textContent = formatTimerClock(sec);
-          if (sec <= 0) {
-            state.timerRunning = false;
-            state.timerRemainingSec = 0;
-            window.clearInterval(timerIntervalId);
-            timerIntervalId = null;
-            render();
-          }
-        }, 1000);
-      } else if (!active && timerIntervalId) {
-        window.clearInterval(timerIntervalId);
-        timerIntervalId = null;
+    function finishClosingSequenceAndExit() {
+      clearClosingTimer();
+      state.closingOpen = false;
+      state.closingInProgress = false;
+      if (!state.isMasterView) {
+        redirectNonMasterWhenOvalClosed();
+      } else {
+        render();
       }
+    }
+
+    function playExileVideoStage() {
+      state.closingStage = 'exile';
+      render();
+      var vid = document.getElementById('oval-exile-video');
+      if (!vid) return;
+      vid.onended = function () {
+        finishClosingSequenceAndExit();
+      };
+      var p = vid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {});
+      }
+    }
+
+    function runClosingSequence(votesList, exiledName, tickVal) {
+      var numericTick = Number(tickVal || Date.now());
+      if (state.lastPlayedTick === numericTick && state.closingOpen) return;
+      state.lastPlayedTick = numericTick;
+      state.closingTick = numericTick;
+      state.closingOpen = true;
+      state.closingStage = 'votes';
+      state.closingVoteIndex = 0;
+      state.closingVotesList = Array.isArray(votesList) ? votesList : [];
+      state.closingExiledName = String(exiledName || '').trim();
+      state.closingExiledPhoto = getPlayerPhoto(state.closingExiledName);
+
+      clearClosingTimer();
+      render();
+
+      function stepVote() {
+        if (!state.closingOpen || state.closingStage !== 'votes') return;
+        if (state.closingVoteIndex + 1 < state.closingVotesList.length) {
+          state.closingVoteIndex += 1;
+          render();
+          closingSequenceTimer = window.setTimeout(stepVote, 2300);
+        } else {
+          playExileVideoStage();
+        }
+      }
+
+      if (state.closingVotesList.length > 0) {
+        closingSequenceTimer = window.setTimeout(stepVote, 2300);
+      } else {
+        playExileVideoStage();
+      }
+    }
+
+    async function triggerOvalCompletionWhenAllVoted() {
+      if (!state.ovalActive || state.closingInProgress || state.closingOpen) return;
+      if (!haveAllAliveVotersVoted()) return;
+
+      state.closingInProgress = true;
+      var tallies = computeVoteTallies();
+      var exiledName = getTopVotedCandidateName(tallies);
+      var votesList = buildVotesSummaryList(state.ovalVotes);
+      var tick = Date.now();
+
+      var updatedPlayers = (state.players || []).map(function (p) {
+        if (nameKey(p.name) === nameKey(exiledName)) {
+          return Object.assign({}, p, {
+            eliminated: true,
+            alive: false,
+            status: 'eliminated'
+          });
+        }
+        return p;
+      });
+
+      var updatedEliminated = (state.eliminatedPlayers || []).slice();
+      if (exiledName && !updatedEliminated.some(function (x) { return nameKey(x) === nameKey(exiledName); })) {
+        updatedEliminated.push(exiledName);
+      }
+
+      var closingPayload = {
+        tick: tick,
+        votes: votesList,
+        exiledName: exiledName
+      };
+
+      state.players = updatedPlayers;
+      state.eliminatedPlayers = updatedEliminated;
+      state.ovalVotes = {};
+      state.mediatorBoosted = false;
+      state.ovalActive = false;
+      state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
+
+      await syncState({
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
+        ovalVotes: {},
+        mediatorBoosted: false,
+        ovalActive: false,
+        ovalRoundCount: state.ovalRoundCount,
+        ovalClosing: closingPayload
+      });
+
+      runClosingSequence(votesList, exiledName, tick);
     }
 
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
-      if (typeof data.rolesConfirmed === 'boolean') state.rolesConfirmed = data.rolesConfirmed;
-      if (data.missionAssignments && typeof data.missionAssignments === 'object') state.missionAssignments = data.missionAssignments;
-      if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = data.playerPoints;
-      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers;
-      if (Array.isArray(data.shieldedPlayers)) state.shieldedPlayers = data.shieldedPlayers;
-      if (Array.isArray(data.martyrShieldedPlayers)) state.martyrShieldedPlayers = data.martyrShieldedPlayers;
-      if (Array.isArray(data.sabotagedPlayers)) state.sabotagedPlayers = data.sabotagedPlayers;
-      if (Array.isArray(data.nightKillCandidates)) state.nightKillCandidates = data.nightKillCandidates;
-      if (typeof data.nightKillTarget === 'string') state.nightKillTarget = data.nightKillTarget;
+      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
-
-      var tvObj = (data.tv && typeof data.tv === 'object') ? data.tv : data;
-      var rawMode = String(tvObj.tvMode || tvObj.mode || tvObj.tvClip || tvObj.clip || (tvObj.tvActive === false ? 'idle' : '') || '').trim();
-      if (rawMode) state.tvMode = rawMode;
-      else if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
-
-      var rawFile = tvObj.tvVideo || tvObj.videoFile || tvObj.video || tvObj.tvAnnouncement || '';
-      state.tvVideoSrc = rawFile ? resolveVideoSrc(rawFile) : '';
-      state.tvTitle = String(tvObj.tvTitle || tvObj.title || '').trim();
-
-      if (typeof tvObj.tvKillTarget === 'string') state.tvKillTarget = tvObj.tvKillTarget;
-      else if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget;
-
-      if (typeof tvObj.tvExileTarget === 'string') state.tvExileTarget = tvObj.tvExileTarget;
-      else if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget;
-
-      var tickVal = Number(
-        tvObj.tvRevealTick !== undefined ? tvObj.tvRevealTick
-          : (tvObj.tvTick !== undefined ? tvObj.tvTick
-            : (data.tvRevealTick !== undefined ? data.tvRevealTick : state.tvRevealTick))
-      );
-      if (!isNaN(tickVal)) state.tvRevealTick = tickVal;
-
-      var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
-        ? data.roomTimer
-        : ((data.timer && typeof data.timer === 'object') ? data.timer : data);
-
-      if (typeof tObj.timerRunning === 'boolean') state.timerRunning = tObj.timerRunning;
-      else if (typeof tObj.running === 'boolean') state.timerRunning = tObj.running;
-
-      var endVal = Number(tObj.timerEndAt !== undefined ? tObj.timerEndAt : (tObj.endAt !== undefined ? tObj.endAt : state.timerEndAt));
-      if (!isNaN(endVal) && endVal >= 0) state.timerEndAt = endVal;
-
-      var remVal = Number(
-        tObj.timerRemainingSec !== undefined ? tObj.timerRemainingSec
-          : (tObj.remainingSec !== undefined ? tObj.remainingSec : state.timerRemainingSec)
-      );
-      if (!isNaN(remVal) && remVal >= 0) state.timerRemainingSec = remVal;
-
-      var lblVal = tObj.timerLabel !== undefined ? tObj.timerLabel : (tObj.label !== undefined ? tObj.label : (data.timerPhase || data.phase || state.timerLabel));
-      state.timerLabel = String(lblVal || '').trim();
-
-      if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat;
-      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat;
-      if (data.investigatorNotebooks && typeof data.investigatorNotebooks === 'object') state.investigatorNotebooks = Object.assign({}, data.investigatorNotebooks);
-      if (data.martyrReveals && typeof data.martyrReveals === 'object') state.martyrReveals = Object.assign({}, data.martyrReveals);
-      if (data.hunterKnownRoles && typeof data.hunterKnownRoles === 'object') state.hunterKnownRoles = Object.assign({}, data.hunterKnownRoles);
-      if (data.hunterNotebook && typeof data.hunterNotebook === 'object') state.hunterNotebook = Object.assign({}, data.hunterNotebook);
-
-      if (isEliminated()) {
-        clearEliminatedActiveState();
-      } else if (state.ovalActive && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
-        window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
-        return;
+      if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
+      if (typeof data.cycleCount === 'number') state.cycleCount = Math.max(1, Number(data.cycleCount));
+      if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
+      if (data.ovalVotes && typeof data.ovalVotes === 'object') {
+        state.ovalVotes = Object.assign({}, data.ovalVotes);
       }
 
-      ensureTimerTicker();
-      try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(data)); } catch (_e) {}
+      try {
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, { roomCode: state.roomCode })));
+      } catch (_e) {}
+
+      if (data.ovalClosing && typeof data.ovalClosing === 'object') {
+        var incomingTick = Number(data.ovalClosing.tick || 0);
+        if (incomingTick > 0 && incomingTick !== state.lastPlayedTick) {
+          runClosingSequence(data.ovalClosing.votes || [], data.ovalClosing.exiledName || '', incomingTick);
+          return;
+        }
+      }
+
+      if (!state.closingOpen) {
+        redirectNonMasterWhenOvalClosed();
+      }
     }
 
     async function syncState(extra) {
       var payload = Object.assign({
         roomCode: state.roomCode,
         players: state.players,
-        missionAssignments: state.missionAssignments,
-        playerPoints: state.playerPoints,
         eliminatedPlayers: state.eliminatedPlayers,
-        shieldedPlayers: state.shieldedPlayers,
-        martyrShieldedPlayers: state.martyrShieldedPlayers,
-        sabotagedPlayers: state.sabotagedPlayers,
-        nightKillCandidates: state.nightKillCandidates,
-        nightKillTarget: state.nightKillTarget,
-        masterChat: state.masterChat,
-        traitorChat: state.traitorChat,
-        investigatorNotebooks: state.investigatorNotebooks,
-        martyrReveals: state.martyrReveals,
-        hunterKnownRoles: state.hunterKnownRoles,
-        hunterNotebook: state.hunterNotebook,
+        ovalActive: state.ovalActive,
+        ovalRoundCount: state.ovalRoundCount,
+        ovalVotes: state.ovalVotes,
+        mediatorBoosted: state.mediatorBoosted,
+        cycleCount: state.cycleCount,
         updatedAt: Date.now()
       }, extra || {});
       try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(payload)); } catch (_e) {}
@@ -756,533 +586,82 @@
       try { await setDoc(ref, payload, { merge: true }); } catch (_e) {}
     }
 
-    // --- MISSIONI ---
-    window.claimMissionSlot = async function (slotIdx) {
-      if (isEliminated()) return;
-      var k = nameKey(state.playerName);
-      var list = Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].map(normalizeMissionSlot) : [];
-      if (!list[slotIdx]) return;
-      var item = Object.assign({}, list[slotIdx]);
-      if (isRepeatableMission(item)) {
-        item.masterApproved = false;
-        item.playerClaimedDone = !item.playerClaimedDone;
-        item.done = Boolean(item.playerClaimedDone);
+    window.castOvalVote = async function (targetName) {
+      if (state.isMasterView || !state.ovalActive || state.closingOpen) return;
+      if (isEliminated(state.playerName)) return;
+      var vk = nameKey(state.playerName);
+      var tk = nameKey(targetName);
+      if (!vk || !tk) return;
+      state.ovalVotes[vk] = tk;
+      state.banner = { text: 'Hai espresso il tuo voto verso ' + targetName + '.', type: 'success' };
+      await syncState({ ovalVotes: state.ovalVotes });
+      if (haveAllAliveVotersVoted()) {
+        await triggerOvalCompletionWhenAllVoted();
       } else {
-        item.playerClaimedDone = !item.playerClaimedDone;
-        item.done = Boolean(item.masterApproved || item.playerClaimedDone);
-      }
-      list[slotIdx] = item;
-      state.missionAssignments[k] = list;
-      await syncState({ missionAssignments: state.missionAssignments });
-      render();
-    };
-
-    // --- ASSASSINO ---
-    window.toggleAssassinKill = function () {
-      if (isEliminated() || getMyRoleKey() !== 'assassino') return;
-      state.assassinKillOpen = !state.assassinKillOpen;
-      state.assassinDraftTargets = [];
-      state.assassinFeedback = null;
-      render();
-    };
-
-    window.selectAssassinTarget = async function (targetName) {
-      if (isEliminated() || getMyRoleKey() !== 'assassino') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.assassinFeedback = { ok: false, text: 'Ti serve almeno 1 punto missione per usare Uccidi.' };
         render();
-        return;
       }
-      if (!targetName || isPlayerEliminatedByName(targetName)) return;
+    };
 
-      var needsTwo = hasAliveSecretTraitor();
-      if (needsTwo) {
-        var already = state.assassinDraftTargets.some(function (n) { return nameKey(n) === nameKey(targetName); });
-        if (already) {
-          state.assassinDraftTargets = state.assassinDraftTargets.filter(function (n) { return nameKey(n) !== nameKey(targetName); });
-          render();
-          return;
+    window.exileTopVotedCandidate = async function (candidateName) {
+      if (!state.isMasterView || !candidateName) return;
+      var k = nameKey(candidateName);
+      var idx = state.players.findIndex(function (p) { return nameKey(p.name) === k; });
+      if (idx !== -1) {
+        state.players[idx].eliminated = true;
+        state.players[idx].alive = false;
+        state.players[idx].status = 'eliminated';
+      }
+      if (!state.eliminatedPlayers.some(function (n) { return nameKey(n) === k; })) {
+        state.eliminatedPlayers.push(candidateName);
+      }
+      var votesList = buildVotesSummaryList(state.ovalVotes);
+      var tick = Date.now();
+      state.ovalVotes = {};
+      state.mediatorBoosted = false;
+      state.ovalActive = false;
+      state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
+      await syncState({
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
+        ovalVotes: {},
+        mediatorBoosted: false,
+        ovalActive: false,
+        ovalClosing: {
+          tick: tick,
+          votes: votesList,
+          exiledName: candidateName
         }
-        state.assassinDraftTargets.push(targetName);
-        if (state.assassinDraftTargets.length < 2) {
-          state.assassinFeedback = { ok: true, text: 'Primo bersaglio selezionato: ' + targetName + '. Seleziona un secondo giocatore.' };
-          render();
-          return;
-        }
+      });
+      runClosingSequence(votesList, candidateName, tick);
+    };
+
+    window.resetOvalVotes = async function () {
+      if (!state.isMasterView) return;
+      state.ovalVotes = {};
+      state.mediatorBoosted = false;
+      state.banner = { text: 'Voti del Tavolo Ovale azzerati per una nuova votazione.', type: 'info' };
+      await syncState({ ovalVotes: {}, mediatorBoosted: false });
+      render();
+    };
+
+    window.skipOrCloseOvalOverlay = function () {
+      if (state.closingStage === 'votes') {
+        playExileVideoStage();
       } else {
-        state.assassinDraftTargets = [targetName];
+        finishClosingSequenceAndExit();
       }
-
-      // Consuma 1 punto
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var sabotaged = consumeSilentSabotageIfAny();
-
-      if (!sabotaged) {
-        if (needsTwo) {
-          state.nightKillCandidates = state.assassinDraftTargets.slice(0, 2);
-          state.nightKillTarget = '';
-        } else {
-          state.nightKillCandidates = [];
-          state.nightKillTarget = state.assassinDraftTargets[0];
-        }
-      }
-
-      var chosenSummary = state.assassinDraftTargets.join(' e ');
-      state.assassinKillOpen = false;
-      state.assassinDraftTargets = [];
-      state.assassinFeedback = {
-        ok: true,
-        text: needsTwo
-          ? ('Bersagli inviati al Traditore Segreto: ' + chosenSummary + ' (-1 punto). Sceglierà lui chi eliminare durante La Notte.')
-          : ('Bersaglio designato per La Notte: ' + chosenSummary + ' (-1 punto). L’esito sarà confermato durante La Notte.')
-      };
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        nightKillCandidates: state.nightKillCandidates,
-        nightKillTarget: state.nightKillTarget
-      });
-      render();
     };
 
-    // --- TRADITORE SEGRETO: SCELTA TRA I 2 BERSAGLI ---
-    window.secretTraitorChooseVictim = async function (victimName) {
-      if (isEliminated() || getMyRoleKey() !== 'traditore_segreto') return;
-      if (!victimName) return;
-      state.nightKillTarget = victimName;
-      state.secretTraitorFeedback = {
-        ok: true,
-        text: 'Hai scelto ' + victimName + ' come vittima per La Notte (salvo scudi).'
-      };
-      await syncState({ nightKillTarget: state.nightKillTarget });
-      render();
-    };
-
-    // --- SABOTATORE / TRADITORE SEGRETO: SABOTA ---
-    window.toggleSaboteurPanel = function () {
-      var rk = getMyRoleKey();
-      if (isEliminated() || (rk !== 'sabotatore' && rk !== 'traditore_segreto')) return;
-      state.saboteurOpen = !state.saboteurOpen;
-      state.saboteurFeedback = null;
-      render();
-    };
-
-    window.sabotageTargetPlayer = async function (targetName) {
-      var rk = getMyRoleKey();
-      if (isEliminated() || (rk !== 'sabotatore' && rk !== 'traditore_segreto')) return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.saboteurFeedback = { ok: false, text: 'Non hai più punti missione per sabotare altri giocatori.' };
-        render();
-        return;
-      }
-      var targetK = nameKey(targetName);
-      if (!targetK || isPlayerEliminatedByName(targetName)) return;
-      if ((state.sabotagedPlayers || []).some(function (n) { return nameKey(n) === targetK; })) {
-        state.saboteurFeedback = { ok: false, text: targetName + ' è già nella lista sabotati.' };
-        render();
-        return;
-      }
-
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var selfSabotaged = consumeSilentSabotageIfAny();
-      if (!selfSabotaged) {
-        state.sabotagedPlayers.push(targetName);
-      }
-
-      state.saboteurFeedback = {
-        ok: true,
-        text: 'Sabotaggio registrato su ' + targetName + ' (-1 punto). Puoi continuare o premere Esci.'
-      };
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers
-      });
-      render();
-    };
-
-    // --- INVESTIGATORE: TACCUINO & INDIZIO ---
-    window.toggleInvestigatorNotebook = function () {
-      if (isEliminated() || getMyRoleKey() !== 'investigatore') return;
-      state.investigatorNotebookOpen = !state.investigatorNotebookOpen;
-      render();
-    };
-
-    window.useInvestigatorClue = async function () {
-      if (isEliminated() || getMyRoleKey() !== 'investigatore') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.investigatorFeedback = { ok: false, text: 'Ti serve almeno 1 punto missione per usare Indizio.' };
-        render();
-        return;
-      }
-
-      // Raccoglie tutte le missioni dei Traditori in partita
-      var traitorMissions = [];
-      (state.players || []).forEach(function (p) {
-        if (!p || !p.name || !p.assignedRoleKey || !ROLE_INFO[p.assignedRoleKey]) return;
-        if (ROLE_INFO[p.assignedRoleKey].faction !== 'Traditori') return;
-        var pk = nameKey(p.name);
-        var list = Array.isArray(state.missionAssignments[pk]) ? state.missionAssignments[pk] : [];
-        list.forEach(function (m) {
-          if (m && m.title) {
-            traitorMissions.push({
-              id: m.id || m.title,
-              title: m.title,
-              desc: m.desc || ''
-            });
-          }
-        });
-      });
-
-      var myNotebook = Array.isArray(state.investigatorNotebooks[k]) ? state.investigatorNotebooks[k].slice() : [];
-      var unseen = traitorMissions.filter(function (tm) {
-        return !myNotebook.some(function (n) { return n.title === tm.title; });
-      });
-
-      if (!unseen.length) {
-        state.investigatorFeedback = { ok: false, text: 'Nessuna nuova missione dei Traditori da scoprire al momento.' };
-        render();
-        return;
-      }
-
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var sabotaged = consumeSilentSabotageIfAny();
-
-      if (sabotaged) {
-        state.investigatorFeedback = { ok: true, text: 'Indizio completato (-1 punto). Controlla il Taccuino.' };
+    window.closeOvalAndReturn = async function () {
+      if (state.isMasterView) {
+        state.ovalActive = false;
+        state.mediatorBoosted = false;
+        await syncState({ ovalActive: false, mediatorBoosted: false });
+        window.location.href = 'master.html';
       } else {
-        var picked = unseen[Math.floor(Math.random() * unseen.length)];
-        myNotebook.push(picked);
-        state.investigatorNotebooks[k] = myNotebook;
-        state.investigatorNotebookOpen = true;
-        state.investigatorFeedback = { ok: true, text: 'Nuova missione dei Traditori aggiunta al Taccuino: "' + picked.title + '" (-1 punto).' };
+        window.location.replace(getPlayerDestinationUrl());
       }
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        investigatorNotebooks: state.investigatorNotebooks
-      });
-      render();
     };
-
-    // --- GUARDIA: DIFENDI ---
-    window.toggleGuardPanel = function () {
-      if (isEliminated() || getMyRoleKey() !== 'guardia') return;
-      state.guardOpen = !state.guardOpen;
-      state.guardFeedback = null;
-      render();
-    };
-
-    window.guardProtectPlayer = async function (targetName) {
-      if (isEliminated() || getMyRoleKey() !== 'guardia') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.guardFeedback = { ok: false, text: 'Non hai più punti missione per assegnare altri scudi.' };
-        render();
-        return;
-      }
-      var targetK = nameKey(targetName);
-      if (!targetK || isPlayerEliminatedByName(targetName)) return;
-      if ((state.shieldedPlayers || []).some(function (n) { return nameKey(n) === targetK; })) {
-        state.guardFeedback = { ok: false, text: targetName + ' ha già lo scudo temporaneo per questa notte.' };
-        render();
-        return;
-      }
-
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var sabotaged = consumeSilentSabotageIfAny();
-      if (!sabotaged) {
-        state.shieldedPlayers.push(targetName);
-      }
-
-      state.guardFeedback = {
-        ok: true,
-        text: 'Scudo temporaneo (1 notte) assegnato a ' + targetName + ' (-1 punto). Seleziona altri giocatori o premi Esci.'
-      };
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        shieldedPlayers: state.shieldedPlayers
-      });
-      render();
-    };
-
-    // --- MARTIRE: DIFENDI (1 PT) & SMASCHERA (2 PT) ---
-    window.toggleMartyrDefend = function () {
-      if (isEliminated() || getMyRoleKey() !== 'martire') return;
-      state.martyrDefendOpen = !state.martyrDefendOpen;
-      state.martyrUnmaskOpen = false;
-      state.martyrFeedback = null;
-      render();
-    };
-
-    window.toggleMartyrUnmask = function () {
-      if (isEliminated() || getMyRoleKey() !== 'martire') return;
-      state.martyrUnmaskOpen = !state.martyrUnmaskOpen;
-      state.martyrDefendOpen = false;
-      state.martyrFeedback = null;
-      render();
-    };
-
-    window.martyrProtectPlayer = async function (targetName) {
-      if (isEliminated() || getMyRoleKey() !== 'martire') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.martyrFeedback = { ok: false, text: 'Ti serve almeno 1 punto missione per Difendi.' };
-        render();
-        return;
-      }
-      var targetK = nameKey(targetName);
-      if (!targetK || isPlayerEliminatedByName(targetName)) return;
-      if ((state.martyrShieldedPlayers || []).some(function (n) { return nameKey(n) === targetK; })) {
-        state.martyrFeedback = { ok: false, text: targetName + ' ha già uno scudo persistente del Martire.' };
-        render();
-        return;
-      }
-
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var sabotaged = consumeSilentSabotageIfAny();
-      if (!sabotaged) {
-        state.martyrShieldedPlayers.push(targetName);
-      }
-
-      state.martyrDefendOpen = false;
-      state.martyrFeedback = {
-        ok: true,
-        text: 'Scudo persistente assegnato a ' + targetName + ' (-1 punto).'
-      };
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        martyrShieldedPlayers: state.martyrShieldedPlayers
-      });
-      render();
-    };
-
-    window.martyrUnmaskPlayer = async function (targetName) {
-      if (isEliminated() || getMyRoleKey() !== 'martire') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 2) {
-        state.martyrFeedback = { ok: false, text: 'Ti servono 2 punti missione per usare Smaschera.' };
-        render();
-        return;
-      }
-      var targetObj = (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(targetName); });
-      if (!targetObj) return;
-
-      state.playerPoints[k] = Math.max(0, pts - 2);
-      var sabotaged = consumeSilentSabotageIfAny();
-
-      state.martyrUnmaskOpen = false;
-      if (sabotaged) {
-        state.martyrFeedback = { ok: false, text: 'Smaschera eseguito (-2 punti), ma non è stato possibile rivelare il ruolo.' };
-      } else {
-        var effRole = getEffectiveRoleKeyForPlayer(targetObj);
-        var roleName = (effRole && ROLE_INFO[effRole]) ? ROLE_INFO[effRole].name : 'Ruolo non assegnato';
-        var myReveals = Array.isArray(state.martyrReveals[k]) ? state.martyrReveals[k].slice() : [];
-        myReveals.push({ player: targetObj.name, roleName: roleName });
-        state.martyrReveals[k] = myReveals;
-        state.martyrFeedback = {
-          ok: true,
-          text: 'Smascherato! ' + targetObj.name + ' è: ' + roleName + ' (-2 punti).'
-        };
-      }
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        martyrReveals: state.martyrReveals
-      });
-      render();
-    };
-
-    // --- CACCIATORE: TACCUINO, INDIZIO & UCCIDI ---
-    window.toggleHunterNotebook = function () {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      state.hunterNotebookOpen = !state.hunterNotebookOpen;
-      render();
-    };
-
-    window.toggleHunterInform = function () {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      state.hunterInformOpen = !state.hunterInformOpen;
-      state.hunterInformLastResult = null;
-      render();
-    };
-
-    window.pickHunterInformPlayer = function (playerName) {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      state.hunterInformTarget = String(playerName || '');
-      state.hunterInformRoleChoice = '';
-      state.hunterInformLastResult = null;
-      render();
-    };
-
-    window.chooseHunterInformRole = async function (roleKey) {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      var k = nameKey(state.playerName);
-      var pts = Number(state.playerPoints[k] || 0);
-      if (pts < 1) {
-        state.hunterInformLastResult = { ok: false, text: 'Ti serve almeno 1 punto missione per usare Indizio.' };
-        render();
-        return;
-      }
-      var targetObj = (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(state.hunterInformTarget); });
-      if (!targetObj || !roleKey || !ROLE_INFO[roleKey]) return;
-
-      state.playerPoints[k] = Math.max(0, pts - 1);
-      var sabotaged = consumeSilentSabotageIfAny();
-
-      var guessedRoleName = ROLE_INFO[roleKey].name;
-      var matched = !sabotaged && hunterGuessMatchesPlayer(targetObj, roleKey);
-      var effRole = getEffectiveRoleKeyForPlayer(targetObj);
-      var realRoleName = (effRole && ROLE_INFO[effRole]) ? ROLE_INFO[effRole].name : 'Ruolo non assegnato';
-
-      state.hunterInformRoleChoice = roleKey;
-      var logList = Array.isArray(state.hunterNotebook[k]) ? state.hunterNotebook[k].slice() : [];
-      logList.push({
-        player: targetObj.name,
-        chosenRole: guessedRoleName,
-        correct: matched
-      });
-      state.hunterNotebook[k] = logList;
-      state.hunterNotebookOpen = true;
-
-      if (matched) {
-        state.hunterKnownRoles[nameKey(targetObj.name)] = realRoleName;
-        state.hunterInformLastResult = { ok: true, text: 'Corretto! ' + targetObj.name + ' è ' + guessedRoleName + ' (salvato nel Taccuino).' };
-      } else {
-        state.hunterInformLastResult = { ok: false, text: 'Non corretto! ' + targetObj.name + ' non è ' + guessedRoleName + ' (salvato nel Taccuino).' };
-      }
-
-      await syncState({
-        playerPoints: state.playerPoints,
-        sabotagedPlayers: state.sabotagedPlayers,
-        hunterKnownRoles: state.hunterKnownRoles,
-        hunterNotebook: state.hunterNotebook
-      });
-      render();
-    };
-
-    window.toggleHunterKill = function () {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      state.hunterKillOpen = !state.hunterKillOpen;
-      state.hunterKillVerdict = null;
-      render();
-    };
-
-    window.updateHunterKillGuess = function (slotIdx, field, val) {
-      if (isEliminated() || !state.hunterKillGuesses[slotIdx]) return;
-      state.hunterKillGuesses[slotIdx][field] = String(val || '');
-      state.hunterKillVerdict = null;
-      render();
-    };
-
-    window.executeHunterKill = function () {
-      if (isEliminated() || getMyRoleKey() !== 'cacciatore') return;
-      var chosen = (state.hunterKillGuesses || []).filter(function (g) { return g && g.player && g.role; });
-      if (chosen.length < 3) {
-        state.hunterKillVerdict = { ok: false, text: 'Seleziona giocatore e ruolo per tutti e 3 i bersagli.' };
-        render();
-        return;
-      }
-      var allCorrect = chosen.every(function (g) {
-        var pObj = (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(g.player); });
-        return hunterGuessMatchesPlayer(pObj, g.role);
-      });
-      state.hunterKillVerdict = allCorrect
-        ? { ok: true, text: 'Colpo riuscito! Tutti e 3 i ruoli indicati sono corretti: il Cacciatore ha vinto!' }
-        : { ok: false, text: 'Tentativo fallito: almeno uno dei 3 ruoli non corrisponde.' };
-      render();
-    };
-
-    // --- CHAT & NAVIGAZIONE ---
-    window.setChatDraft = function (v) { chatDraft = String(v || ''); };
-
-    window.sendPlayerMessage = async function () {
-      if (isEliminated()) return;
-      var inp = document.getElementById('player-chat-input');
-      var txt = String((inp ? inp.value : chatDraft) || '').trim();
-      if (!txt) return;
-      state.masterChat = (state.masterChat || []).concat([{
-        id: 'pm_' + Date.now(),
-        fromMaster: false,
-        senderName: state.playerName,
-        playerName: 'Master',
-        text: txt,
-        createdAt: Date.now()
-      }]).slice(-150);
-      chatDraft = '';
-      if (inp) inp.value = '';
-      await syncState();
-      render();
-    };
-
-    window.setTraitorChatDraft = function (v) { traitorChatDraft = String(v || ''); };
-
-    window.sendTraitorMessage = async function () {
-      if (isEliminated() || !isTraitorFaction()) return;
-      var inp = document.getElementById('traitor-chat-input');
-      var txt = String((inp ? inp.value : traitorChatDraft) || '').trim();
-      if (!txt) return;
-      var rk = getMyRoleKey();
-      var roleLabel = rk && ROLE_INFO[rk] ? ROLE_INFO[rk].name : 'Traditore';
-      state.traitorChat = (state.traitorChat || []).concat([{
-        id: 'tc_' + Date.now(),
-        senderName: state.playerName,
-        senderRole: roleLabel,
-        text: txt,
-        createdAt: Date.now()
-      }]).slice(-150);
-      traitorChatDraft = '';
-      if (inp) inp.value = '';
-      await syncState({ traitorChat: state.traitorChat });
-      render();
-    };
-
-    window.playPopupVideoManually = function () {
-      var vid = document.getElementById('player-popup-video');
-      if (!vid) return;
-      try { vid.currentTime = 0; } catch (_e) {}
-      var p = vid.play();
-      if (p && typeof p.catch === 'function') p.catch(function () {});
-    };
-
-    window.dismissTvModal = function () {
-      var vid = document.getElementById('player-popup-video');
-      if (vid && !vid.paused) {
-        try { vid.pause(); } catch (_e) {}
-      }
-      state.dismissedTick = state.tvRevealTick;
-      render();
-    };
-
-    window.setRoleGuideFilter = function (f) {
-      state.roleGuideFilter = f || 'Tutti';
-      state.roleGuideExpanded = true;
-      render();
-    };
-
-    window.toggleRoleGuideExpanded = function () {
-      state.roleGuideExpanded = !state.roleGuideExpanded;
-      render();
-    };
-
-    window.openRolesCompendium = function () { window.location.href = 'ruoli.html'; };
-    window.goToAccess = function () { window.location.href = 'index.html'; };
 
     function esc(s) {
       return String(s == null ? '' : s)
@@ -1290,612 +669,134 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function getActiveTvAnnouncement() {
-      if (isEliminated() || !state.tvMode || state.tvMode === 'idle' || state.dismissedTick === state.tvRevealTick) return null;
-      var key = String(state.tvMode).toLowerCase();
-      var mapped = VIDEO_MAP[key];
-      var src = state.tvVideoSrc || (mapped ? mapped.file : resolveVideoSrc(state.tvMode));
-      var title = state.tvTitle || (mapped ? mapped.title : 'Annuncio Regia TV');
-      var protagonist = key === 'kill' || key === 'eliminazione'
-        ? state.tvKillTarget
-        : ((key === 'exile' || key === 'esilio') ? state.tvExileTarget : '');
-      if (!src) return null;
-      return { src: src, title: title, protagonist: protagonist };
-    }
+    function renderClosingOverlay() {
+      if (!state.closingOpen) return '';
 
-    function renderTvModalIfNeeded() {
-      var ann = getActiveTvAnnouncement();
-      if (!ann) return '';
-      return (
-        '<div class="tv-overlay">' +
-          '<div class="tv-modal">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow">Annuncio Regia TV</span><h2>' + esc(ann.title) + '</h2></div>' +
-              '<button type="button" class="btn-ghost" onclick="dismissTvModal()">Chiudi</button>' +
-            '</div>' +
-            (ann.protagonist ? '<div class="badge badge-Traditori" style="align-self:flex-start;">Protagonista: ' + esc(ann.protagonist) + '</div>' : '') +
-            '<video id="player-popup-video" src="' + esc(ann.src) + '" playsinline controls preload="metadata"></video>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="playPopupVideoManually()">▶ Avvia Video</button>' +
-              '<button type="button" class="btn-ghost" onclick="dismissTvModal()">Chiudi Finestra</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
-    }
-
-    function renderTimerBar() {
-      var sec = getCurrentTimerSeconds();
-      var remFallback = Math.max(0, Math.floor(Number(state.timerRemainingSec || 0)));
-      var displaySec = sec > 0 ? sec : remFallback;
-      var hasTimer = Boolean(state.timerRunning || displaySec > 0);
-      if (!hasTimer) return '';
-
-      var isRunning = Boolean(state.timerRunning && sec > 0);
-      return (
-        '<div class="timer-banner" style="margin-top:12px;">' +
-          '<div>' +
-            '<span class="eyebrow">Timer del Tavolo</span>' +
-            '<strong>' + esc(state.timerLabel || 'Cronometro Attivo') + '</strong>' +
-          '</div>' +
-          '<div class="btn-row">' +
-            '<span class="badge ' + (isRunning ? 'badge-Fedeli' : 'badge-Muted') + '">' + (isRunning ? 'In corso' : 'Pronto / In pausa') + '</span>' +
-            '<span id="player-timer-clock" class="timer-clock ' + (isRunning ? 'is-running' : '') + '">' + esc(formatTimerClock(displaySec)) + '</span>' +
-          '</div>' +
-        '</div>'
-      );
-    }
-
-    function renderAliveTargetList(excludeSelf, alreadyMarkedList, actionFnName, btnLabel, btnClass) {
-      var myK = nameKey(state.playerName);
-      var targets = (state.players || []).filter(function (p) {
-        if (!p || !p.name || isPlayerEliminatedByName(p.name)) return false;
-        if (excludeSelf && nameKey(p.name) === myK) return false;
-        return true;
-      });
-      if (!targets.length) return '<p class="subtext">Nessun giocatore vivo disponibile.</p>';
-      return '<div class="roster-list">' + targets.map(function (p) {
-        var safeName = esc(p.name).replace(/'/g, '&#39;');
-        var marked = (alreadyMarkedList || []).some(function (n) { return nameKey(n) === nameKey(p.name); });
+      if (state.closingStage === 'votes' && state.closingVotesList.length > 0) {
+        var current = state.closingVotesList[state.closingVoteIndex] || state.closingVotesList[0];
+        var photo = current.voterPhoto || getPlayerPhoto(current.voter);
         return (
-          '<div class="roster-row">' +
-            '<strong>' + esc(p.name) + '</strong>' +
-            '<button type="button" class="' + (marked ? 'btn-emerald' : btnClass) + '" onclick="' + actionFnName + '(&#39;' + safeName + '&#39;)">' +
-              (marked ? 'Selezionato ✓' : btnLabel) +
-            '</button>' +
+          '<div class="oval-overlay">' +
+            '<div class="oval-modal">' +
+              '<span class="eyebrow">Esito Votazioni · Voto ' + (state.closingVoteIndex + 1) + ' di ' + state.closingVotesList.length + '</span>' +
+              (photo
+                ? '<img class="selfie-stage" src="' + esc(photo) + '" alt="' + esc(current.voter) + '" />'
+                : '<div class="selfie-stage" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px;color:var(--gold);">' + esc(String(current.voter || '?').charAt(0).toUpperCase()) + '</div>') +
+              '<h2>' + esc(current.voter) + '</h2>' +
+              '<div class="voted-target-box">' +
+                '<span class="voted-target-label">Ha votato per l’esilio</span>' +
+                '<div class="voted-target-name">' + esc(current.target || 'Nessuno') + '</div>' +
+              '</div>' +
+              '<div class="btn-row">' +
+                '<button type="button" class="btn-ghost" onclick="skipOrCloseOvalOverlay()">Vai al Video di Esilio →</button>' +
+              '</div>' +
+            '</div>' +
           '</div>'
         );
-      }).join('') + '</div>';
-    }
-
-    function renderRoleAbilitySection(pts) {
-      var rk = getMyRoleKey();
-      if (!rk) return '';
-      var myK = nameKey(state.playerName);
-
-      // 1. ASSASSINO
-      if (rk === 'assassino') {
-        var needsTwo = hasAliveSecretTraitor();
-        var panelHtml = '';
-        if (state.assassinKillOpen) {
-          panelHtml =
-            '<div class="sub-panel">' +
-              '<div class="header-row">' +
-                '<strong>' + (needsTwo ? 'Seleziona 2 giocatori (il Traditore Segreto sceglierà la vittima)' : 'Seleziona 1 giocatore da eliminare') + '</strong>' +
-                '<button type="button" class="btn-ghost" onclick="toggleAssassinKill()">Esci</button>' +
-              '</div>' +
-              renderAliveTargetList(true, state.assassinDraftTargets, 'selectAssassinTarget', 'Seleziona', 'btn-crimson') +
-            '</div>';
-        }
-        var currentStatus = state.nightKillTarget
-          ? ('Vittima designata per La Notte: <strong>' + esc(state.nightKillTarget) + '</strong>')
-          : ((state.nightKillCandidates || []).length
-              ? ('Bersagli inviati al Traditore Segreto: <strong>' + esc(state.nightKillCandidates.join(' e ')) + '</strong>')
-              : 'Nessun bersaglio ancora designato per questa notte.');
-
-        return (
-          '<section class="card card-crimson">' +
-            '<div class="header-row">' +
-              '<div>' +
-                '<span class="eyebrow eyebrow-crimson">Abilità Assassino</span>' +
-                '<h2>Eliminazione Notturna</h2>' +
-                '<p class="subtext">' + currentStatus + '</p>' +
-              '</div>' +
-              '<button type="button" class="btn-crimson" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleAssassinKill()">Uccidi (1 Pt)</button>' +
-            '</div>' +
-            panelHtml +
-            (state.assassinFeedback ? '<div style="margin-top:8px;" class="' + (state.assassinFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.assassinFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
       }
 
-      // 2. SABOTATORE
-      if (rk === 'sabotatore') {
-        var sabPanel = '';
-        if (state.saboteurOpen) {
-          sabPanel =
-            '<div class="sub-panel">' +
-              '<div class="header-row">' +
-                '<strong>Seleziona uno o più giocatori da sabotare (1 Pt ciascuno)</strong>' +
-                '<button type="button" class="btn-gold" onclick="toggleSaboteurPanel()">Esci</button>' +
-              '</div>' +
-              renderAliveTargetList(true, [], 'sabotageTargetPlayer', 'Sabota (-1 Pt)', 'btn-crimson') +
-            '</div>';
-        }
-        return (
-          '<section class="card card-crimson">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow eyebrow-crimson">Abilità Sabotatore</span><h2>Sabotaggio Silenzioso</h2></div>' +
-              '<button type="button" class="btn-crimson" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleSaboteurPanel()">Sabota (1 Pt)</button>' +
-            '</div>' +
-            sabPanel +
-            (state.saboteurFeedback ? '<div style="margin-top:8px;" class="' + (state.saboteurFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.saboteurFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
-      }
-
-      // 3. TRADITORE SEGRETO
-      if (rk === 'traditore_segreto') {
-        var cands = Array.isArray(state.nightKillCandidates) ? state.nightKillCandidates : [];
-        var alertHtml = '';
-        if (cands.length >= 2) {
-          var candBtns = cands.map(function (cName) {
-            var safeC = esc(cName).replace(/'/g, '&#39;');
-            var isPicked = nameKey(state.nightKillTarget) === nameKey(cName);
-            return '<button type="button" class="' + (isPicked ? 'btn-emerald' : 'btn-crimson') + '" onclick="secretTraitorChooseVictim(&#39;' + safeC + '&#39;)">' +
-              (isPicked ? ('Vittima scelta: ' + esc(cName) + ' ✓') : ('Fai morire ' + esc(cName))) +
-            '</button>';
-          }).join('');
-          alertHtml =
-            '<div class="alert-box">' +
-              '<span class="eyebrow eyebrow-crimson">Alert Assassino · Scelta Vittima</span>' +
-              '<p class="subtext" style="color:#fff;margin-bottom:8px;">L’Assassino ha designato <strong>' + esc(cands[0]) + '</strong> e <strong>' + esc(cands[1]) + '</strong>. Scegli chi deve morire durante La Notte:</p>' +
-              '<div class="btn-row">' + candBtns + '</div>' +
-            '</div>';
-        }
-
-        var stSabPanel = '';
-        if (state.saboteurOpen) {
-          stSabPanel =
-            '<div class="sub-panel">' +
-              '<div class="header-row">' +
-                '<strong>Seleziona uno o più giocatori da sabotare (1 Pt ciascuno)</strong>' +
-                '<button type="button" class="btn-gold" onclick="toggleSaboteurPanel()">Esci</button>' +
-              '</div>' +
-              renderAliveTargetList(true, [], 'sabotageTargetPlayer', 'Sabota (-1 Pt)', 'btn-crimson') +
-            '</div>';
-        }
-
-        return (
-          '<section class="card card-crimson">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow eyebrow-crimson">Abilità Traditore Segreto</span><h2>Decisione Notturna & Sabotaggio</h2></div>' +
-              '<button type="button" class="btn-crimson" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleSaboteurPanel()">Sabota (1 Pt)</button>' +
-            '</div>' +
-            alertHtml +
-            stSabPanel +
-            (state.secretTraitorFeedback ? '<div style="margin-top:8px;" class="' + (state.secretTraitorFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.secretTraitorFeedback.text) + '</div>' : '') +
-            (state.saboteurFeedback ? '<div style="margin-top:8px;" class="' + (state.saboteurFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.saboteurFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
-      }
-
-      // 4. INVESTIGATORE
-      if (rk === 'investigatore') {
-        var entries = Array.isArray(state.investigatorNotebooks[myK]) ? state.investigatorNotebooks[myK] : [];
-        var nbHtml = '';
-        if (state.investigatorNotebookOpen) {
-          var rows = entries.length
-            ? entries.map(function (e, i) {
-                return (
-                  '<div class="roster-row">' +
-                    '<div><strong>' + (i + 1) + '. ' + esc(e.title) + '</strong><div class="subtext">' + esc(e.desc || '') + '</div></div>' +
-                    '<span class="badge badge-Traditori">Missione Traditori</span>' +
-                  '</div>'
-                );
-              }).join('')
-            : '<p class="subtext">Il taccuino è ancora vuoto. Usa "Indizio" spendendo 1 punto missione.</p>';
-          nbHtml = '<div class="sub-panel"><strong>Taccuino Missioni Traditori (' + entries.length + ')</strong><div class="roster-list">' + rows + '</div></div>';
-        }
-
-        return (
-          '<section class="card card-indigo">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow eyebrow-indigo">Abilità Investigatore</span><h2>Indagini sui Traditori</h2></div>' +
-              '<div class="btn-row">' +
-                '<button type="button" class="btn-ghost" onclick="toggleInvestigatorNotebook()">Taccuino (' + entries.length + ')</button>' +
-                '<button type="button" class="btn-indigo" ' + (pts < 1 ? 'disabled' : '') + ' onclick="useInvestigatorClue()">Indizio (1 Pt)</button>' +
-              '</div>' +
-            '</div>' +
-            nbHtml +
-            (state.investigatorFeedback ? '<div style="margin-top:8px;" class="' + (state.investigatorFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.investigatorFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
-      }
-
-      // 5. GUARDIA
-      if (rk === 'guardia') {
-        var guardPanel = '';
-        if (state.guardOpen) {
-          guardPanel =
-            '<div class="sub-panel">' +
-              '<div class="header-row">' +
-                '<strong>Assegna scudo temporaneo (1 notte · 1 Pt ciascuno)</strong>' +
-                '<button type="button" class="btn-gold" onclick="toggleGuardPanel()">Esci</button>' +
-              '</div>' +
-              renderAliveTargetList(false, state.shieldedPlayers, 'guardProtectPlayer', 'Dai Scudo (-1 Pt)', 'btn-emerald') +
-            '</div>';
-        }
-        return (
-          '<section class="card card-emerald">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow eyebrow-emerald">Abilità Guardia</span><h2>Scudo Temporaneo (1 Notte)</h2></div>' +
-              '<button type="button" class="btn-emerald" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleGuardPanel()">Difendi (1 Pt)</button>' +
-            '</div>' +
-            guardPanel +
-            (state.guardFeedback ? '<div style="margin-top:8px;" class="' + (state.guardFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.guardFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
-      }
-
-      // 6. MARTIRE
-      if (rk === 'martire') {
-        var reveals = Array.isArray(state.martyrReveals[myK]) ? state.martyrReveals[myK] : [];
-        var defPanel = state.martyrDefendOpen
-          ? (
-              '<div class="sub-panel">' +
-                '<div class="header-row"><strong>Difendi (1 Pt · Scudo persistente nelle notti successive)</strong><button type="button" class="btn-ghost" onclick="toggleMartyrDefend()">Esci</button></div>' +
-                renderAliveTargetList(false, state.martyrShieldedPlayers, 'martyrProtectPlayer', 'Scudo Persistente (-1 Pt)', 'btn-emerald') +
-              '</div>'
-            )
-          : '';
-        var unmaskPanel = state.martyrUnmaskOpen
-          ? (
-              '<div class="sub-panel">' +
-                '<div class="header-row"><strong>Smaschera (2 Pt · Rivela il ruolo di un giocatore)</strong><button type="button" class="btn-ghost" onclick="toggleMartyrUnmask()">Esci</button></div>' +
-                renderAliveTargetList(true, [], 'martyrUnmaskPlayer', 'Smaschera (-2 Pt)', 'btn-gold') +
-              '</div>'
-            )
-          : '';
-        var revealsHtml = reveals.length
-          ? '<div class="sub-panel"><strong>Ruoli Smascherati</strong><div class="roster-list">' + reveals.map(function (r) {
-              return '<div class="roster-row"><strong>' + esc(r.player) + '</strong><span class="badge badge-Neutro">' + esc(r.roleName) + '</span></div>';
-            }).join('') + '</div></div>'
-          : '';
-
-        return (
-          '<section class="card card-emerald">' +
-            '<div class="header-row">' +
-              '<div><span class="eyebrow eyebrow-emerald">Abilità Martire</span><h2>Scudo Persistente & Smaschera</h2></div>' +
-              '<div class="btn-row">' +
-                '<button type="button" class="btn-emerald" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleMartyrDefend()">Difendi (1 Pt)</button>' +
-                '<button type="button" class="btn-gold" ' + (pts < 2 ? 'disabled' : '') + ' onclick="toggleMartyrUnmask()">Smaschera (2 Pt)</button>' +
-              '</div>' +
-            '</div>' +
-            defPanel +
-            unmaskPanel +
-            revealsHtml +
-            (state.martyrFeedback ? '<div style="margin-top:8px;" class="' + (state.martyrFeedback.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.martyrFeedback.text) + '</div>' : '') +
-          '</section>'
-        );
-      }
-
-      // 7. MEDIATORE
-      if (rk === 'mediatore') {
-        return (
-          '<section class="card card-emerald">' +
-            '<span class="eyebrow eyebrow-emerald">Abilità Passiva Mediatore</span>' +
-            '<h2>Voto +1 e Spareggio al Tavolo Ovale</h2>' +
-            '<p class="subtext">Durante le votazioni al Tavolo Ovale il tuo voto vale automaticamente <strong>+1</strong>. In caso di ballottaggio a pari voti con un altro giocatore, viene eliminato l’altro giocatore.</p>' +
-          '</section>'
-        );
-      }
-
-      // 8. CACCIATORE
-      if (rk === 'cacciatore') {
-        return renderHunterSection(pts);
-      }
-
-      return '';
-    }
-
-    function renderTraitorSection() {
-      if (!isTraitorFaction()) return '';
-      var teammates = getVisibleTraitorTeammates();
-      var teammatesHtml = teammates.length
-        ? teammates.map(function (t) {
-            var rName = ROLE_INFO[t.assignedRoleKey] ? ROLE_INFO[t.assignedRoleKey].name : 'Traditore';
-            return '<span class="badge badge-Traditori">' + esc(t.name) + ' · ' + esc(rName) + '</span>';
-          }).join(' ')
-        : '<span class="subtext">Nessun altro Traditore visibile al momento.</span>';
-
-      var tMsgsHtml = (state.traitorChat || []).length
-        ? (state.traitorChat || []).slice().reverse().map(function (m) {
-            return (
-              '<div class="msg-card msg-card-traitor">' +
-                '<div class="msg-head"><strong>' + esc(m.senderName || 'Traditore') + '</strong><span>' + esc(m.senderRole || 'Traditori') + '</span></div>' +
-                '<p class="msg-body">' + esc(m.text) + '</p>' +
-              '</div>'
-            );
-          }).join('')
-        : '<p class="subtext">Nessun messaggio nella chat Traditori.</p>';
-
+      var exiledPhoto = state.closingExiledPhoto || getPlayerPhoto(state.closingExiledName);
       return (
-        '<section class="card card-crimson">' +
-          '<span class="eyebrow eyebrow-crimson">Conclave delle Ombre</span>' +
-          '<h2>Compagni Traditori e Chat Riservata</h2>' +
-          '<div class="btn-row" style="margin-top:8px;">' + teammatesHtml + '</div>' +
-          '<div class="chat-box">' + tMsgsHtml + '</div>' +
-          '<div class="chat-form">' +
-            '<input id="traitor-chat-input" type="text" value="' + esc(traitorChatDraft) + '" oninput="setTraitorChatDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendTraitorMessage();}" placeholder="Scrivi ai Traditori..." />' +
-            '<button type="button" class="btn-crimson" onclick="sendTraitorMessage()">Invia</button>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderHunterSection(pts) {
-      if (getMyRoleKey() !== 'cacciatore') return '';
-      var myK = nameKey(state.playerName);
-      var allPlayers = (state.players || []).filter(function (p) {
-        return p && p.name && nameKey(p.name) !== myK;
-      });
-      var activeRoleKeys = getActiveGameRoleKeys();
-      var notebookEntries = Array.isArray(state.hunterNotebook[myK]) ? state.hunterNotebook[myK] : [];
-
-      var notebookPanelHtml = '';
-      if (state.hunterNotebookOpen) {
-        var nbRows = notebookEntries.length
-          ? notebookEntries.map(function (entry, idx) {
-              return (
-                '<div class="roster-row">' +
-                  '<div><strong>' + (idx + 1) + '. ' + esc(entry.player) + '</strong> · Ruolo scelto: <strong>' + esc(entry.chosenRole) + '</strong></div>' +
-                  '<span class="badge ' + (entry.correct ? 'badge-Fedeli' : 'badge-Traditori') + '">' + (entry.correct ? 'Corretto ✓' : 'Sbagliato ✕') + '</span>' +
-                '</div>'
-              );
-            }).join('')
-          : '<p class="subtext">Nessuna verifica ancora registrata nel taccuino.</p>';
-
-        notebookPanelHtml =
-          '<div class="sub-panel">' +
-            '<div class="header-row"><strong>Taccuino del Cacciatore (' + notebookEntries.length + ')</strong><button type="button" class="btn-ghost" onclick="toggleHunterNotebook()">Chiudi</button></div>' +
-            '<div class="roster-list">' + nbRows + '</div>' +
-          '</div>';
-      }
-
-      var informPanelHtml = '';
-      if (state.hunterInformOpen) {
-        var playerBtns = allPlayers.map(function (p) {
-          var sel = nameKey(state.hunterInformTarget) === nameKey(p.name);
-          var deadTag = isPlayerEliminatedByName(p.name) ? ' (Morto)' : '';
-          return '<button type="button" class="' + (sel ? 'btn-gold' : 'btn-ghost') + '" onclick="pickHunterInformPlayer(&#39;' + esc(p.name).replace(/'/g, '&#39;') + '&#39;)">' + esc(p.name) + deadTag + '</button>';
-        }).join('');
-
-        var roleButtonsHtml = '';
-        if (state.hunterInformTarget) {
-          roleButtonsHtml = '<div style="margin-top:6px;"><span class="subtext" style="display:block;margin-bottom:6px;">Scegli uno dei ruoli presenti in partita per <strong>' + esc(state.hunterInformTarget) + '</strong> (1 pt):</span><div class="btn-row">' +
-            activeRoleKeys.map(function (rk) {
-              var isChosen = state.hunterInformRoleChoice === rk;
-              var cls = isChosen && state.hunterInformLastResult
-                ? (state.hunterInformLastResult.ok ? 'btn-emerald' : 'btn-crimson')
-                : 'btn-ghost';
-              return '<button type="button" class="' + cls + '" ' + (pts < 1 ? 'disabled' : '') + ' onclick="chooseHunterInformRole(&#39;' + rk + '&#39;)">' + esc(ROLE_INFO[rk].name) + '</button>';
-            }).join('') +
-          '</div></div>';
-        }
-
-        informPanelHtml =
-          '<div class="sub-panel">' +
-            '<div class="header-row"><strong>Indizio (1 Pt)</strong><button type="button" class="btn-ghost" onclick="toggleHunterInform()">Esci</button></div>' +
-            '<div class="btn-row">' + (playerBtns || '<span class="subtext">Nessun giocatore.</span>') + '</div>' +
-            roleButtonsHtml +
-            (state.hunterInformLastResult
-              ? '<div class="' + (state.hunterInformLastResult.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.hunterInformLastResult.text) + '</div>'
+        '<div class="oval-overlay">' +
+          '<div class="oval-modal">' +
+            '<span class="eyebrow eyebrow-crimson">Esilio dal Tavolo Ovale</span>' +
+            '<h2>' + esc(state.closingExiledName || 'Giocatore Esiliato') + '</h2>' +
+            (exiledPhoto
+              ? '<img class="selfie-exile" src="' + esc(exiledPhoto) + '" alt="' + esc(state.closingExiledName) + '" />'
               : '') +
-          '</div>';
-      }
-
-      var killPanelHtml = '';
-      if (state.hunterKillOpen) {
-        var boxes = [0, 1, 2].map(function (idx) {
-          var g = state.hunterKillGuesses[idx] || { player: '', role: '' };
-
-          var pOpts = '<option value="">-- Giocatore (anche morto) --</option>' + allPlayers.map(function (p) {
-            var isSel = nameKey(g.player) === nameKey(p.name);
-            var deadTag = isPlayerEliminatedByName(p.name) ? ' [Morto]' : '';
-            return '<option value="' + esc(p.name) + '"' + (isSel ? ' selected' : '') + '>' + esc(p.name) + deadTag + '</option>';
-          }).join('');
-
-          var rOpts = '<option value="">-- Ruolo --</option>' + Object.keys(ROLE_INFO).map(function (rk) {
-            var isSel = g.role === rk;
-            return '<option value="' + rk + '"' + (isSel ? ' selected' : '') + '>' + esc(ROLE_INFO[rk].name) + '</option>';
-          }).join('');
-
-          return (
-            '<div class="guess-box">' +
-              '<strong>Bersaglio #' + (idx + 1) + '</strong>' +
-              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;player&#39;, this.value)">' + pOpts + '</select>' +
-              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;role&#39;, this.value)">' + rOpts + '</select>' +
-            '</div>'
-          );
-        }).join('');
-
-        killPanelHtml =
-          '<div class="sub-panel">' +
-            '<strong>Uccidi (3 ruoli, anche giocatori già morti)</strong>' +
-            '<div class="guess-grid">' + boxes + '</div>' +
-            '<div class="btn-row"><button type="button" class="btn-crimson" onclick="executeHunterKill()">Conferma Uccidi</button></div>' +
-            (state.hunterKillVerdict
-              ? '<div class="' + (state.hunterKillVerdict.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.hunterKillVerdict.text) + '</div>'
-              : '') +
-          '</div>';
-      }
-
-      return (
-        '<section class="card card-gold">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Cacciatore</span><h2>Taccuino, Indizi e Colpo Finale</h2></div>' +
+            '<video id="oval-exile-video" src="' + esc(EXILE_VIDEO_SRC) + '" playsinline controls preload="auto"></video>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn-ghost" onclick="toggleHunterNotebook()">Taccuino (' + notebookEntries.length + ')</button>' +
-              '<button type="button" class="btn-indigo" ' + (pts < 1 ? 'disabled' : '') + ' onclick="toggleHunterInform()">Indizio (1 Pt)</button>' +
-              '<button type="button" class="btn-crimson" onclick="toggleHunterKill()">Uccidi (3 Ruoli)</button>' +
+              '<button type="button" class="btn-gold" onclick="skipOrCloseOvalOverlay()">' + (state.isMasterView ? 'Chiudi e Torna alla Regia' : 'Continua') + '</button>' +
             '</div>' +
           '</div>' +
-          notebookPanelHtml +
-          informPanelHtml +
-          killPanelHtml +
-        '</section>'
-      );
-    }
-
-    function renderRolesGuide() {
-      var myRoleKey = getMyRoleKey();
-      var filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
-      var filterBtns = filters.map(function (f) {
-        return '<button type="button" class="' + (state.roleGuideFilter === f ? 'btn-gold' : 'btn-ghost') + '" onclick="setRoleGuideFilter(&#39;' + f + '&#39;)">' + esc(f) + '</button>';
-      }).join('');
-
-      var cardsHtml = '';
-      if (state.roleGuideExpanded) {
-        var keys = Object.keys(ROLE_INFO).filter(function (rk) {
-          return state.roleGuideFilter === 'Tutti' || ROLE_INFO[rk].faction === state.roleGuideFilter;
-        });
-        cardsHtml = '<div class="roles-grid">' + keys.map(function (rk) {
-          var info = ROLE_INFO[rk];
-          return (
-            '<div class="role-guide-card ' + (rk === myRoleKey ? 'is-mine' : '') + '">' +
-              '<div class="header-row"><strong>' + esc(info.name) + '</strong><span class="badge badge-' + info.faction + '">' + esc(info.faction) + '</span></div>' +
-              '<p class="subtext" style="margin:0;color:#e5e7eb;">' + esc(info.desc) + '</p>' +
-            '</div>'
-          );
-        }).join('') + '</div>';
-      }
-
-      return (
-        '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Guida</span><h2>Spiegazione dei Ruoli</h2></div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-ghost" onclick="toggleRoleGuideExpanded()">' + (state.roleGuideExpanded ? 'Nascondi' : 'Mostra Qui') + '</button>' +
-              '<button type="button" class="btn-gold" onclick="openRolesCompendium()">Scheda Ruoli</button>' +
-            '</div>' +
-          '</div>' +
-          (state.roleGuideExpanded ? ('<div class="btn-row" style="margin-top:10px;">' + filterBtns + '</div>' + cardsHtml) : '') +
-        '</section>'
+        '</div>'
       );
     }
 
     function render() {
-      var root = document.getElementById('player-app');
+      if (redirectNonMasterWhenOvalClosed()) return;
+
+      var root = document.getElementById('oval-app');
       if (!root) return;
-      var elim = isEliminated();
-      if (elim) clearEliminatedActiveState();
 
-      var roleKey = getMyRoleKey();
-      var roleInfo = roleKey ? ROLE_INFO[roleKey] : null;
-      var k = nameKey(state.playerName);
-      var pts = elim ? 0 : Number(state.playerPoints[k] || 0);
-      var isMartyr = roleKey === 'martire';
-      var myMissions = (elim || isMartyr) ? [] : (Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].map(normalizeMissionSlot) : []);
+      var aliveVoters = getAliveVoters();
+      var tallies = computeVoteTallies();
+      var myKey = nameKey(state.playerName);
+      var myVoteTarget = (state.ovalVotes || {})[myKey] || '';
+      var iAmEliminated = !state.isMasterView && isEliminated(state.playerName);
 
-      var myMsgs = (state.masterChat || []).filter(function (m) {
-        return !m.playerName || nameKey(m.playerName) === k || nameKey(m.senderName) === k;
-      });
+      var votesCastCount = aliveVoters.filter(function (v) {
+        return Boolean(String((state.ovalVotes || {})[nameKey(v.name)] || '').trim());
+      }).length;
 
-      var missionsSectionHtml = '';
-      if (!elim) {
-        if (isMartyr) {
-          missionsSectionHtml =
-            '<section class="card">' +
-              '<span class="eyebrow">Obiettivi · Martire</span>' +
-              '<h2>Missioni Nascoste</h2>' +
-              '<p class="subtext">Come Martire non vedi le tue missioni: ottieni punti missione ogni volta che subisci o ti vengono convalidate le missioni dal Master.</p>' +
-            '</section>';
-        } else {
-          var missionsHtml = myMissions.length
-            ? myMissions.map(function (m, idx) {
-                var rep = isRepeatableMission(m);
-                var statusBadge = (!rep && m.masterApproved)
-                  ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
-                  : (m.playerClaimedDone
-                      ? '<span class="badge badge-Neutro">In verifica</span>'
-                      : '<span class="badge badge-Muted">Aperta</span>');
-                return (
-                  '<div class="mission-item">' +
-                    '<div style="flex:1;min-width:200px;">' +
-                      '<div class="btn-row"><span style="font-weight:700;color:#fff;">' + (m.slot || (idx + 1)) + '. ' + esc(m.title) + '</span>' +
-                        (rep ? '<span class="badge badge-Indigo">Ripetibile</span>' : '') +
-                      '</div>' +
-                      '<div class="subtext">' + esc(m.desc || '') + '</div>' +
-                    '</div>' +
-                    '<div class="btn-row">' +
-                      statusBadge +
-                      '<button type="button" class="' + (m.playerClaimedDone ? 'btn-emerald' : 'btn-gold') + '" onclick="claimMissionSlot(' + idx + ')">' +
-                        (m.playerClaimedDone ? 'Segnalata ✓' : 'Segnala Svolta') +
-                      '</button>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('')
-            : '<p class="subtext">Nessuna missione assegnata al momento.</p>';
+      var bannerHtml = state.banner
+        ? '<div class="banner banner-' + state.banner.type + '">' + esc(state.banner.text) + '</div>'
+        : '';
 
-          missionsSectionHtml = '<section class="card"><span class="eyebrow">Obiettivi</span><h2>Le Tue Missioni</h2>' + missionsHtml + '</section>';
-        }
-      }
+      var rowsHtml = aliveVoters.length
+        ? aliveVoters.map(function (p) {
+            var pk = nameKey(p.name);
+            var votesCount = Number(tallies[pk] || 0);
+            var isMyChoice = myVoteTarget === pk;
+            var hasVoted = Boolean(String((state.ovalVotes || {})[pk] || '').trim());
+            var safeName = esc(p.name).replace(/'/g, '&#39;');
+            var photo = getPlayerPhoto(p.name);
 
-      var msgsHtml = myMsgs.length
-        ? myMsgs.slice().reverse().map(function (m) {
-            return '<div class="msg-card"><div class="msg-head"><strong>' + esc(m.senderName || 'Master') + '</strong></div><p class="msg-body">' + esc(m.text) + '</p></div>';
+            var actionHtml = '';
+            if (state.isMasterView) {
+              actionHtml = '<button type="button" class="btn-crimson" onclick="exileTopVotedCandidate(&#39;' + safeName + '&#39;)">Esilia Giocatore</button>';
+            } else if (!iAmEliminated) {
+              actionHtml = '<button type="button" class="' + (isMyChoice ? 'btn-emerald' : 'btn-gold') + '" onclick="castOvalVote(&#39;' + safeName + '&#39;)">' + (isMyChoice ? 'Votato ✓' : 'Vota per Esilio') + '</button>';
+            }
+
+            return (
+              '<div class="candidate-row">' +
+                '<div class="btn-row">' +
+                  (photo ? '<img class="avatar-sm" src="' + esc(photo) + '" alt="' + esc(p.name) + '" />' : '') +
+                  '<strong>' + esc(p.name) + '</strong>' +
+                  '<span class="badge ' + (hasVoted ? 'badge-Emerald' : 'badge-Muted') + '">' + (hasVoted ? 'Ha votato' : 'In attesa') + '</span>' +
+                  '<span class="badge badge-Gold">Voti: ' + votesCount + '</span>' +
+                '</div>' +
+                '<div class="btn-row">' + actionHtml + '</div>' +
+              '</div>'
+            );
           }).join('')
-        : '<p class="subtext">Nessun messaggio.</p>';
-
-      var awaitingMasterConfirm = state.rolesConfirmed === false;
+        : '<p class="subtext">Nessun giocatore attivo disponibile per il voto.</p>';
 
       root.innerHTML =
-        renderTvModalIfNeeded() +
-        '<header class="card ' + (elim ? 'card-eliminated' : '') + '">' +
+        renderClosingOverlay() +
+        '<header class="card">' +
           '<div class="header-row">' +
             '<div>' +
-              '<span class="eyebrow">Stanza ' + esc(state.roomCode) + ' · Scheda Giocatore</span>' +
-              '<h1>' + esc(state.playerName) + '</h1>' +
-              '<p class="subtext">' + (elim ? '<strong style="color:#ff8b96;">Sei fuori dal gioco (eliminato o esiliato).</strong>' : ('Punti missione disponibili: <strong>' + pts + '</strong>')) + '</p>' +
+              '<span class="eyebrow">Tavolo Ovale · Stanza ' + esc(state.roomCode) + ' · ' + esc(state.syncStatus) + '</span>' +
+              '<h1>Confronto e Votazione al Tavolo Ovale</h1>' +
+              '<p class="subtext">' +
+                (state.isMasterView
+                  ? 'Vista Regia Master: il Master non vota, coordina la discussione e convalida l’esilio.'
+                  : (iAmEliminated
+                      ? 'Sei eliminato/esiliato: puoi solo assistere senza votare.'
+                      : ('Stai partecipando come <strong>' + esc(state.playerName) + '</strong> · ID Sync: <strong class="mono">SYNC-' + esc(state.roomCode) + '</strong>'))) +
+              '</p>' +
             '</div>' +
             '<div class="btn-row">' +
-              (elim
-                ? '<span class="badge badge-Traditori">Eliminato / Esiliato</span>'
-                : (roleInfo
-                    ? '<span class="badge badge-' + roleInfo.faction + '">' + esc(roleInfo.name) + ' · ' + esc(roleInfo.faction) + '</span>'
-                    : '<span class="badge badge-Muted">' + (awaitingMasterConfirm ? 'In attesa conferma Master' : 'In attesa del ruolo') + '</span>')) +
-              '<button type="button" class="btn-indigo" onclick="openRolesCompendium()">Ruoli</button>' +
-              '<button type="button" class="btn-ghost" onclick="goToAccess()">Esci</button>' +
+              (state.isMasterView
+                ? '<button type="button" class="btn-ghost" onclick="resetOvalVotes()">Azzera Voti</button>'
+                : '') +
+              '<button type="button" class="btn-gold" onclick="closeOvalAndReturn()">' + (state.isMasterView ? 'Chiudi e Torna a Regia' : 'Torna alla Scheda') + '</button>' +
             '</div>' +
           '</div>' +
-          (elim ? '' : renderTimerBar()) +
+          '<div class="rule-banner">' +
+            '<strong>Regola del Turno:</strong> prima di ogni <strong>Notte</strong> (eccetto la prima Notte) si svolge il <strong>Tavolo Ovale</strong>. Il Mediatore ha +1 voto <strong>solo se attiva "Argomenta"</strong> (1 punto) e, in caso di parità, <strong>vince lo spareggio</strong>; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
+          '</div>' +
         '</header>' +
-        (elim
-          ? '<section class="card card-eliminated"><div class="eliminated-lock"><h2>Sei fuori dal gioco</h2><p>Le tue azioni, missioni e votazioni sono bloccate per il resto della partita.</p></div></section>'
-          : (
-              '<section class="card">' +
-                '<span class="eyebrow">Identità Segreta</span>' +
-                '<h2>' + (roleInfo ? esc(roleInfo.name) : (awaitingMasterConfirm ? 'Ruoli in fase di verifica dal Master' : 'Ruolo non ancora assegnato')) + '</h2>' +
-                '<p class="subtext">' + (roleInfo ? esc(roleInfo.desc) : 'Attendi che il Master confermi l’assegnazione dei ruoli.') + '</p>' +
-              '</section>' +
-              renderRoleAbilitySection(pts) +
-              renderTraitorSection() +
-              missionsSectionHtml +
-              '<section class="card">' +
-                '<span class="eyebrow">Regia</span><h2>Messaggi al Master</h2>' +
-                '<div class="chat-box">' + msgsHtml + '</div>' +
-                '<div class="chat-form">' +
-                  '<input id="player-chat-input" type="text" value="' + esc(chatDraft) + '" oninput="setChatDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendPlayerMessage();}" placeholder="Scrivi al Master..." />' +
-                  '<button type="button" class="btn-gold" onclick="sendPlayerMessage()">Invia</button>' +
-                '</div>' +
-              '</section>'
-            )
-        ) +
-        renderRolesGuide();
-
-      ensureTimerTicker();
+        bannerHtml +
+        '<section class="card card-gold">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow">Votazioni</span><h2>Giocatori in Gioco (' + aliveVoters.length + ')</h2></div>' +
+            '<span class="badge badge-Emerald">Giocatori eliminati esclusi</span>' +
+          '</div>' +
+          '<div class="candidate-list">' + rowsHtml + '</div>' +
+        '</section>';
     }
 
     try {
@@ -1909,6 +810,7 @@
       getDoc(ref).then(function (snap) {
         if (snap.exists()) { applySnapshot(snap.data() || {}); render(); }
       }).catch(function () {});
+
       onSnapshot(ref, function (snap) {
         if (!snap.exists()) return;
         applySnapshot(snap.data() || {});
