@@ -95,6 +95,17 @@
       font-size: 13px;
     }
 
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
@@ -268,6 +279,8 @@
       martyrShieldedPlayers: [],
       sabotagedPlayers: [],
       eliminatedPlayers: [],
+      allowDuplicateRoles: true,
+      rolesConfirmed: false,
       catalog: FALLBACK_CATALOG.slice(),
       ceremonyStepIndex: 0,
       ceremonyRoleKey: 'assassino',
@@ -330,8 +343,16 @@
       return arr;
     }
 
-    function buildRandomRoleDeck(playerCount) {
+    function buildRandomRoleDeck(playerCount, allowDuplicates) {
       var allKeys = Object.keys(ROLE_DETAILS);
+      if (!allKeys.length || playerCount <= 0) return [];
+      if (allowDuplicates) {
+        var dupDeck = [];
+        for (var i = 0; i < playerCount; i++) {
+          dupDeck.push(allKeys[Math.floor(Math.random() * allKeys.length)]);
+        }
+        return dupDeck;
+      }
       var deck = [];
       if (playerCount >= 2) {
         deck.push('assassino');
@@ -398,6 +419,12 @@
           return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
         });
       }
+      if (typeof data.allowDuplicateRoles === 'boolean') {
+        state.allowDuplicateRoles = data.allowDuplicateRoles;
+      }
+      if (typeof data.rolesConfirmed === 'boolean') {
+        state.rolesConfirmed = data.rolesConfirmed;
+      }
       state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
       state.shieldedPlayers = Array.isArray(data.shieldedPlayers) ? data.shieldedPlayers.slice() : [];
       state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
@@ -434,6 +461,8 @@
         cur.martyrShieldedPlayers = state.martyrShieldedPlayers;
         cur.sabotagedPlayers = state.sabotagedPlayers;
         cur.eliminatedPlayers = state.eliminatedPlayers;
+        cur.allowDuplicateRoles = state.allowDuplicateRoles;
+        cur.rolesConfirmed = state.rolesConfirmed;
         cur.updatedAt = Date.now();
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
@@ -454,6 +483,8 @@
           martyrShieldedPlayers: state.martyrShieldedPlayers,
           sabotagedPlayers: state.sabotagedPlayers,
           eliminatedPlayers: state.eliminatedPlayers,
+          allowDuplicateRoles: state.allowDuplicateRoles,
+          rolesConfirmed: state.rolesConfirmed,
           updatedAt: Date.now()
         }, extra || {}), { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
@@ -471,6 +502,18 @@
     }
 
     window.setNewPlayerName = function (val) { state.newPlayerName = String(val || ''); };
+
+    window.toggleDuplicateRolesOption = async function (checked) {
+      state.allowDuplicateRoles = Boolean(checked);
+      state.banner = {
+        text: state.allowDuplicateRoles
+          ? 'Ripetizione ruoli casuali ATTIVA: i ruoli possono ripetersi anche con pochi giocatori.'
+          : 'Ripetizione ruoli casuali DISATTIVA: cerca di distribuire ruoli distinti finché disponibili.',
+        type: 'info'
+      };
+      await pushRoomUpdate({ allowDuplicateRoles: state.allowDuplicateRoles });
+      render();
+    };
 
     window.addPlayerToRoom = async function () {
       var inp = document.getElementById('master-new-player-input');
@@ -521,6 +564,7 @@
       if (idx === -1) return;
       var normalizedRole = roleKey && ROLE_DETAILS[roleKey] ? roleKey : null;
       state.players[idx].assignedRoleKey = normalizedRole;
+      state.rolesConfirmed = false;
 
       if (normalizedRole) {
         var rInfo = ROLE_DETAILS[normalizedRole];
@@ -530,12 +574,10 @@
       }
 
       state.banner = {
-        text: normalizedRole
-          ? ('Ruolo "' + ROLE_DETAILS[normalizedRole].name + '" assegnato a ' + state.players[idx].name + '.')
-          : ('Ruolo rimosso a ' + state.players[idx].name + '.'),
-        type: 'success'
+        text: 'Bozza aggiornata per ' + state.players[idx].name + ': premi "Conferma assegnazione" per renderla visibile ai giocatori.',
+        type: 'info'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate({ rolesConfirmed: false });
       render();
     };
 
@@ -546,7 +588,7 @@
         render();
         return;
       }
-      var deck = buildRandomRoleDeck(activeList.length);
+      var deck = buildRandomRoleDeck(activeList.length, state.allowDuplicateRoles);
       activeList.forEach(function (activeP, idx) {
         var roleKey = deck[idx];
         var targetIdx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === nameKeyOf(activeP.name); });
@@ -560,11 +602,22 @@
         }
       });
 
+      state.rolesConfirmed = false;
       state.banner = {
-        text: 'Ruoli assegnati casualmente a ' + activeList.length + ' giocatori attivi.',
+        text: 'Anteprima ruoli generata per ' + activeList.length + ' giocatori: controlla o modifica i ruoli e poi premi "Conferma assegnazione".',
+        type: 'info'
+      };
+      await pushRoomUpdate({ rolesConfirmed: false });
+      render();
+    };
+
+    window.confirmRolesAssignment = async function () {
+      state.rolesConfirmed = true;
+      state.banner = {
+        text: 'Assegnazione dei ruoli confermata! Ora i giocatori possono visualizzare il proprio ruolo.',
         type: 'success'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate({ rolesConfirmed: true });
       render();
     };
 
@@ -706,6 +759,9 @@
             } else {
               statusBadges.push('<span class="badge badge-Muted">Ruolo non assegnato</span>');
             }
+            if (!state.rolesConfirmed && roleObj) {
+              statusBadges.push('<span class="badge badge-Neutro">In bozza (non visibile)</span>');
+            }
             if (elim) {
               statusBadges.push('<span class="badge badge-Traditori">Eliminato</span>');
             }
@@ -748,9 +804,15 @@
       return (
         '<section class="card">' +
           '<div class="header-row">' +
-            '<div><span class="eyebrow">Gestione Tavolo</span><h2>Giocatori e Assegnazione Ruoli (' + state.players.length + ')</h2></div>' +
+            '<div>' +
+              '<span class="eyebrow">Gestione Tavolo</span>' +
+              '<h2>Giocatori e Assegnazione Ruoli (' + state.players.length + ')</h2>' +
+              '<p class="subtext">Stato assegnazione ai giocatori: <strong style="color:' + (state.rolesConfirmed ? 'var(--emerald)' : 'var(--gold)') + ';">' + (state.rolesConfirmed ? 'CONFERMATA (visibile)' : 'IN BOZZA / DA CONFERMARE') + '</strong></p>' +
+            '</div>' +
             '<div class="btn-row">' +
+              '<label class="toggle-label"><input type="checkbox" ' + (state.allowDuplicateRoles ? 'checked' : '') + ' onchange="toggleDuplicateRolesOption(this.checked)" /> Ripeti ruoli a caso</label>' +
               '<button type="button" class="btn-indigo" onclick="randomizeRolesForActivePlayers()">Assegna Ruoli Casuali</button>' +
+              '<button type="button" class="btn-emerald" onclick="confirmRolesAssignment()">Conferma assegnazione</button>' +
               '<div class="btn-row" style="min-width:250px;">' +
                 '<input id="master-new-player-input" type="text" value="' + escapeHtml(state.newPlayerName) + '" oninput="setNewPlayerName(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();addPlayerToRoom();}" placeholder="Nome nuovo giocatore..." style="width:auto;flex:1;" />' +
                 '<button type="button" class="btn-gold" onclick="addPlayerToRoom()">Aggiungi</button>' +
