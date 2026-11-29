@@ -97,11 +97,6 @@
       background: rgba(62,201,140,0.14);
       border-color: rgba(62,201,140,0.35);
     }
-    .badge-indigo {
-      color: var(--indigo);
-      background: rgba(124,140,255,0.14);
-      border-color: rgba(124,140,255,0.35);
-    }
   </style>
 
   <script>
@@ -134,53 +129,53 @@
     var GAME_PHASES = [
       { step: 1, title: 'Cerimonia dei Ruoli' },
       { step: 2, title: 'Interludio Ludico' },
-      { step: 3, title: 'Notte (Primo Assassinio)' },
+      { step: 3, title: 'La Notte (Prima Notte)' },
       { step: 4, title: 'Risveglio' },
-      { step: 5, title: 'Interludio Ludico' },
-      { step: 6, title: 'Tavolo Ovale' },
-      { step: 7, title: 'Notte (Assassino)' }
+      { step: 5, title: 'Tavolo Ovale' },
+      { step: 6, title: 'La Notte' },
+      { step: 7, title: 'Risveglio' }
     ];
 
     var ROLE_INFO = {
       assassino: {
         name: 'Assassino',
         faction: 'Traditori',
-        desc: 'Spende 1 punto missione confermato per colpire un bersaglio non protetto (o indicare 2 bersagli se c’è il Traditore Segreto). Richiede un giro di Tavolo Ovale per riattivarsi.'
+        desc: 'Può designare/uccidere in qualsiasi momento, ma può uccidere solo una persona a notte e l’eliminazione effettiva avviene durante la convalida della morte nella fase "La Notte". Se è presente il Traditore Segreto, indica 2 bersagli. Se l’Assassino viene buttato fuori, il Sabotatore diventa il nuovo Assassino.'
       },
       sabotatore: {
         name: 'Sabotatore',
         faction: 'Traditori',
-        desc: 'Spende 1 punto missione per sabotare silenziosamente un bersaglio: il bersaglio spende comunque il punto ma l’effetto viene annullato.'
+        desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui il nuovo Assassino (e per il Cacciatore è valido sia come Sabotatore sia come Assassino).'
       },
       traditore_segreto: {
         name: 'Traditore Segreto',
         faction: 'Traditori',
-        desc: 'Conosce gli altri Traditori e, quando l’Assassino sceglie 2 persone, decide chi eliminare.'
+        desc: 'Conosce i Traditori (ma non viene mai mostrato a loro), decide quale dei 2 bersagli dell’Assassino eliminare e possiede anche il potere del Sabotatore.'
       },
       investigatore: {
         name: 'Investigatore',
         faction: 'Fedeli',
-        desc: 'Riceve missioni più accessibili e può spendere 1 punto missione per ottenere una missione degli Assassini a bassa difficoltà.'
+        desc: 'Acquisisce tutte le missioni dei Traditori (non solo quelle a bassa difficoltà), una per ogni volta che usa il potere.'
       },
       guardia: {
         name: 'Guardia',
         faction: 'Fedeli',
-        desc: 'Spende 1 punto missione per assegnare uno Scudo Protettivo valido per 1 notte.'
+        desc: 'Assegna uno Scudo Protettivo valido per 1 notte a un giocatore per difenderlo.'
       },
       martire: {
         name: 'Martire',
         faction: 'Fedeli',
-        desc: 'Non ha missioni standard; ottiene punti subendo missioni altrui e può rilevare un ruolo o assegnare uno Scudo persistente fino a colpo di Assassino o Sabotatore.'
+        desc: 'Rileva un ruolo oppure assegna uno Scudo persistente. Se l’Assassino designa il giocatore protetto per ucciderlo, lo scudo del Martire sparisce.'
       },
       mediatore: {
         name: 'Mediatore',
         faction: 'Fedeli',
-        desc: 'Ha un voto extra (+1) al Tavolo Ovale.'
+        desc: 'Ha un voto extra (+1) durante le votazioni al Tavolo Ovale.'
       },
       cacciatore: {
         name: 'Cacciatore',
         faction: 'Neutro',
-        desc: 'Con 1 punto missione può chiedere "giocatore X è ruolo Y?" con risposta Sì/No; con 0 punti può indicare i ruoli di 3 giocatori (3 giusti = vince subito, errore = eliminato).'
+        desc: 'Ha l’elenco di tutti i giocatori con i ruoli scoperti. Con "Informati" (spende 1 punto missione) verifica il ruolo di un giocatore; con "Uccidi" indica i ruoli di 3 giocatori (valgono anche i giocatori già morti). Se il Sabotatore è subentrato all’Assassino eliminato, vale sia come Sabotatore sia come Assassino.'
       }
     };
 
