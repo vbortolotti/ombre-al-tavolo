@@ -542,6 +542,7 @@
           if (clockEl) clockEl.textContent = formatTimerClock(sec);
           if (sec <= 0) {
             state.timerRunning = false;
+            state.timerRemainingSec = 0;
             window.clearInterval(timerIntervalId);
             timerIntervalId = null;
             render();
@@ -847,8 +848,11 @@
 
     function renderTimerBar() {
       var sec = getCurrentTimerSeconds();
-      var hasTimer = Boolean(state.timerRunning || sec > 0 || state.timerLabel);
+      var remFallback = Math.max(0, Math.floor(Number(state.timerRemainingSec || 0)));
+      var displaySec = sec > 0 ? sec : remFallback;
+      var hasTimer = Boolean(state.timerRunning || displaySec > 0);
       if (!hasTimer) return '';
+
       var isRunning = Boolean(state.timerRunning && sec > 0);
       return (
         '<div class="timer-banner" style="margin-top:12px;">' +
@@ -857,8 +861,8 @@
             '<strong>' + esc(state.timerLabel || 'Cronometro Attivo') + '</strong>' +
           '</div>' +
           '<div class="btn-row">' +
-            '<span class="badge ' + (isRunning ? 'badge-Fedeli' : 'badge-Muted') + '">' + (isRunning ? 'In corso' : 'In pausa') + '</span>' +
-            '<span id="player-timer-clock" class="timer-clock ' + (isRunning ? 'is-running' : '') + '">' + esc(formatTimerClock(sec)) + '</span>' +
+            '<span class="badge ' + (isRunning ? 'badge-Fedeli' : 'badge-Muted') + '">' + (isRunning ? 'In corso' : 'Pronto / In pausa') + '</span>' +
+            '<span id="player-timer-clock" class="timer-clock ' + (isRunning ? 'is-running' : '') + '">' + esc(formatTimerClock(displaySec)) + '</span>' +
           '</div>' +
         '</div>'
       );
