@@ -224,6 +224,8 @@
       tvVideoPaused: false,
       tvRevealTick: 0,
       masterChat: [],
+      traitorChat: [],
+      resetArmed: false,
       banner: null
     };
 
@@ -318,6 +320,7 @@
       if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
 
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
+      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
 
       var activeList = getActivePlayers();
       if (!state.tvKillTarget && activeList.length > 0) {
@@ -352,6 +355,7 @@
         cur.tvVideoPaused = state.tvVideoPaused;
         cur.tvRevealTick = state.tvRevealTick;
         cur.masterChat = state.masterChat;
+        cur.traitorChat = state.traitorChat;
         cur.updatedAt = Date.now();
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
@@ -381,6 +385,7 @@
           tvVideoPaused: state.tvVideoPaused,
           tvRevealTick: state.tvRevealTick,
           masterChat: state.masterChat,
+          traitorChat: state.traitorChat,
           updatedAt: Date.now()
         }, extra || {}), { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
@@ -388,6 +393,61 @@
         state.syncStatus = 'Locale (controlla regole Firestore)';
       }
     }
+
+    window.armRestartGame = function () {
+      state.resetArmed = true;
+      state.banner = {
+        text: 'Conferma richiesta: clicca "Conferma Reset Totale" per azzerare ruoli, missioni, punti, eliminazioni, fasi e chat della stanza.',
+        type: 'error'
+      };
+      render();
+    };
+
+    window.cancelRestartGame = function () {
+      state.resetArmed = false;
+      state.banner = null;
+      render();
+    };
+
+    window.restartGameFromScratch = async function () {
+      state.resetArmed = false;
+      state.players = (state.players || []).map(function (p) {
+        return Object.assign({}, p, {
+          assignedRoleKey: null,
+          eliminated: false,
+          alive: true,
+          status: 'alive'
+        });
+      });
+      state.missionAssignments = {};
+      state.playerPoints = {};
+      state.shieldedPlayers = [];
+      state.martyrShieldedPlayers = [];
+      state.sabotagedPlayers = [];
+      state.eliminatedPlayers = [];
+      state.phaseIndex = 0;
+      state.cycleCount = 1;
+      state.ovalActive = false;
+      state.ovalRoundCount = 0;
+      state.tvMode = 'idle';
+      state.tvKillTarget = state.players[0] ? state.players[0].name : '';
+      state.tvExileTarget = state.players[0] ? state.players[0].name : '';
+      state.tvVideoPaused = false;
+      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
+      state.masterChat = [];
+      state.traitorChat = [];
+
+      state.banner = {
+        text: 'Partita ricominciata da zero: fasi, ruoli, missioni, punti, eliminazioni e chat sono stati azzerati.',
+        type: 'success'
+      };
+
+      await pushRoomUpdate({
+        ovalSessionActive: false,
+        ovalTableOpen: false
+      });
+      render();
+    };
 
     window.masterSetPhase = async function (idx) {
       var clamped = Math.max(0, Math.min(GAME_PHASES.length - 1, Number(idx || 0)));
@@ -627,6 +687,16 @@
       );
     }
 
+    function renderResetControls() {
+      if (!state.resetArmed) {
+        return '<button type="button" class="btn-crimson" onclick="armRestartGame()">Ricomincia Partita da Zero</button>';
+      }
+      return (
+        '<button type="button" class="btn-crimson" onclick="restartGameFromScratch()">Conferma Reset Totale</button>' +
+        '<button type="button" class="btn-ghost" onclick="cancelRestartGame()">Annulla</button>'
+      );
+    }
+
     function render() {
       var root = document.getElementById('master-console-app');
       if (!root) return;
@@ -646,6 +716,7 @@
               '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong> · Giocatori attivi: <strong>' + aliveCount + '</strong> / ' + state.players.length + '</p>' +
             '</div>' +
             '<div class="btn-row">' +
+              renderResetControls() +
               '<button type="button" class="btn-gold" onclick="goToRolesPage()">Compendio Ruoli</button>' +
               '<button type="button" class="btn-ghost" onclick="goToAccessPage()">Cambia Stanza</button>' +
             '</div>' +
