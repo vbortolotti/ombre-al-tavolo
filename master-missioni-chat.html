@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ombre al Tavolo — Centro Missioni e Chat</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --surface: #151924;
+      --surface-2: #1d2230;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #e5b85c;
+      --crimson: #e05260;
+      --emerald: #3ec98c;
+      --indigo: #7c8cff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-crimson { border-color: rgba(224, 82, 96, 0.42); }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+    }
+
+    .eyebrow-crimson { color: var(--crimson); }
+
+    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, select, input[type="text"] {
+      font-family: inherit;
+      border-radius: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
+    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
+    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
+    .badge-Crimson { background: rgba(224, 82, 96, 0.15); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
+    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+
+    .banner {
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
+    .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
+    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
+
+    .player-accordion {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .player-accordion.has-alert {
+      border-color: rgba(229, 184, 92, 0.55);
+    }
+
+    .mission-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+    .msg-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+    .msg-card-traitor { border-color: rgba(224, 82, 96, 0.32); }
+    .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .msg-body { margin: 0; font-size: 13px; color: #e5e7eb; }
+    .chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
+  </style>
+
+  <script>
+    window.OMBRE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDTTdNc3bTlrCWeYHWH_vYG7u9CpPPQ2Xk",
+      authDomain: "ombre-al-tavolo.firebaseapp.com",
+      projectId: "ombre-al-tavolo",
+      storageBucket: "ombre-al-tavolo.firebasestorage.app",
+      messagingSenderId: "97309042699",
+      appId: "1:97309042699:web:a457efd353f770f2a0bf0e",
+      measurementId: "G-BZ4K22W409"
+    };
+  </script>
+</head>
+<body>
+  <div id="master-unified-app" class="app-wrap"></div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
+    var ROOM_PREFIX = 'ombre_stanza_sync_';
+    var MISSION_CATALOG_URL = 'catalogo_missioni_ombre_al_tavolo.json';
+
+    var ROLE_FACTIONS = {
+      assassino: 'Traditori',
+      sabotatore: 'Traditori',
+      traditore_segreto: 'Traditori',
+      investigatore: 'Fedeli',
+      guardia: 'Fedeli',
+      martire: 'Fedeli',
+      mediatore: 'Fedeli',
+      cacciatore: 'Neutro'
+    };
+
+    var FALLBACK_CATALOG = [
+      { id: 'TRD-01', faction: 'Traditori', title: 'Sguardo d’Intesa', type: 'Contatto', repeatable: true, points: 1, desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.' },
+      { id: 'FED-01', faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, points: 1, desc: 'Fai una domanda diretta su un fatto avvenuto durante il turno.' },
+      { id: 'NEU-01', faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, points: 1, desc: 'Rispondi a una provocazione mantenendo un tono calmo e neutro.' }
+    ];
+
+    function initFirestore() {
+      try {
+        if (!window.OMBRE_FIREBASE_CONFIG || !window.OMBRE_FIREBASE_CONFIG.projectId) return null;
+        var app = getApps().length ? getApps()[0] : initializeApp(window.OMBRE_FIREBASE_CONFIG);
+        return getFirestore(app);
+      } catch (_e) { return null; }
+    }
+
+    var firestoreDb = initFirestore();
+
+    function readAccess() {
+      try {
+        var raw = localStorage.getItem(ACCESS_KEY);
+        if (!raw) return { roomCode: 'TAVOLO1', playerName: 'Master' };
+        var parsed = JSON.parse(raw);
+        return {
+          roomCode: String(parsed.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
+          playerName: String(parsed.playerName || 'Master').trim() || 'Master'
+        };
+      } catch (_e) {
+        return { roomCode: 'TAVOLO1', playerName: 'Master' };
+      }
+    }
+
+    var access = readAccess();
+    var state = {
+      roomCode: access.roomCode,
+      masterName: access.playerName,
+      syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
+      players: [],
+      missionAssignments: {},
+      playerPoints: {},
+      eliminatedPlayers: [],
+      masterChat: [],
+      traitorChat: [],
+      catalog: FALLBACK_CATALOG.slice(),
+      collapsedPlayers: {},
+      mainChatCollapsed: false,
+      traitorChatCollapsed: false,
+      clearMainArmed: false,
+      clearTraitorArmed: false,
+      banner: null
+    };
+
+    var masterChatDraft = '';
+    var traitorMasterDraft = '';
+    var directTargetName = '';
+
+    function getRoomRef() {
+      if (!firestoreDb) return null;
+      return doc(firestoreDb, 'stanze', state.roomCode);
+    }
+
+    function nameKeyOf(n) {
+      return String(n || '').trim().toLowerCase();
+    }
+
+    function isMasterAccountName(n) {
+      var k = nameKeyOf(n);
+      return !k || k === 'master' || k === nameKeyOf(state.masterName);
+    }
+
+    function isPlayerEliminated(name) {
+      var k = nameKeyOf(name);
+      if (!k) return false;
+      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
+      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
+      return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
+    }
+
+    function getActivePlayers() {
+      return (state.players || []).filter(function (p) {
+        return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
+      });
+    }
+
+    function getPlayerFaction(pObj) {
+      if (!pObj || !pObj.assignedRoleKey) return 'Fedeli';
+      return ROLE_FACTIONS[pObj.assignedRoleKey] || 'Fedeli';
+    }
+
+    function buildFiveMissionsForFaction(faction, existingList) {
+      var pool = state.catalog.filter(function (item) {
+        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+      });
+      if (!pool.length) {
+        pool = FALLBACK_CATALOG.filter(function (item) {
+          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+        });
+      }
+      if (!pool.length) pool = FALLBACK_CATALOG.slice();
+      var prev = Array.isArray(existingList) ? existingList : [];
+      var out = [];
+      for (var i = 0; i < 5; i++) {
+        var catItem = pool[i % pool.length];
+        var oldItem = prev[i] || {};
+        var approved = Boolean(oldItem.masterApproved);
+        var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
+        out.push({
+          slot: i + 1,
+          id: catItem.id || ('M' + (i + 1)),
+          title: oldItem.title && oldItem.customAssigned ? oldItem.title : (catItem.title || ('Missione ' + (i + 1))),
+          type: oldItem.type && oldItem.customAssigned ? oldItem.type : (catItem.type || 'Verbale'),
+          repeatable: oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable),
+          points: Number(catItem.points || 1),
+          desc: oldItem.desc && oldItem.customAssigned ? oldItem.desc : (catItem.desc || catItem.description || ''),
+          customAssigned: Boolean(oldItem.customAssigned),
+          playerClaimedDone: claimed,
+          masterApproved: approved,
+          done: approved || claimed
+        });
+      }
+      return out;
+    }
+
+    function recomputePlayerPoints(key, list) {
+      var pts = 0;
+      (list || []).forEach(function (m) {
+        var extra = Number(m.approvedCount || 0);
+        if (extra > 0) {
+          pts += extra;
+        } else if (m.masterApproved) {
+          pts += Number(m.points || 1);
+        }
+      });
+      state.playerPoints[key] = pts;
+    }
+
+    function applyRoomSnapshot(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.players)) {
+        state.players = data.players.filter(function (p) {
+          return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
+        });
+      }
+      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
+      if (data.missionAssignments && typeof data.missionAssignments === 'object') {
+        state.missionAssignments = Object.assign({}, data.missionAssignments);
+      }
+      if (data.playerPoints && typeof data.playerPoints === 'object') {
+        state.playerPoints = Object.assign({}, data.playerPoints);
+      }
+      if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
+      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
+      saveLocal();
+    }
+
+    function saveLocal() {
+      try {
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        cur.roomCode = state.roomCode;
+        cur.players = state.players;
+        cur.missionAssignments = state.missionAssignments;
+        cur.playerPoints = state.playerPoints;
+        cur.eliminatedPlayers = state.eliminatedPlayers;
+        cur.masterChat = state.masterChat;
+        cur.traitorChat = state.traitorChat;
+        cur.updatedAt = Date.now();
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
+      } catch (_e) {}
+    }
+
+    async function pushRoomUpdate(extra) {
+      saveLocal();
+      var ref = getRoomRef();
+      if (!ref) return;
+      try {
+        await setDoc(ref, Object.assign({
+          roomCode: state.roomCode,
+          players: state.players,
+          missionAssignments: state.missionAssignments,
+          playerPoints: state.playerPoints,
+          eliminatedPlayers: state.eliminatedPlayers,
+          masterChat: state.masterChat,
+          traitorChat: state.traitorChat,
+          updatedAt: Date.now()
+        }, extra || {}), { merge: true });
+        state.syncStatus = 'Cloud Firestore attivo';
+      } catch (_e) {
+        state.syncStatus = 'Locale (controlla regole Firestore)';
+      }
+    }
+
+    window.togglePlayerCompact = function (playerName) {
+      var k = nameKeyOf(playerName);
+      state.collapsedPlayers[k] = !state.collapsedPlayers[k];
+      render();
+    };
+
+    window.collapseAllPlayersToName = function (collapse) {
+      var next = {};
+      if (collapse) {
+        getActivePlayers().forEach(function (p) {
+          next[nameKeyOf(p.name)] = true;
+        });
+      }
+      state.collapsedPlayers = next;
+      render();
+    };
+
+    window.toggleChatCompact = function (which) {
+      if (which === 'traitor') {
+        state.traitorChatCollapsed = !state.traitorChatCollapsed;
+      } else {
+        state.mainChatCollapsed = !state.mainChatCollapsed;
+      }
+      render();
+    };
+
+    window.validateMission = async function (playerName, slotIdx) {
+      var k = nameKeyOf(playerName);
+      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
+      var faction = getPlayerFaction(pObj);
+      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+      var item = list[slotIdx];
+      if (!item) return;
+
+      var unitPts = Number(item.points || 1);
+      if (item.repeatable) {
+        // Punto 9: convalida missione ripetibile -> assegna punti e rimuove l'avviso in attesa di convalida
+        item.approvedCount = Number(item.approvedCount || 0) + 1;
+        item.masterApproved = true;
+        item.playerClaimedDone = false;
+        item.done = false;
+        state.playerPoints[k] = Number(state.playerPoints[k] || 0) + unitPts;
+        state.banner = {
+          text: 'Missione ripetibile "' + item.title + '" convalidata per ' + (pObj ? pObj.name : playerName) + ' (+' + unitPts + ' pt): avviso rimosso.',
+          type: 'success'
+        };
+      } else {
+        var nextApproved = !item.masterApproved;
+        item.masterApproved = nextApproved;
+        if (nextApproved) {
+          item.playerClaimedDone = false;
+          item.approvedCount = 1;
+        } else {
+          item.approvedCount = 0;
+        }
+        item.done = Boolean(item.masterApproved || item.playerClaimedDone);
+        recomputePlayerPoints(k, list);
+        state.banner = {
+          text: nextApproved
+            ? ('Missione "' + item.title + '" convalidata per ' + (pObj ? pObj.name : playerName) + ' (+' + unitPts + ' pt).')
+            : ('Convalida rimossa per "' + item.title + '".'),
+          type: 'success'
+        };
+      }
+
+      state.missionAssignments[k] = list;
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.updateMasterChatDraft = function (v) { masterChatDraft = String(v || ''); };
+    window.updateTraitorMasterDraft = function (v) { traitorMasterDraft = String(v || ''); };
+    window.setDirectTargetName = function (v) { directTargetName = String(v || ''); };
+
+    window.sendMasterMessage = async function (onlyTraitorSecret) {
+      var inp = document.getElementById('master-chat-input');
+      var txt = String((inp ? inp.value : masterChatDraft) || '').trim();
+      if (!txt) return;
+      var target = onlyTraitorSecret ? '' : (directTargetName || '');
+      var prefix = onlyTraitorSecret ? '[TRADITORE SEGRETO] ' : (target ? ('[A ' + target + '] ') : '[MASTER] ');
+      state.masterChat = state.masterChat.concat([{
+        id: 'mc_' + Date.now(),
+        fromMaster: true,
+        senderName: state.masterName || 'Master',
+        playerName: target,
+        text: prefix + txt,
+        createdAt: Date.now()
+      }]).slice(-150);
+      masterChatDraft = '';
+      if (inp) inp.value = '';
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.sendTraitorChannelFromMaster = async function () {
+      var inp = document.getElementById('traitor-master-input');
+      var txt = String((inp ? inp.value : traitorMasterDraft) || '').trim();
+      if (!txt) return;
+      state.traitorChat = state.traitorChat.concat([{
+        id: 'tc_' + Date.now(),
+        senderName: state.masterName || 'Master',
+        senderRole: 'Regia',
+        text: txt,
+        createdAt: Date.now()
+      }]).slice(-150);
+      traitorMasterDraft = '';
+      if (inp) inp.value = '';
+      await pushRoomUpdate({ traitorChat: state.traitorChat });
+      render();
+    };
+
+    window.armClearMainChat = function () { state.clearMainArmed = true; render(); };
+    window.cancelClearMainChat = function () { state.clearMainArmed = false; render(); };
+    window.clearMainChat = async function () {
+      state.clearMainArmed = false;
+      state.masterChat = [];
+      state.banner = { text: 'Chat giocatori/Master svuotata.', type: 'success' };
+      await pushRoomUpdate({ masterChat: [] });
+      render();
+    };
+
+    window.armClearTraitorChat = function () { state.clearTraitorArmed = true; render(); };
+    window.cancelClearTraitorChat = function () { state.clearTraitorArmed = false; render(); };
+    window.clearTraitorChat = async function () {
+      state.clearTraitorArmed = false;
+      state.traitorChat = [];
+      state.banner = { text: 'Chat dedicata ai Traditori svuotata.', type: 'success' };
+      await pushRoomUpdate({ traitorChat: [] });
+      render();
+    };
+
+    window.goToMasterHome = function () { window.location.href = 'master.html'; };
+    window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(value) {
+      return escapeHtml(value).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
+    }
+
+    function renderUnifiedMissions() {
+      var activePlayers = getActivePlayers();
+      if (!activePlayers.length) {
+        return (
+          '<section class="card">' +
+            '<span class="eyebrow">Missioni Unificate</span>' +
+            '<h2>Missioni di Tutti i Giocatori</h2>' +
+            '<p class="subtext">Nessun giocatore attivo al momento.</p>' +
+          '</section>'
+        );
+      }
+
+      var blocks = activePlayers.map(function (p) {
+        var k = nameKeyOf(p.name);
+        var safeName = escapeJsSingle(p.name);
+        var faction = getPlayerFaction(p);
+        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+        var pendingCount = missions.filter(function (m) { return Boolean(m.playerClaimedDone); }).length;
+        var pts = Number(state.playerPoints[k] || 0);
+        var isCollapsed = Boolean(state.collapsedPlayers[k]);
+
+        var alertBadge = pendingCount > 0
+          ? '<span class="badge badge-Neutro">Avviso: ' + pendingCount + ' da convalidare</span>'
+          : '<span class="badge badge-Muted">Nessun avviso</span>';
+
+        if (isCollapsed) {
+          return (
+            '<div class="player-accordion ' + (pendingCount > 0 ? 'has-alert' : '') + '">' +
+              '<div class="header-row">' +
+                '<div class="btn-row">' +
+                  '<strong>' + escapeHtml(p.name) + '</strong>' +
+                  '<span class="badge badge-Indigo">' + pts + ' pt</span>' +
+                  alertBadge +
+                '</div>' +
+                '<button type="button" class="btn-ghost" onclick="togglePlayerCompact(&#39;' + safeName + '&#39;)">Espandi</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        var itemsHtml = missions.map(function (m, idx) {
+          var isPending = Boolean(m.playerClaimedDone);
+          var repLabel = m.repeatable ? 'Ripetibile' : 'Singola';
+          var statusBadges = [];
+          if (isPending) {
+            statusBadges.push('<span class="badge badge-Neutro">Segnalata in attesa</span>');
+          }
+          if (m.masterApproved) {
+            var countTxt = m.repeatable && Number(m.approvedCount || 0) > 1 ? (' (' + m.approvedCount + 'x)') : '';
+            statusBadges.push('<span class="badge badge-Fedeli">Convalidata ✓' + countTxt + '</span>');
+          }
+          if (!isPending && !m.masterApproved) {
+            statusBadges.push('<span class="badge badge-Muted">In corso</span>');
+          }
+
+          return (
+            '<div class="mission-item">' +
+              '<div style="flex:1;min-width:220px;">' +
+                '<div style="font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + ' · ' + repLabel + ')</span></div>' +
+                '<div class="subtext">' + escapeHtml(m.desc || '') + '</div>' +
+                '<div class="btn-row" style="margin-top:6px;">' + statusBadges.join('') + '</div>' +
+              '</div>' +
+              '<button type="button" class="' + (isPending ? 'btn-gold' : (m.masterApproved && !m.repeatable ? 'btn-emerald' : 'btn-ghost')) + '" onclick="validateMission(&#39;' + safeName + '&#39;, ' + idx + ')">' +
+                (m.repeatable ? 'Convalida (+1 Pt)' : (m.masterApproved ? 'Convalidata ✓' : 'Convalida (+1 Pt)')) +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="player-accordion ' + (pendingCount > 0 ? 'has-alert' : '') + '">' +
+            '<div class="header-row">' +
+              '<div class="btn-row">' +
+                '<strong>' + escapeHtml(p.name) + '</strong>' +
+                '<span class="badge badge-Muted">' + escapeHtml(faction) + '</span>' +
+                '<span class="badge badge-Indigo">' + pts + ' pt</span>' +
+                alertBadge +
+              '</div>' +
+              '<button type="button" class="btn-ghost" onclick="togglePlayerCompact(&#39;' + safeName + '&#39;)">Riduci a nome</button>' +
+            '</div>' +
+            itemsHtml +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<section class="card">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow">Vista Unificata</span><h2>Missioni e Notifiche Giocatori (' + activePlayers.length + ')</h2></div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-ghost" onclick="collapseAllPlayersToName(true)">Riduci Tutti al Nome</button>' +
+              '<button type="button" class="btn-ghost" onclick="collapseAllPlayersToName(false)">Espandi Tutti</button>' +
+            '</div>' +
+          '</div>' +
+          blocks +
+        '</section>'
+      );
+    }
+
+    function renderUnifiedChats() {
+      var targetOpts = '<option value="">Tutti i giocatori attivi / Generale</option>' + getActivePlayers().map(function (p) {
+        var sel = nameKeyOf(directTargetName) === nameKeyOf(p.name) ? ' selected' : '';
+        return '<option value="' + escapeHtml(p.name) + '"' + sel + '>Diretto a ' + escapeHtml(p.name) + '</option>';
+      }).join('');
+
+      var mainMsgsHtml = state.masterChat.length
+        ? state.masterChat.slice().reverse().map(function (m) {
+            return (
+              '<div class="msg-card">' +
+                '<div class="msg-head"><strong>' + escapeHtml(m.senderName || (m.fromMaster ? 'Master' : 'Giocatore')) + '</strong><span>' + escapeHtml(m.playerName ? ('-> ' + m.playerName) : 'Stanza') + '</span></div>' +
+                '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun messaggio nella chat giocatori/Master.</p>';
+
+      var traitorMsgsHtml = (state.traitorChat || []).length
+        ? (state.traitorChat || []).slice().reverse().map(function (m) {
+            return (
+              '<div class="msg-card msg-card-traitor">' +
+                '<div class="msg-head"><strong>' + escapeHtml(m.senderName || 'Traditore') + '</strong><span>' + escapeHtml(m.senderRole || 'Traditori') + '</span></div>' +
+                '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun messaggio nella chat Traditori.</p>';
+
+      return (
+        '<section class="card">' +
+          '<div class="header-row">' +
+            '<div class="btn-row">' +
+              '<div><span class="eyebrow">Chat Stanza</span><h2>Chat Giocatori & Master (' + state.masterChat.length + ')</h2></div>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<select style="width:auto;min-width:190px;" onchange="setDirectTargetName(this.value)">' + targetOpts + '</select>' +
+              (state.masterChat.length
+                ? (state.clearMainArmed
+                    ? '<button type="button" class="btn-crimson" onclick="clearMainChat()">Conferma</button><button type="button" class="btn-ghost" onclick="cancelClearMainChat()">Annulla</button>'
+                    : '<button type="button" class="btn-ghost" onclick="armClearMainChat()">Pulisci Chat</button>')
+                : '') +
+              '<button type="button" class="btn-ghost" onclick="toggleChatCompact(&#39;main&#39;)">' + (state.mainChatCollapsed ? 'Espandi' : 'Riduci') + '</button>' +
+            '</div>' +
+          '</div>' +
+          (state.mainChatCollapsed
+            ? ''
+            : ('<div class="chat-box">' + mainMsgsHtml + '</div>' +
+               '<div class="chat-form">' +
+                 '<input id="master-chat-input" type="text" value="' + escapeHtml(masterChatDraft) + '" oninput="updateMasterChatDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendMasterMessage(false);}" placeholder="Scrivi alla stanza o al giocatore selezionato..." style="flex:1;min-width:220px;" />' +
+                 '<button type="button" class="btn-gold" onclick="sendMasterMessage(false)">Invia</button>' +
+                 '<button type="button" class="btn-crimson" onclick="sendMasterMessage(true)">Nota Traditore Segreto</button>' +
+               '</div>')) +
+        '</section>' +
+        '<section class="card card-crimson">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow eyebrow-crimson">Canale Riservato</span><h2>Chat Traditori (' + (state.traitorChat || []).length + ')</h2></div>' +
+            '<div class="btn-row">' +
+              ((state.traitorChat || []).length
+                ? (state.clearTraitorArmed
+                    ? '<button type="button" class="btn-crimson" onclick="clearTraitorChat()">Conferma</button><button type="button" class="btn-ghost" onclick="cancelClearTraitorChat()">Annulla</button>'
+                    : '<button type="button" class="btn-ghost" onclick="armClearTraitorChat()">Pulisci Traditori</button>')
+                : '') +
+              '<button type="button" class="btn-ghost" onclick="toggleChatCompact(&#39;traitor&#39;)">' + (state.traitorChatCollapsed ? 'Espandi' : 'Riduci') + '</button>' +
+            '</div>' +
+          '</div>' +
+          (state.traitorChatCollapsed
+            ? ''
+            : ('<div class="chat-box">' + traitorMsgsHtml + '</div>' +
+               '<div class="chat-form">' +
+                 '<input id="traitor-master-input" type="text" value="' + escapeHtml(traitorMasterDraft) + '" oninput="updateTraitorMasterDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendTraitorChannelFromMaster();}" placeholder="Scrivi nella chat dei Traditori..." style="flex:1;min-width:220px;" />' +
+                 '<button type="button" class="btn-crimson" onclick="sendTraitorChannelFromMaster()">Invia ai Traditori</button>' +
+               '</div>')) +
+        '</section>'
+      );
+    }
+
+    function render() {
+      var root = document.getElementById('master-unified-app');
+      if (!root) return;
+
+      var bannerHtml = state.banner
+        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
+        : '';
+
+      root.innerHTML =
+        '<header class="card">' +
+          '<div class="header-row">' +
+            '<div>' +
+              '<span class="eyebrow">Vista Unificata Master · ' + escapeHtml(state.syncStatus) + '</span>' +
+              '<h1>Missioni e Chat in Unica Finestra</h1>' +
+              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong></p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-gold" onclick="goToMasterHome()">← Regia Principale</button>' +
+              '<button type="button" class="btn-ghost" onclick="goToMasterRoles()">Ruoli & Cerimonia</button>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        bannerHtml +
+        renderUnifiedMissions() +
+        renderUnifiedChats();
+    }
+
+    async function loadMissionCatalog() {
+      try {
+        var res = await fetch(MISSION_CATALOG_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        var json = await res.json();
+        var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
+        if (list.length > 0) {
+          state.catalog = list.map(function (item, idx) {
+            return {
+              id: item.id || ('CAT-' + (idx + 1)),
+              faction: item.faction || 'Fedeli',
+              title: item.title || item.name || ('Missione ' + (idx + 1)),
+              type: item.type || 'Verbale',
+              repeatable: Boolean(item.repeatable),
+              points: Number(item.points || 1),
+              desc: item.desc || item.description || ''
+            };
+          });
+          render();
+        }
+      } catch (_e) {}
+    }
+
+    try {
+      var initialRaw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+      if (initialRaw) {
+        applyRoomSnapshot(JSON.parse(initialRaw));
+      }
+    } catch (_e) {}
+
+    render();
+    loadMissionCatalog();
+
+    var ref = getRoomRef();
+    if (ref) {
+      getDoc(ref).then(function (snap) {
+        if (snap.exists()) {
+          applyRoomSnapshot(snap.data() || {});
+          render();
+        }
+      }).catch(function () {});
+
+      onSnapshot(ref, function (snap) {
+        state.syncStatus = 'Cloud Firestore attivo';
+        if (!snap.exists()) return;
+        applyRoomSnapshot(snap.data() || {});
+        render();
+      });
+    }
+  </script>
+</body>
+</html>
