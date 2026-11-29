@@ -457,6 +457,20 @@
 
     function isEliminated() { return isPlayerEliminatedByName(state.playerName); }
 
+    function clearEliminatedActiveState() {
+      state.hunterInformOpen = false;
+      state.hunterInformTarget = '';
+      state.hunterInformRoleChoice = '';
+      state.hunterInformLastResult = null;
+      state.hunterKillOpen = false;
+      state.hunterKillVerdict = null;
+      state.dismissedTick = state.tvRevealTick;
+      if (timerIntervalId) {
+        window.clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
     function getMyPlayerObj() {
       return (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(state.playerName); }) || null;
     }
@@ -520,7 +534,7 @@
     }
 
     function ensureTimerTicker() {
-      var active = Boolean(state.timerRunning && Number(state.timerEndAt || 0) > Date.now());
+      var active = Boolean(!isEliminated() && state.timerRunning && Number(state.timerEndAt || 0) > Date.now());
       if (active && !timerIntervalId) {
         timerIntervalId = window.setInterval(function () {
           var clockEl = document.getElementById('player-timer-clock');
@@ -547,7 +561,6 @@
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
 
-      // Sincronizzazione annunci e clip della Regia TV (cartella video/)
       var tvObj = (data.tv && typeof data.tv === 'object') ? data.tv : data;
       var rawMode = String(tvObj.tvMode || tvObj.mode || tvObj.tvClip || tvObj.clip || (tvObj.tvActive === false ? 'idle' : '') || '').trim();
       if (rawMode) state.tvMode = rawMode;
@@ -570,7 +583,6 @@
       );
       if (!isNaN(tickVal)) state.tvRevealTick = tickVal;
 
-      // Sincronizzazione timer della stanza
       var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
         ? data.roomTimer
         : ((data.timer && typeof data.timer === 'object') ? data.timer : data);
@@ -594,7 +606,9 @@
       if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat;
       if (data.hunterKnownRoles && typeof data.hunterKnownRoles === 'object') state.hunterKnownRoles = Object.assign({}, data.hunterKnownRoles);
 
-      if (state.ovalActive && !isEliminated() && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
+      if (isEliminated()) {
+        clearEliminatedActiveState();
+      } else if (state.ovalActive && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
         window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
         return;
       }
@@ -642,12 +656,14 @@
     };
 
     window.toggleHunterInform = function () {
+      if (isEliminated()) return;
       state.hunterInformOpen = !state.hunterInformOpen;
       state.hunterInformLastResult = null;
       render();
     };
 
     window.pickHunterInformPlayer = function (playerName) {
+      if (isEliminated()) return;
       state.hunterInformTarget = String(playerName || '');
       state.hunterInformRoleChoice = '';
       state.hunterInformLastResult = null;
@@ -655,6 +671,7 @@
     };
 
     window.chooseHunterInformRole = async function (roleKey) {
+      if (isEliminated()) return;
       var k = nameKey(state.playerName);
       var pts = Number(state.playerPoints[k] || 0);
       if (pts < 1) {
@@ -683,19 +700,21 @@
     };
 
     window.toggleHunterKill = function () {
+      if (isEliminated()) return;
       state.hunterKillOpen = !state.hunterKillOpen;
       state.hunterKillVerdict = null;
       render();
     };
 
     window.updateHunterKillGuess = function (slotIdx, field, val) {
-      if (!state.hunterKillGuesses[slotIdx]) return;
+      if (isEliminated() || !state.hunterKillGuesses[slotIdx]) return;
       state.hunterKillGuesses[slotIdx][field] = String(val || '');
       state.hunterKillVerdict = null;
       render();
     };
 
     window.executeHunterKill = function () {
+      if (isEliminated()) return;
       var chosen = (state.hunterKillGuesses || []).filter(function (g) { return g && g.player && g.role; });
       if (chosen.length < 3) {
         state.hunterKillVerdict = { ok: false, text: 'Seleziona giocatore e ruolo per tutti e 3 i bersagli.' };
@@ -793,7 +812,7 @@
     }
 
     function getActiveTvAnnouncement() {
-      if (!state.tvMode || state.tvMode === 'idle' || state.dismissedTick === state.tvRevealTick) return null;
+      if (isEliminated() || !state.tvMode || state.tvMode === 'idle' || state.dismissedTick === state.tvRevealTick) return null;
       var key = String(state.tvMode).toLowerCase();
       var mapped = VIDEO_MAP[key];
       var src = state.tvVideoSrc || (mapped ? mapped.file : resolveVideoSrc(state.tvMode));
@@ -920,24 +939,25 @@
 
       var killPanelHtml = '';
       if (state.hunterKillOpen) {
-        var pOpts = '<option value="">-- Giocatore (anche morto) --</option>' + allPlayers.map(function (p) {
-          return '<option value="' + esc(p.name) + '">' + esc(p.name) + (isPlayerEliminatedByName(p.name) ? ' [Morto]' : '') + '</option>';
-        }).join('');
-        var rOpts = '<option value="">-- Ruolo --</option>' + Object.keys(ROLE_INFO).map(function (rk) {
-          return '<option value="' + rk + '">' + esc(ROLE_INFO[rk].name) + '</option>';
-        }).join('');
-
         var boxes = [0, 1, 2].map(function (idx) {
           var g = state.hunterKillGuesses[idx] || { player: '', role: '' };
+
+          var pOpts = '<option value="">-- Giocatore (anche morto) --</option>' + allPlayers.map(function (p) {
+            var isSel = nameKey(g.player) === nameKey(p.name);
+            var deadTag = isPlayerEliminatedByName(p.name) ? ' [Morto]' : '';
+            return '<option value="' + esc(p.name) + '"' + (isSel ? ' selected' : '') + '>' + esc(p.name) + deadTag + '</option>';
+          }).join('');
+
+          var rOpts = '<option value="">-- Ruolo --</option>' + Object.keys(ROLE_INFO).map(function (rk) {
+            var isSel = g.role === rk;
+            return '<option value="' + rk + '"' + (isSel ? ' selected' : '') + '>' + esc(ROLE_INFO[rk].name) + '</option>';
+          }).join('');
+
           return (
             '<div class="guess-box">' +
               '<strong>Bersaglio #' + (idx + 1) + '</strong>' +
-              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;player&#39;, this.value)">' +
-                pOpts.replace('value="' + esc(g.player) + '"', 'value="' + esc(g.player) + '" selected') +
-              '</select>' +
-              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;role&#39;, this.value)">' +
-                rOpts.replace('value="' + esc(g.role) + '"', 'value="' + esc(g.role) + '" selected') +
-              '</select>' +
+              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;player&#39;, this.value)">' + pOpts + '</select>' +
+              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;role&#39;, this.value)">' + rOpts + '</select>' +
             '</div>'
           );
         }).join('');
@@ -1024,6 +1044,8 @@
       var root = document.getElementById('player-app');
       if (!root) return;
       var elim = isEliminated();
+      if (elim) clearEliminatedActiveState();
+
       var roleKey = getMyRoleKey();
       var roleInfo = roleKey ? ROLE_INFO[roleKey] : null;
       var k = nameKey(state.playerName);
@@ -1084,7 +1106,7 @@
               '<button type="button" class="btn-ghost" onclick="goToAccess()">Esci</button>' +
             '</div>' +
           '</div>' +
-          renderTimerBar() +
+          (elim ? '' : renderTimerBar()) +
         '</header>' +
         (elim
           ? '<section class="card card-eliminated"><div class="eliminated-lock"><h2>Sei fuori dal gioco</h2><p>Le tue azioni, missioni e votazioni sono bloccate per il resto della partita.</p></div></section>'
