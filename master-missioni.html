@@ -187,7 +187,6 @@
       cacciatore: 'Neutro'
     };
 
-    // Fallback minimo solo se il file JSON esterno non è raggiungibile
     var FALLBACK_CATALOG = [
       { number: 1, faction: 'Traditori', title: 'Contatto Discreto', type: 'Contatto', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
       { number: 2, faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
@@ -636,25 +635,34 @@
       var faction = getPlayerFaction(pObj);
       var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], pObj);
       var cat = getCatalogItemByNumber(missionNumberVal);
-      if (cat && list[slotIdx]) {
-        list[slotIdx] = Object.assign({}, list[slotIdx], {
-          number: cat.number,
-          id: cat.id,
-          title: cat.title,
-          type: cat.type || 'Verbale',
-          repeatable: Boolean(cat.repeatable),
-          points: Number(cat.points || 1),
-          desc: cat.desc || '',
-          customAssigned: true,
-          approvedCount: 0,
-          playerClaimedDone: false,
-          masterApproved: false,
-          done: false
-        });
+
+      if (!cat || !list[slotIdx]) {
+        state.banner = { text: 'Missione non valida o slot non disponibile.', type: 'error' };
+        render();
+        return;
       }
+
+      list[slotIdx] = Object.assign({}, list[slotIdx], {
+        number: cat.number,
+        id: cat.id,
+        title: cat.title,
+        type: cat.type || 'Verbale',
+        repeatable: Boolean(cat.repeatable),
+        points: Number(cat.points || 1),
+        desc: cat.desc || '',
+        customAssigned: true,
+        approvedCount: 0,
+        playerClaimedDone: false,
+        masterApproved: false,
+        done: false
+      });
+
       state.missionAssignments[k] = list;
       recomputePlayerPoints(k, list);
-      state.banner = { text: 'Assegnata missione #' + cat.number + ' a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').', type: 'success' };
+      state.banner = {
+        text: 'Assegnata missione #' + cat.number + ' a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').',
+        type: 'success'
+      };
       await pushRoomUpdate();
       render();
     };
@@ -860,3 +868,4 @@
   </script>
 </body>
 </html>
+```[cite: 6]
