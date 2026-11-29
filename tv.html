@@ -42,6 +42,13 @@
       background: rgba(12, 14, 22, 0.85);
     }
 
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
     .eyebrow {
       font-size: 11px;
       font-weight: 800;
@@ -52,6 +59,30 @@
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--emerald);
+    }
+
+    .tv-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(18, 22, 34, 0.95);
+      border: 1px solid rgba(229, 184, 92, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tv-timer-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .tv-timer-clock.is-running {
       color: var(--emerald);
     }
 
@@ -361,7 +392,13 @@
       <span class="eyebrow">Ombre al Tavolo · Regia TV</span>
       <span style="margin-left:10px;font-size:13px;color:var(--muted);">Stanza: <strong class="mono" id="tv-room-code">TAVOLO1</strong></span>
     </div>
-    <span class="badge" id="tv-mode-badge">Stand-by</span>
+    <div class="topbar-right">
+      <div class="tv-timer-pill" id="tv-timer-pill" style="display:none;">
+        <span id="tv-timer-label">Timer</span>
+        <span class="tv-timer-clock" id="tv-timer-clock">00:00</span>
+      </div>
+      <span class="badge" id="tv-mode-badge">Stand-by</span>
+    </div>
   </header>
 
   <main class="tv-stage" id="tv-stage"></main>
@@ -372,6 +409,7 @@
       getFirestore,
       doc,
       getDoc,
+      setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -382,7 +420,7 @@
       intro: 'video/ingresso.mp4',
       kill: 'video/eliminazione.mp4',
       exile: 'video/esilio.mp4',
-      win_fedeli: 'video/vittoria-fedeli.mp4',
+      win_fedeli: 'video/vittoria-leali.mp4',
       win_traditori: 'video/vittoria-traditori.mp4',
       win_solitario: 'video/vittoria-solitario.mp4'
     };
@@ -431,12 +469,66 @@
       tvKillTarget: '',
       tvExileTarget: '',
       tvVideoPaused: false,
-      tvRevealTick: 0
+      tvRevealTick: 0,
+      timerRunning: false,
+      timerEndAt: 0,
+      timerRemainingSec: 0,
+      timerLabel: ''
     };
 
     var paradeTimer = null;
     var exileTimer = null;
+    var clockInterval = null;
     var lastMediaKey = '';
+
+    function getCurrentTimerSeconds() {
+      var endAt = Number(tvState.timerEndAt || 0);
+      if (tvState.timerRunning && endAt > 0) {
+        var diff = Math.ceil((endAt - Date.now()) / 1000);
+        return diff > 0 ? diff : 0;
+      }
+      var rem = Number(tvState.timerRemainingSec || 0);
+      return rem > 0 ? Math.floor(rem) : 0;
+    }
+
+    function formatClock(totalSec) {
+      var sec = Math.max(0, Math.floor(Number(totalSec || 0)));
+      var mins = Math.floor(sec / 60);
+      var rem = sec % 60;
+      return (mins < 10 ? '0' + mins : String(mins)) + ':' + (rem < 10 ? '0' + rem : String(rem));
+    }
+
+    function renderTopbarTimer() {
+      var pill = document.getElementById('tv-timer-pill');
+      var lbl = document.getElementById('tv-timer-label');
+      var clk = document.getElementById('tv-timer-clock');
+      if (!pill || !lbl || !clk) return;
+
+      var sec = getCurrentTimerSeconds();
+      var active = Boolean(tvState.timerRunning && sec > 0);
+      var show = Boolean(active || sec > 0 || tvState.timerLabel);
+
+      pill.style.display = show ? 'inline-flex' : 'none';
+      lbl.textContent = tvState.timerLabel || 'Timer';
+      clk.textContent = formatClock(sec);
+      clk.classList.toggle('is-running', active);
+
+      if (active && !clockInterval) {
+        clockInterval = setInterval(function () {
+          var s = getCurrentTimerSeconds();
+          clk.textContent = formatClock(s);
+          if (s <= 0) {
+            tvState.timerRunning = false;
+            clk.classList.remove('is-running');
+            clearInterval(clockInterval);
+            clockInterval = null;
+          }
+        }, 1000);
+      } else if (!active && clockInterval) {
+        clearInterval(clockInterval);
+        clockInterval = null;
+      }
+    }
 
     function clearStageTimers() {
       if (paradeTimer) {
@@ -516,8 +608,34 @@
       }
     }
 
+    async function publishTvSyncToRoom() {
+      var mode = tvState.tvMode || 'idle';
+      var mappedSrc = VIDEO_SOURCES[mode] || '';
+      var payload = {
+        roomCode: roomCode,
+        tvMode: mode,
+        tvVideo: mappedSrc,
+        tvKillTarget: tvState.tvKillTarget || '',
+        tvExileTarget: tvState.tvExileTarget || '',
+        tvRevealTick: Number(tvState.tvRevealTick || 0),
+        updatedAt: Date.now()
+      };
+      try {
+        var raw = localStorage.getItem(ROOM_PREFIX + roomCode);
+        var cur = raw ? JSON.parse(raw) : {};
+        localStorage.setItem(ROOM_PREFIX + roomCode, JSON.stringify(Object.assign(cur, payload)));
+      } catch (_e) {}
+      if (!db) return;
+      try {
+        await setDoc(doc(db, 'stanze', roomCode), payload, { merge: true });
+      } catch (_e) {}
+    }
+
     function applyData(data) {
       if (!data || typeof data !== 'object') return;
+      var prevMode = tvState.tvMode;
+      var prevTick = tvState.tvRevealTick;
+
       tvState.tvMode = data.tvMode || 'idle';
       tvState.revealedVoteIndex = Number(data.revealedVoteIndex || 0);
       tvState.ovalVotes = Array.isArray(data.ovalVotes) ? data.ovalVotes : [];
@@ -530,8 +648,30 @@
       tvState.tvExileTarget = String(data.tvExileTarget || data.tvKillTarget || '');
       tvState.tvVideoPaused = Boolean(data.tvVideoPaused);
       tvState.tvRevealTick = Number(data.tvRevealTick || 0);
+
+      var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
+        ? data.roomTimer
+        : ((data.timer && typeof data.timer === 'object') ? data.timer : data);
+
+      if (typeof tObj.timerRunning === 'boolean') tvState.timerRunning = tObj.timerRunning;
+      else if (typeof tObj.running === 'boolean') tvState.timerRunning = tObj.running;
+
+      var endVal = Number(tObj.timerEndAt !== undefined ? tObj.timerEndAt : (tObj.endAt !== undefined ? tObj.endAt : tvState.timerEndAt));
+      if (!isNaN(endVal) && endVal >= 0) tvState.timerEndAt = endVal;
+
+      var remVal = Number(tObj.timerRemainingSec !== undefined ? tObj.timerRemainingSec : (tObj.remainingSec !== undefined ? tObj.remainingSec : tvState.timerRemainingSec));
+      if (!isNaN(remVal) && remVal >= 0) tvState.timerRemainingSec = remVal;
+
+      var lblVal = tObj.timerLabel !== undefined ? tObj.timerLabel : (tObj.label !== undefined ? tObj.label : (data.timerPhase || data.phase || tvState.timerLabel));
+      tvState.timerLabel = String(lblVal || '').trim();
+
+      renderTopbarTimer();
       renderTv();
       syncTvVideoPlayback();
+
+      if ((prevMode !== tvState.tvMode || prevTick !== tvState.tvRevealTick) && !data.tvVideo) {
+        publishTvSyncToRoom();
+      }
     }
 
     function startParadeLoop() {
