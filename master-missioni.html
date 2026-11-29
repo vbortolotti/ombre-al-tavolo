@@ -94,6 +94,7 @@
 
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
     .badge {
@@ -263,6 +264,48 @@
       return ROLE_FACTIONS[pObj.assignedRoleKey] || 'Fedeli';
     }
 
+    function shuffleArray(items) {
+      var arr = (items || []).slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function pickRandomMissionsForFaction(faction) {
+      var factionPool = state.catalog.filter(function (item) {
+        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+      });
+      if (!factionPool.length) {
+        factionPool = FALLBACK_CATALOG.filter(function (item) {
+          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+        });
+      }
+      var sourcePool = factionPool.length ? factionPool : state.catalog;
+      var shuffled = shuffleArray(sourcePool);
+      var out = [];
+      for (var i = 0; i < 5; i++) {
+        var catItem = shuffled[i % shuffled.length] || FALLBACK_CATALOG[i % FALLBACK_CATALOG.length];
+        out.push({
+          slot: i + 1,
+          id: catItem.id || ('M' + (i + 1)),
+          title: catItem.title || ('Missione ' + (i + 1)),
+          type: catItem.type || 'Verbale',
+          repeatable: Boolean(catItem.repeatable),
+          points: Number(catItem.points || 1),
+          desc: catItem.desc || catItem.description || '',
+          customAssigned: true,
+          playerClaimedDone: false,
+          masterApproved: false,
+          done: false
+        });
+      }
+      return out;
+    }
+
     function buildFiveMissionsForFaction(faction, existingList) {
       var pool = state.catalog.filter(function (item) {
         return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
@@ -363,6 +406,44 @@
       render();
     };
 
+    window.randomizeMissionsForPlayer = async function (playerName) {
+      var k = nameKeyOf(playerName);
+      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
+      if (!pObj) return;
+      var faction = getPlayerFaction(pObj);
+      var randomList = pickRandomMissionsForFaction(faction);
+      state.missionAssignments[k] = randomList;
+      recomputePlayerPoints(k, randomList);
+      state.banner = {
+        text: 'Assegnate 5 missioni casuali (' + faction + ') a ' + pObj.name + '.',
+        type: 'success'
+      };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.randomizeMissionsForAllActive = async function () {
+      var activeList = getActivePlayers();
+      if (!activeList.length) {
+        state.banner = { text: 'Nessun giocatore attivo a cui assegnare missioni.', type: 'info' };
+        render();
+        return;
+      }
+      activeList.forEach(function (pObj) {
+        var k = nameKeyOf(pObj.name);
+        var faction = getPlayerFaction(pObj);
+        var randomList = pickRandomMissionsForFaction(faction);
+        state.missionAssignments[k] = randomList;
+        recomputePlayerPoints(k, randomList);
+      });
+      state.banner = {
+        text: 'Missioni casuali distribuite a ' + activeList.length + ' giocatori attivi in base al ruolo/fazione.',
+        type: 'success'
+      };
+      await pushRoomUpdate();
+      render();
+    };
+
     window.assignCatalogMissionToSlot = async function (playerName, slotIdx, catalogId) {
       var k = nameKeyOf(playerName);
       var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
@@ -460,7 +541,7 @@
           return (
             '<div class="mission-item">' +
               '<div style="flex:1;min-width:240px;">' +
-                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + ')</span></div>' +
+                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + (m.repeatable ? ' · Ripetibile' : '') + ')</span></div>' +
                 '<div class="subtext">' + escapeHtml(m.desc) + '</div>' +
                 '<div class="btn-row" style="margin-top:6px;">' + claimedBadge + approvedBadge + '</div>' +
               '</div>' +
@@ -476,7 +557,10 @@
           '<div class="mission-box">' +
             '<div class="header-row">' +
               '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ')</span></div>' +
-              '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
+              '<div class="btn-row">' +
+                '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
+                '<button type="button" class="btn-indigo" onclick="randomizeMissionsForPlayer(&#39;' + safePName + '&#39;)">Casuali per ' + escapeHtml(selectedPlayer.name) + '</button>' +
+              '</div>' +
             '</div>' +
             itemsHtml +
           '</div>';
@@ -486,9 +570,12 @@
         '<section class="card">' +
           '<div class="header-row">' +
             '<div><span class="eyebrow">Catalogo & Verifica</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
-            (activePlayersList.length
-              ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
-              : '') +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-gold" onclick="randomizeMissionsForAllActive()">Distribuisci Casuali a Tutti</button>' +
+              (activePlayersList.length
+                ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
+                : '') +
+            '</div>' +
           '</div>' +
           bodyHtml +
         '</section>'
