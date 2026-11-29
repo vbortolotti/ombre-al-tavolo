@@ -128,6 +128,8 @@
   <div id="roles-compendium-app" class="app-wrap"></div>
 
   <script>
+    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
+
     var ROLES = [
       {
         key: 'assassino',
@@ -181,6 +183,21 @@
 
     var activeFilter = 'Tutti';
 
+    function isMasterSession() {
+      try {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('master') === '1' || params.get('role') === 'master') return true;
+        var raw = localStorage.getItem(ACCESS_KEY);
+        if (!raw) return false;
+        var parsed = JSON.parse(raw);
+        var roleVal = String(parsed.role || parsed.accountType || '').toLowerCase();
+        var nameVal = String(parsed.playerName || '').trim().toLowerCase();
+        return roleVal === 'master' || nameVal === 'master';
+      } catch (_e) {
+        return false;
+      }
+    }
+
     function esc(s) {
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -193,20 +210,25 @@
     };
 
     window.goBack = function () {
-      if (window.history.length > 1) {
-        window.history.back();
+      if (isMasterSession()) {
+        window.location.href = 'master.html';
       } else {
         window.location.href = 'giocatore.html';
       }
     };
 
     window.goPlayer = function () { window.location.href = 'giocatore.html'; };
-    window.goMaster = function () { window.location.href = 'master.html'; };
+    window.goMaster = function () {
+      if (isMasterSession()) {
+        window.location.href = 'master.html';
+      }
+    };
 
     function render() {
       var root = document.getElementById('roles-compendium-app');
       if (!root) return;
 
+      var masterAllowed = isMasterSession();
       var filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
       var filterHtml = filters.map(function (f) {
         return '<button type="button" class="' + (activeFilter === f ? 'btn-gold' : 'btn-ghost') + '" onclick="setFilter(&#39;' + f + '&#39;)">' + esc(f) + '</button>';
@@ -229,6 +251,11 @@
         );
       }).join('');
 
+      var navButtonsHtml =
+        '<button type="button" class="btn-gold" onclick="goBack()">← Indietro</button>' +
+        '<button type="button" class="btn-ghost" onclick="goPlayer()">Scheda Giocatore</button>' +
+        (masterAllowed ? '<button type="button" class="btn-ghost" onclick="goMaster()">Regia Master</button>' : '');
+
       root.innerHTML =
         '<header class="card">' +
           '<div class="header-row">' +
@@ -237,11 +264,7 @@
               '<h1>Ruoli e Regole di Ombre al Tavolo</h1>' +
               '<p class="subtext">Tutti i ruoli, i poteri speciali e le dinamiche di eliminazione e vittoria.</p>' +
             '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="goBack()">← Indietro</button>' +
-              '<button type="button" class="btn-ghost" onclick="goPlayer()">Scheda Giocatore</button>' +
-              '<button type="button" class="btn-ghost" onclick="goMaster()">Regia Master</button>' +
-            '</div>' +
+            '<div class="btn-row">' + navButtonsHtml + '</div>' +
           '</div>' +
           '<div class="rule-box">' +
             '<span class="eyebrow" style="margin-bottom:4px;">Dinamica Chiave · Uccisione, "La Notte" e Tavolo Ovale</span>' +
