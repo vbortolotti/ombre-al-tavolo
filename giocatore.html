@@ -112,6 +112,30 @@
     .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
     .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
 
+    .timer-banner {
+      background: var(--bg);
+      border: 1px solid rgba(229, 184, 92, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .timer-clock.is-running {
+      color: var(--emerald);
+    }
+
     .eliminated-lock {
       background: rgba(224, 82, 96, 0.14);
       border: 1px solid rgba(224, 82, 96, 0.45);
@@ -269,6 +293,7 @@
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
+    var VIDEO_DIR = 'video/';
 
     var ROLE_INFO = {
       assassino: {
@@ -314,13 +339,29 @@
     };
 
     var VIDEO_MAP = {
-      intro: { file: 'ingresso.mp4', title: 'Ingresso al Tavolo' },
-      kill: { file: 'eliminazione.mp4', title: 'Eliminazione Notturna' },
-      exile: { file: 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
-      win_fedeli: { file: 'vittoria_fedeli.mp4', title: 'Vittoria dei Fedeli' },
-      win_traditori: { file: 'vittoria_traditori.mp4', title: 'Vittoria dei Traditori' },
-      win_solitario: { file: 'vittoria_solitario.mp4', title: 'Vittoria del Cacciatore' }
+      intro: { file: VIDEO_DIR + 'ingresso.mp4', title: 'Ingresso al Tavolo' },
+      ingresso: { file: VIDEO_DIR + 'ingresso.mp4', title: 'Ingresso al Tavolo' },
+      kill: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
+      eliminazione: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
+      exile: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
+      esilio: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
+      win_fedeli: { file: VIDEO_DIR + 'vittoria-leali.mp4', title: 'Vittoria dei Fedeli' },
+      win_leali: { file: VIDEO_DIR + 'vittoria-leali.mp4', title: 'Vittoria dei Fedeli' },
+      win_traditori: { file: VIDEO_DIR + 'vittoria-traditori.mp4', title: 'Vittoria dei Traditori' },
+      win_solitario: { file: VIDEO_DIR + 'vittoria-solitario.mp4', title: 'Vittoria del Cacciatore' }
     };
+
+    function resolveVideoSrc(raw) {
+      var val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val) || val.indexOf('/') === 0) return val;
+      if (val.indexOf(VIDEO_DIR) === 0 || val.indexOf('./' + VIDEO_DIR) === 0) {
+        return val.replace(/^\.\//, '');
+      }
+      var clean = val.replace(/^(\.\/)+/, '').replace(/^video\//i, '');
+      if (!/\.mp4$/i.test(clean)) clean = clean + '.mp4';
+      return VIDEO_DIR + clean;
+    }
 
     function initFirestore() {
       try {
@@ -355,10 +396,16 @@
       eliminatedPlayers: [],
       ovalActive: false,
       tvMode: 'idle',
+      tvVideoSrc: '',
+      tvTitle: '',
       tvKillTarget: '',
       tvExileTarget: '',
       tvRevealTick: 0,
       dismissedTick: -1,
+      timerRunning: false,
+      timerEndAt: 0,
+      timerRemainingSec: 0,
+      timerLabel: '',
       masterChat: [],
       traitorChat: [],
       hunterKnownRoles: {},
@@ -379,6 +426,7 @@
 
     var chatDraft = '';
     var traitorChatDraft = '';
+    var timerIntervalId = null;
 
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
@@ -452,6 +500,45 @@
       return pObj.assignedRoleKey === 'sabotatore' && isAssassinEliminated() && (guessedRoleKey === 'sabotatore' || guessedRoleKey === 'assassino');
     }
 
+    function getCurrentTimerSeconds() {
+      var endAt = Number(state.timerEndAt || 0);
+      if (state.timerRunning && endAt > 0) {
+        var diff = Math.ceil((endAt - Date.now()) / 1000);
+        return diff > 0 ? diff : 0;
+      }
+      var rem = Number(state.timerRemainingSec || 0);
+      return rem > 0 ? Math.floor(rem) : 0;
+    }
+
+    function formatTimerClock(totalSec) {
+      var sec = Math.max(0, Math.floor(Number(totalSec || 0)));
+      var mins = Math.floor(sec / 60);
+      var rem = sec % 60;
+      var mm = mins < 10 ? ('0' + mins) : String(mins);
+      var ss = rem < 10 ? ('0' + rem) : String(rem);
+      return mm + ':' + ss;
+    }
+
+    function ensureTimerTicker() {
+      var active = Boolean(state.timerRunning && Number(state.timerEndAt || 0) > Date.now());
+      if (active && !timerIntervalId) {
+        timerIntervalId = window.setInterval(function () {
+          var clockEl = document.getElementById('player-timer-clock');
+          var sec = getCurrentTimerSeconds();
+          if (clockEl) clockEl.textContent = formatTimerClock(sec);
+          if (sec <= 0) {
+            state.timerRunning = false;
+            window.clearInterval(timerIntervalId);
+            timerIntervalId = null;
+            render();
+          }
+        }, 1000);
+      } else if (!active && timerIntervalId) {
+        window.clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
@@ -459,10 +546,50 @@
       if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = data.playerPoints;
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
-      if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
-      if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget;
-      if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget;
-      if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
+
+      // Sincronizzazione annunci e clip della Regia TV (cartella video/)
+      var tvObj = (data.tv && typeof data.tv === 'object') ? data.tv : data;
+      var rawMode = String(tvObj.tvMode || tvObj.mode || tvObj.tvClip || tvObj.clip || (tvObj.tvActive === false ? 'idle' : '') || '').trim();
+      if (rawMode) state.tvMode = rawMode;
+      else if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
+
+      var rawFile = tvObj.tvVideo || tvObj.videoFile || tvObj.video || tvObj.tvAnnouncement || '';
+      state.tvVideoSrc = rawFile ? resolveVideoSrc(rawFile) : '';
+      state.tvTitle = String(tvObj.tvTitle || tvObj.title || '').trim();
+
+      if (typeof tvObj.tvKillTarget === 'string') state.tvKillTarget = tvObj.tvKillTarget;
+      else if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget;
+
+      if (typeof tvObj.tvExileTarget === 'string') state.tvExileTarget = tvObj.tvExileTarget;
+      else if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget;
+
+      var tickVal = Number(
+        tvObj.tvRevealTick !== undefined ? tvObj.tvRevealTick
+          : (tvObj.tvTick !== undefined ? tvObj.tvTick
+            : (data.tvRevealTick !== undefined ? data.tvRevealTick : state.tvRevealTick))
+      );
+      if (!isNaN(tickVal)) state.tvRevealTick = tickVal;
+
+      // Sincronizzazione timer della stanza
+      var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
+        ? data.roomTimer
+        : ((data.timer && typeof data.timer === 'object') ? data.timer : data);
+
+      if (typeof tObj.timerRunning === 'boolean') state.timerRunning = tObj.timerRunning;
+      else if (typeof tObj.running === 'boolean') state.timerRunning = tObj.running;
+
+      var endVal = Number(tObj.timerEndAt !== undefined ? tObj.timerEndAt : (tObj.endAt !== undefined ? tObj.endAt : state.timerEndAt));
+      if (!isNaN(endVal) && endVal >= 0) state.timerEndAt = endVal;
+
+      var remVal = Number(
+        tObj.timerRemainingSec !== undefined ? tObj.timerRemainingSec
+          : (tObj.remainingSec !== undefined ? tObj.remainingSec : state.timerRemainingSec)
+      );
+      if (!isNaN(remVal) && remVal >= 0) state.timerRemainingSec = remVal;
+
+      var lblVal = tObj.timerLabel !== undefined ? tObj.timerLabel : (tObj.label !== undefined ? tObj.label : (data.timerPhase || data.phase || state.timerLabel));
+      state.timerLabel = String(lblVal || '').trim();
+
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat;
       if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat;
       if (data.hunterKnownRoles && typeof data.hunterKnownRoles === 'object') state.hunterKnownRoles = Object.assign({}, data.hunterKnownRoles);
@@ -472,6 +599,7 @@
         return;
       }
 
+      ensureTimerTicker();
       try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(data)); } catch (_e) {}
     }
 
@@ -664,24 +792,54 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function getActiveTvAnnouncement() {
+      if (!state.tvMode || state.tvMode === 'idle' || state.dismissedTick === state.tvRevealTick) return null;
+      var key = String(state.tvMode).toLowerCase();
+      var mapped = VIDEO_MAP[key];
+      var src = state.tvVideoSrc || (mapped ? mapped.file : resolveVideoSrc(state.tvMode));
+      var title = state.tvTitle || (mapped ? mapped.title : 'Annuncio Regia TV');
+      var protagonist = key === 'kill' || key === 'eliminazione'
+        ? state.tvKillTarget
+        : ((key === 'exile' || key === 'esilio') ? state.tvExileTarget : '');
+      if (!src) return null;
+      return { src: src, title: title, protagonist: protagonist };
+    }
+
     function renderTvModalIfNeeded() {
-      if (!state.tvMode || state.tvMode === 'idle' || state.dismissedTick === state.tvRevealTick) return '';
-      var cfg = VIDEO_MAP[state.tvMode];
-      if (!cfg) return '';
-      var protagonist = state.tvMode === 'kill' ? state.tvKillTarget : (state.tvMode === 'exile' ? state.tvExileTarget : '');
+      var ann = getActiveTvAnnouncement();
+      if (!ann) return '';
       return (
         '<div class="tv-overlay">' +
           '<div class="tv-modal">' +
             '<div class="header-row">' +
-              '<div><span class="eyebrow">Annuncio del Tavolo</span><h2>' + esc(cfg.title) + '</h2></div>' +
+              '<div><span class="eyebrow">Annuncio Regia TV</span><h2>' + esc(ann.title) + '</h2></div>' +
               '<button type="button" class="btn-ghost" onclick="dismissTvModal()">Chiudi</button>' +
             '</div>' +
-            (protagonist ? '<div class="badge badge-Traditori" style="align-self:flex-start;">Protagonista: ' + esc(protagonist) + '</div>' : '') +
-            '<video id="player-popup-video" src="' + esc(cfg.file) + '" playsinline controls preload="metadata"></video>' +
+            (ann.protagonist ? '<div class="badge badge-Traditori" style="align-self:flex-start;">Protagonista: ' + esc(ann.protagonist) + '</div>' : '') +
+            '<video id="player-popup-video" src="' + esc(ann.src) + '" playsinline controls preload="metadata"></video>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn-gold" onclick="playPopupVideoManually()">▶ Avvia Video</button>' +
               '<button type="button" class="btn-ghost" onclick="dismissTvModal()">Chiudi Finestra</button>' +
             '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderTimerBar() {
+      var sec = getCurrentTimerSeconds();
+      var hasTimer = Boolean(state.timerRunning || sec > 0 || state.timerLabel);
+      if (!hasTimer) return '';
+      var isRunning = Boolean(state.timerRunning && sec > 0);
+      return (
+        '<div class="timer-banner" style="margin-top:12px;">' +
+          '<div>' +
+            '<span class="eyebrow">Timer del Tavolo</span>' +
+            '<strong>' + esc(state.timerLabel || 'Cronometro Attivo') + '</strong>' +
+          '</div>' +
+          '<div class="btn-row">' +
+            '<span class="badge ' + (isRunning ? 'badge-Fedeli' : 'badge-Muted') + '">' + (isRunning ? 'In corso' : 'In pausa') + '</span>' +
+            '<span id="player-timer-clock" class="timer-clock ' + (isRunning ? 'is-running' : '') + '">' + esc(formatTimerClock(sec)) + '</span>' +
           '</div>' +
         '</div>'
       );
@@ -926,6 +1084,7 @@
               '<button type="button" class="btn-ghost" onclick="goToAccess()">Esci</button>' +
             '</div>' +
           '</div>' +
+          renderTimerBar() +
         '</header>' +
         (elim
           ? '<section class="card card-eliminated"><div class="eliminated-lock"><h2>Sei fuori dal gioco</h2><p>Le tue azioni, missioni e votazioni sono bloccate per il resto della partita.</p></div></section>'
@@ -949,6 +1108,8 @@
             )
         ) +
         renderRolesGuide();
+
+      ensureTimerTicker();
     }
 
     try {
