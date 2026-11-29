@@ -50,6 +50,10 @@
       border-color: rgba(224, 82, 96, 0.42);
     }
 
+    .card-gold {
+      border-color: rgba(229, 184, 92, 0.42);
+    }
+
     .card-eliminated {
       border-color: rgba(224, 82, 96, 0.55);
       background: linear-gradient(180deg, rgba(224, 82, 96, 0.08), var(--surface) 45%);
@@ -76,6 +80,7 @@
 
     h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
+    h3 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -138,6 +143,71 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .sub-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guess-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .guess-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .roster-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-ok {
+      background: rgba(62, 201, 140, 0.16);
+      border: 1px solid rgba(62, 201, 140, 0.45);
+      color: var(--emerald);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .feedback-ko {
+      background: rgba(224, 82, 96, 0.16);
+      border: 1px solid rgba(224, 82, 96, 0.45);
+      color: #ff8b96;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .roles-grid {
@@ -226,14 +296,46 @@
     var ROOM_PREFIX = 'ombre_stanza_sync_';
 
     var ROLE_INFO = {
-      assassino: { name: 'Assassino', faction: 'Traditori', desc: 'Colpisce di notte (o indica 2 bersagli se c’è il Traditore Segreto).' },
-      sabotatore: { name: 'Sabotatore', faction: 'Traditori', desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno.' },
-      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori', desc: 'Conosce i Traditori e decide quale dei 2 bersagli dell’Assassino eliminare.' },
-      investigatore: { name: 'Investigatore', faction: 'Fedeli', desc: 'Scopre una missione degli Assassini a bassa difficoltà.' },
-      guardia: { name: 'Guardia', faction: 'Fedeli', desc: 'Assegna uno Scudo Protettivo valido per 1 notte.' },
-      martire: { name: 'Martire', faction: 'Fedeli', desc: 'Rileva un ruolo o assegna uno Scudo persistente.' },
-      mediatore: { name: 'Mediatore', faction: 'Fedeli', desc: 'Ha un voto extra (+1) al Tavolo Ovale.' },
-      cacciatore: { name: 'Cacciatore', faction: 'Neutro', desc: 'Verifica se un giocatore ha un determinato ruolo o indica il ruolo di 3 giocatori.' }
+      assassino: {
+        name: 'Assassino',
+        faction: 'Traditori',
+        desc: 'Colpisce di notte (o indica 2 bersagli se c’è il Traditore Segreto). Se viene eliminato, il Sabotatore diventa il nuovo Assassino.'
+      },
+      sabotatore: {
+        name: 'Sabotatore',
+        faction: 'Traditori',
+        desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui l’Assassino.'
+      },
+      traditore_segreto: {
+        name: 'Traditore Segreto',
+        faction: 'Traditori',
+        desc: 'Conosce i Traditori (restando nascosto a loro), decide quale dei 2 bersagli dell’Assassino eliminare e possiede anche il potere del Sabotatore.'
+      },
+      investigatore: {
+        name: 'Investigatore',
+        faction: 'Fedeli',
+        desc: 'Acquisisce missioni dei Traditori di qualsiasi difficoltà, una per ogni volta che usa il potere.'
+      },
+      guardia: {
+        name: 'Guardia',
+        faction: 'Fedeli',
+        desc: 'Assegna uno Scudo Protettivo valido per 1 notte.'
+      },
+      martire: {
+        name: 'Martire',
+        faction: 'Fedeli',
+        desc: 'Rileva un ruolo o assegna uno Scudo persistente. Lo scudo sparisce se l’Assassino designa il protetto per ucciderlo.'
+      },
+      mediatore: {
+        name: 'Mediatore',
+        faction: 'Fedeli',
+        desc: 'Ha un voto extra (+1) al Tavolo Ovale.'
+      },
+      cacciatore: {
+        name: 'Cacciatore',
+        faction: 'Neutro',
+        desc: 'Usa "Informati" (1 punto missione) per ispezionare un giocatore e verificare il ruolo (verde se indovini, rosso se sbagli). Usa "Uccidi" indicando i ruoli di 3 giocatori (anche morti).'
+      }
     };
 
     var VIDEO_MAP = {
@@ -285,6 +387,18 @@
       dismissedTick: -1,
       masterChat: [],
       traitorChat: [],
+      hunterKnownRoles: {},
+      hunterInformOpen: false,
+      hunterInformTarget: '',
+      hunterInformRoleChoice: '',
+      hunterInformLastResult: null,
+      hunterKillOpen: false,
+      hunterKillGuesses: [
+        { player: '', role: '' },
+        { player: '', role: '' },
+        { player: '', role: '' }
+      ],
+      hunterKillVerdict: null,
       roleGuideFilter: 'Tutti',
       roleGuideExpanded: true
     };
@@ -334,6 +448,34 @@
       });
     }
 
+    function isAssassinEliminated() {
+      var assassins = (state.players || []).filter(function (p) {
+        return p && p.assignedRoleKey === 'assassino';
+      });
+      if (!assassins.length) return false;
+      return assassins.every(function (a) { return isPlayerEliminatedByName(a.name); });
+    }
+
+    function getEffectiveRoleKeyForPlayer(pObj) {
+      if (!pObj || !pObj.assignedRoleKey) return '';
+      if (pObj.assignedRoleKey === 'sabotatore' && isAssassinEliminated()) {
+        return 'assassino';
+      }
+      return pObj.assignedRoleKey;
+    }
+
+    function hunterGuessMatchesPlayer(pObj, guessedRoleKey) {
+      if (!pObj || !guessedRoleKey) return false;
+      var actual = pObj.assignedRoleKey || '';
+      if (!actual) return false;
+      if (actual === guessedRoleKey) return true;
+      // Se l'Assassino è stato buttato fuori, il Sabotatore diventa Assassino: valgono entrambi i ruoli per il Cacciatore
+      if (actual === 'sabotatore' && isAssassinEliminated() && (guessedRoleKey === 'sabotatore' || guessedRoleKey === 'assassino')) {
+        return true;
+      }
+      return false;
+    }
+
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
@@ -348,6 +490,9 @@
       if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat;
       if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat;
+      if (data.hunterKnownRoles && typeof data.hunterKnownRoles === 'object') {
+        state.hunterKnownRoles = Object.assign({}, data.hunterKnownRoles);
+      }
 
       if (state.ovalActive && !isEliminated() && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
         window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
@@ -368,6 +513,7 @@
         eliminatedPlayers: state.eliminatedPlayers,
         masterChat: state.masterChat,
         traitorChat: state.traitorChat,
+        hunterKnownRoles: state.hunterKnownRoles,
         updatedAt: Date.now()
       }, extra || {});
       try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(payload)); } catch (_e) {}
@@ -385,6 +531,96 @@
       list[slotIdx].done = Boolean(list[slotIdx].masterApproved || list[slotIdx].playerClaimedDone);
       state.missionAssignments[k] = list;
       await syncState();
+      render();
+    };
+
+    window.toggleHunterInform = function () {
+      state.hunterInformOpen = !state.hunterInformOpen;
+      state.hunterInformLastResult = null;
+      render();
+    };
+
+    window.pickHunterInformPlayer = function (playerName) {
+      state.hunterInformTarget = String(playerName || '');
+      state.hunterInformRoleChoice = '';
+      state.hunterInformLastResult = null;
+      render();
+    };
+
+    window.chooseHunterInformRole = async function (roleKey) {
+      var k = nameKey(state.playerName);
+      var pts = Number(state.playerPoints[k] || 0);
+      if (pts < 1) {
+        state.hunterInformLastResult = { ok: false, text: 'Ti serve almeno 1 punto missione convalidato dal Master per usare Informati.' };
+        render();
+        return;
+      }
+      var targetObj = (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(state.hunterInformTarget); });
+      if (!targetObj || !roleKey) return;
+
+      state.playerPoints[k] = Math.max(0, pts - 1);
+      var matched = hunterGuessMatchesPlayer(targetObj, roleKey);
+      var effRole = getEffectiveRoleKeyForPlayer(targetObj);
+      var realRoleName = (effRole && ROLE_INFO[effRole]) ? ROLE_INFO[effRole].name : 'Ruolo non assegnato';
+
+      state.hunterInformRoleChoice = roleKey;
+      if (matched) {
+        state.hunterKnownRoles[nameKey(targetObj.name)] = realRoleName;
+        state.hunterInformLastResult = {
+          ok: true,
+          text: 'Esatto! ' + targetObj.name + ' è ' + realRoleName + ' (ruolo salvato nel tuo elenco).'
+        };
+      } else {
+        state.hunterInformLastResult = {
+          ok: false,
+          text: 'Sbagliato! Il ruolo indicato per ' + targetObj.name + ' non corrisponde.'
+        };
+      }
+
+      await syncState({ playerPoints: state.playerPoints, hunterKnownRoles: state.hunterKnownRoles });
+      render();
+    };
+
+    window.toggleHunterKill = function () {
+      state.hunterKillOpen = !state.hunterKillOpen;
+      state.hunterKillVerdict = null;
+      render();
+    };
+
+    window.updateHunterKillGuess = function (slotIdx, field, val) {
+      if (!state.hunterKillGuesses[slotIdx]) return;
+      state.hunterKillGuesses[slotIdx][field] = String(val || '');
+      state.hunterKillVerdict = null;
+      render();
+    };
+
+    window.executeHunterKill = function () {
+      var g0 = state.hunterKillGuesses[0] || {};
+      var g1 = state.hunterKillGuesses[1] || {};
+      var g2 = state.hunterKillGuesses[2] || {};
+      var chosen = [g0, g1, g2].filter(function (g) { return g.player && g.role; });
+      if (chosen.length < 3) {
+        state.hunterKillVerdict = { ok: false, text: 'Seleziona giocatore e ruolo per tutti e 3 i bersagli prima di premere Uccidi.' };
+        render();
+        return;
+      }
+
+      var allCorrect = chosen.every(function (g) {
+        var pObj = (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(g.player); });
+        return hunterGuessMatchesPlayer(pObj, g.role);
+      });
+
+      if (allCorrect) {
+        state.hunterKillVerdict = {
+          ok: true,
+          text: 'Colpo riuscito! Tutti e 3 i ruoli indicati sono corretti: il Cacciatore ha vinto!'
+        };
+      } else {
+        state.hunterKillVerdict = {
+          ok: false,
+          text: 'Tentativo fallito: almeno uno dei 3 ruoli indicati non corrisponde.'
+        };
+      }
       render();
     };
 
@@ -540,6 +776,117 @@
       );
     }
 
+    function renderHunterSection(pts) {
+      if (getMyRoleKey() !== 'cacciatore') return '';
+      var allPlayers = (state.players || []).filter(function (p) {
+        return p && p.name && nameKey(p.name) !== nameKey(state.playerName);
+      });
+
+      var informPanelHtml = '';
+      if (state.hunterInformOpen) {
+        var playerBtns = allPlayers.map(function (p) {
+          var sel = nameKey(state.hunterInformTarget) === nameKey(p.name);
+          var deadTag = isPlayerEliminatedByName(p.name) ? ' (Morto)' : '';
+          return '<button type="button" class="' + (sel ? 'btn-gold' : 'btn-ghost') + '" onclick="pickHunterInformPlayer(&#39;' + esc(p.name).replace(/'/g, '&#39;') + '&#39;)">' + esc(p.name) + deadTag + '</button>';
+        }).join('');
+
+        var roleButtonsHtml = '';
+        if (state.hunterInformTarget) {
+          roleButtonsHtml = '<div style="margin-top:8px;"><span class="subtext" style="display:block;margin-bottom:6px;">Ruoli attivi in partita — tocca un ruolo per verificare <strong>' + esc(state.hunterInformTarget) + '</strong> (costo: 1 punto missione):</span><div class="btn-row">' +
+            Object.keys(ROLE_INFO).map(function (rk) {
+              var isChosen = state.hunterInformRoleChoice === rk;
+              var cls = isChosen && state.hunterInformLastResult
+                ? (state.hunterInformLastResult.ok ? 'btn-emerald' : 'btn-crimson')
+                : 'btn-ghost';
+              return '<button type="button" class="' + cls + '" ' + (pts < 1 ? 'disabled' : '') + ' onclick="chooseHunterInformRole(&#39;' + rk + '&#39;)">' + esc(ROLE_INFO[rk].name) + '</button>';
+            }).join('') +
+          '</div></div>';
+        }
+
+        informPanelHtml =
+          '<div class="sub-panel">' +
+            '<strong>Elenco Giocatori (Collaboratori / Tavolo)</strong>' +
+            '<div class="btn-row">' + (playerBtns || '<span class="subtext">Nessun altro giocatore presente.</span>') + '</div>' +
+            roleButtonsHtml +
+            (state.hunterInformLastResult
+              ? '<div class="' + (state.hunterInformLastResult.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.hunterInformLastResult.text) + '</div>'
+              : '') +
+          '</div>';
+      }
+
+      var killPanelHtml = '';
+      if (state.hunterKillOpen) {
+        var pOpts = '<option value="">-- Giocatore (anche morto) --</option>' + allPlayers.map(function (p) {
+          var deadLbl = isPlayerEliminatedByName(p.name) ? ' [Morto]' : ' [Vivo]';
+          return '<option value="' + esc(p.name) + '">' + esc(p.name) + deadLbl + '</option>';
+        }).join('');
+        var rOpts = '<option value="">-- Ruolo --</option>' + Object.keys(ROLE_INFO).map(function (rk) {
+          return '<option value="' + rk + '">' + esc(ROLE_INFO[rk].name) + '</option>';
+        }).join('');
+
+        var boxes = [0, 1, 2].map(function (idx) {
+          var g = state.hunterKillGuesses[idx] || { player: '', role: '' };
+          return (
+            '<div class="guess-box">' +
+              '<strong>Bersaglio #' + (idx + 1) + '</strong>' +
+              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;player&#39;, this.value)">' +
+                pOpts.replace('value="' + esc(g.player) + '"', 'value="' + esc(g.player) + '" selected') +
+              '</select>' +
+              '<select onchange="updateHunterKillGuess(' + idx + ', &#39;role&#39;, this.value)">' +
+                rOpts.replace('value="' + esc(g.role) + '"', 'value="' + esc(g.role) + '" selected') +
+              '</select>' +
+            '</div>'
+          );
+        }).join('');
+
+        killPanelHtml =
+          '<div class="sub-panel">' +
+            '<strong>Indica i ruoli di 3 giocatori (valgono anche i giocatori già eliminati/morti)</strong>' +
+            '<div class="guess-grid">' + boxes + '</div>' +
+            '<div class="btn-row"><button type="button" class="btn-crimson" onclick="executeHunterKill()">Conferma Uccidi (3 Ruoli)</button></div>' +
+            (state.hunterKillVerdict
+              ? '<div class="' + (state.hunterKillVerdict.ok ? 'feedback-ok' : 'feedback-ko') + '">' + esc(state.hunterKillVerdict.text) + '</div>'
+              : '') +
+          '</div>';
+      }
+
+      var rosterRows = allPlayers.length
+        ? allPlayers.map(function (p) {
+            var known = state.hunterKnownRoles[nameKey(p.name)];
+            var aliveBadge = isPlayerEliminatedByName(p.name)
+              ? '<span class="badge badge-Traditori">Morto / Eliminato</span>'
+              : '<span class="badge badge-Fedeli">In gioco</span>';
+            var roleBadge = known
+              ? '<span class="badge badge-Neutro">Scoperto: ' + esc(known) + '</span>'
+              : '<span class="badge badge-Muted">Ruolo non ancora scoperto</span>';
+            return (
+              '<div class="roster-row">' +
+                '<div class="btn-row"><strong>' + esc(p.name) + '</strong>' + aliveBadge + '</div>' +
+                roleBadge +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun altro giocatore presente.</p>';
+
+      return (
+        '<section class="card card-gold">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow">Poteri del Cacciatore</span><h2>Informati, Uccidi e Registro Giocatori</h2></div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-indigo" onclick="toggleHunterInform()">Informati (1 Pt)</button>' +
+              '<button type="button" class="btn-crimson" onclick="toggleHunterKill()">Uccidi (3 Ruoli)</button>' +
+            '</div>' +
+          '</div>' +
+          informPanelHtml +
+          killPanelHtml +
+          '<div class="sub-panel">' +
+            '<strong>Elenco Completo Giocatori e Ruoli Scoperti</strong>' +
+            '<div class="roster-list">' + rosterRows + '</div>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+
     function renderAlwaysVisibleRolesGuide() {
       var myRoleKey = getMyRoleKey();
       var filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
@@ -654,6 +1001,7 @@
                 '<h2>' + (roleInfo ? esc(roleInfo.name) : 'Ruolo non ancora assegnato') + '</h2>' +
                 '<p class="subtext">' + (roleInfo ? esc(roleInfo.desc) : 'Attendi che il Master assegni il tuo ruolo nella Cerimonia.') + '</p>' +
               '</section>' +
+              renderHunterSection(pts) +
               renderTraitorSection() +
               '<section class="card">' +
                 '<span class="eyebrow">Obiettivi</span>' +
