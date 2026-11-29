@@ -46,6 +46,10 @@
       padding: 20px;
     }
 
+    .card-crimson {
+      border-color: rgba(224, 82, 96, 0.42);
+    }
+
     .card-eliminated {
       border-color: rgba(224, 82, 96, 0.55);
       background: linear-gradient(180deg, rgba(224, 82, 96, 0.08), var(--surface) 45%);
@@ -67,6 +71,8 @@
       color: var(--gold);
       display: block;
     }
+
+    .eyebrow-crimson { color: var(--crimson); }
 
     h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
@@ -92,6 +98,7 @@
 
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
     .badge {
@@ -134,6 +141,7 @@
 
     .chat-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
     .msg-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+    .msg-card-traitor { border-color: rgba(224, 82, 96, 0.32); }
     .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .msg-body { margin: 0; font-size: 13px; color: #e5e7eb; }
     .chat-form { display: flex; gap: 8px; }
@@ -244,24 +252,53 @@
       tvVideoPaused: false,
       tvRevealTick: 0,
       dismissedTick: -1,
-      masterChat: []
+      masterChat: [],
+      traitorChat: []
     };
 
     var chatDraft = '';
+    var traitorChatDraft = '';
 
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
-    function isEliminated() {
-      var k = nameKey(state.playerName);
+    function isPlayerEliminatedByName(name) {
+      var k = nameKey(name);
       if (!k) return false;
       if ((state.eliminatedPlayers || []).some(function (x) { return nameKey(x) === k; })) return true;
       var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === k; });
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
     }
 
+    function isEliminated() {
+      return isPlayerEliminatedByName(state.playerName);
+    }
+
     function getMyPlayerObj() {
       return (state.players || []).find(function (p) { return nameKey(p.name) === nameKey(state.playerName); }) || null;
+    }
+
+    function getMyRoleKey() {
+      var pObj = getMyPlayerObj();
+      return pObj && pObj.assignedRoleKey && ROLE_INFO[pObj.assignedRoleKey] ? pObj.assignedRoleKey : null;
+    }
+
+    function isTraitorFaction() {
+      var rk = getMyRoleKey();
+      return Boolean(rk && ROLE_INFO[rk].faction === 'Traditori');
+    }
+
+    function getVisibleTraitorTeammates() {
+      if (!isTraitorFaction()) return [];
+      var myK = nameKey(state.playerName);
+      return (state.players || []).filter(function (p) {
+        if (!p || !p.name) return false;
+        if (nameKey(p.name) === myK) return false;
+        var rk = p.assignedRoleKey;
+        if (!rk || !ROLE_INFO[rk]) return false;
+        if (rk === 'traditore_segreto') return false;
+        return ROLE_INFO[rk].faction === 'Traditori';
+      });
     }
 
     function applySnapshot(data) {
@@ -277,6 +314,7 @@
       if (typeof data.tvVideoPaused === 'boolean') state.tvVideoPaused = data.tvVideoPaused;
       if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat;
+      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat;
 
       if (state.ovalActive && !isEliminated() && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
         window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
@@ -296,6 +334,7 @@
         playerPoints: state.playerPoints,
         eliminatedPlayers: state.eliminatedPlayers,
         masterChat: state.masterChat,
+        traitorChat: state.traitorChat,
         updatedAt: Date.now()
       }, extra || {});
       try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(payload)); } catch (_e) {}
@@ -337,6 +376,28 @@
       render();
     };
 
+    window.setTraitorChatDraft = function (v) { traitorChatDraft = String(v || ''); };
+
+    window.sendTraitorMessage = async function () {
+      if (isEliminated() || !isTraitorFaction()) return;
+      var inp = document.getElementById('traitor-chat-input');
+      var txt = String((inp ? inp.value : traitorChatDraft) || '').trim();
+      if (!txt) return;
+      var rk = getMyRoleKey();
+      var roleLabel = rk && ROLE_INFO[rk] ? ROLE_INFO[rk].name : 'Traditore';
+      state.traitorChat = (state.traitorChat || []).concat([{
+        id: 'tc_' + Date.now(),
+        senderName: state.playerName,
+        senderRole: roleLabel,
+        text: txt,
+        createdAt: Date.now()
+      }]).slice(-150);
+      traitorChatDraft = '';
+      if (inp) inp.value = '';
+      await syncState({ traitorChat: state.traitorChat });
+      render();
+    };
+
     window.dismissTvModal = function () {
       state.dismissedTick = state.tvRevealTick;
       render();
@@ -367,12 +428,51 @@
       );
     }
 
+    function renderTraitorSection() {
+      if (!isTraitorFaction()) return '';
+      var teammates = getVisibleTraitorTeammates();
+      var teammatesHtml = teammates.length
+        ? teammates.map(function (t) {
+            var rName = ROLE_INFO[t.assignedRoleKey] ? ROLE_INFO[t.assignedRoleKey].name : 'Traditore';
+            var elimBadge = isPlayerEliminatedByName(t.name)
+              ? ' <span class="badge badge-Muted">Eliminato</span>'
+              : '';
+            return '<span class="badge badge-Traditori">' + esc(t.name) + ' · ' + esc(rName) + '</span>' + elimBadge;
+          }).join(' ')
+        : '<span class="subtext">Nessun altro Traditore visibile al momento (il Traditore Segreto resta sempre nascosto).</span>';
+
+      var tMsgs = state.traitorChat || [];
+      var tMsgsHtml = tMsgs.length
+        ? tMsgs.slice().reverse().map(function (m) {
+            return (
+              '<div class="msg-card msg-card-traitor">' +
+                '<div class="msg-head"><strong>' + esc(m.senderName || 'Traditore') + '</strong><span>' + esc(m.senderRole || 'Traditori') + '</span></div>' +
+                '<p class="msg-body">' + esc(m.text) + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun messaggio nella chat dei Traditori.</p>';
+
+      return (
+        '<section class="card card-crimson">' +
+          '<span class="eyebrow eyebrow-crimson">Conclave delle Ombre</span>' +
+          '<h2>Compagni Traditori e Chat Riservata</h2>' +
+          '<p class="subtext">Il <strong>Traditore Segreto</strong> non compare mai nell’elenco dei compagni visibili.</p>' +
+          '<div class="btn-row" style="margin-top:10px;">' + teammatesHtml + '</div>' +
+          '<div class="chat-box">' + tMsgsHtml + '</div>' +
+          '<div class="chat-form">' +
+            '<input id="traitor-chat-input" type="text" value="' + esc(traitorChatDraft) + '" oninput="setTraitorChatDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendTraitorMessage();}" placeholder="Scrivi alla chat dei Traditori..." />' +
+            '<button type="button" class="btn-crimson" onclick="sendTraitorMessage()">Invia</button>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+
     function render() {
       var root = document.getElementById('player-app');
       if (!root) return;
       var elim = isEliminated();
-      var pObj = getMyPlayerObj();
-      var roleKey = pObj && pObj.assignedRoleKey && ROLE_INFO[pObj.assignedRoleKey] ? pObj.assignedRoleKey : null;
+      var roleKey = getMyRoleKey();
       var roleInfo = roleKey ? ROLE_INFO[roleKey] : null;
       var k = nameKey(state.playerName);
       var pts = elim ? 0 : Number(state.playerPoints[k] || 0);
@@ -432,6 +532,7 @@
                 '<h2>' + (roleInfo ? esc(roleInfo.name) : 'Ruolo non ancora assegnato') + '</h2>' +
                 '<p class="subtext">' + (roleInfo ? esc(roleInfo.desc) : 'Attendi che il Master assegni il tuo ruolo nella Cerimonia.') + '</p>' +
               '</section>' +
+              renderTraitorSection() +
               '<section class="card">' +
                 '<span class="eyebrow">Obiettivi</span>' +
                 '<h2>Le Tue Missioni</h2>' +
