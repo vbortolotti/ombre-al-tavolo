@@ -98,6 +98,7 @@
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
     .badge {
@@ -220,9 +221,9 @@
     };
 
     var FALLBACK_CATALOG = [
-      { id: 'TRD-01', faction: 'Traditori', title: 'Sussurro Complice', type: 'Verbale', repeatable: true, points: 1, desc: 'Infila una parola chiave concordata nel discorso al tavolo senza destare sospetti.' },
-      { id: 'FED-01', faction: 'Fedeli', title: 'Indagine Aperta', type: 'Verbale', repeatable: false, points: 1, desc: 'Poni una domanda diretta su un episodio avvenuto nel turno precedente.' },
-      { id: 'NEU-01', faction: 'Neutro', title: 'Osservatore Solitario', type: 'Reazione', repeatable: true, points: 1, desc: 'Osserva chi difende chi senza schierarti apertamente.' }
+      { id: 'TRD-01', faction: 'Traditori', title: 'Sguardo d’Intesa', type: 'Contatto', repeatable: true, points: 1, desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.' },
+      { id: 'FED-01', faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, points: 1, desc: 'Fai una domanda diretta su un fatto avvenuto durante il turno.' },
+      { id: 'NEU-01', faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, points: 1, desc: 'Rispondi a una provocazione mantenendo un tono calmo e neutro.' }
     ];
 
     function initFirestore() {
@@ -316,6 +317,36 @@
       if (state.playerPoints && state.playerPoints[k] !== undefined) {
         state.playerPoints[k] = 0;
       }
+    }
+
+    function shuffleArray(items) {
+      var arr = (items || []).slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function buildRandomRoleDeck(playerCount) {
+      var allKeys = Object.keys(ROLE_DETAILS);
+      var deck = [];
+      if (playerCount >= 2) {
+        deck.push('assassino');
+        deck.push('investigatore');
+      }
+      var remaining = shuffleArray(allKeys.filter(function (rk) {
+        return rk !== 'assassino' && rk !== 'investigatore';
+      }));
+      while (deck.length < playerCount) {
+        if (!remaining.length) {
+          remaining = shuffleArray(allKeys);
+        }
+        deck.push(remaining.pop());
+      }
+      return shuffleArray(deck.slice(0, playerCount));
     }
 
     function buildFiveMissionsForFaction(faction, existingList) {
@@ -508,6 +539,35 @@
       render();
     };
 
+    window.randomizeRolesForActivePlayers = async function () {
+      var activeList = getActivePlayers();
+      if (!activeList.length) {
+        state.banner = { text: 'Nessun giocatore attivo a cui assegnare ruoli casuali.', type: 'info' };
+        render();
+        return;
+      }
+      var deck = buildRandomRoleDeck(activeList.length);
+      activeList.forEach(function (activeP, idx) {
+        var roleKey = deck[idx];
+        var targetIdx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === nameKeyOf(activeP.name); });
+        if (targetIdx !== -1 && roleKey && ROLE_DETAILS[roleKey]) {
+          state.players[targetIdx].assignedRoleKey = roleKey;
+          var k = nameKeyOf(state.players[targetIdx].name);
+          var faction = ROLE_DETAILS[roleKey].faction;
+          var built = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+          state.missionAssignments[k] = built;
+          recomputePlayerPoints(k, built);
+        }
+      });
+
+      state.banner = {
+        text: 'Ruoli assegnati casualmente a ' + activeList.length + ' giocatori attivi.',
+        type: 'success'
+      };
+      await pushRoomUpdate();
+      render();
+    };
+
     window.toggleEliminatePlayer = async function (playerName) {
       var k = nameKeyOf(playerName);
       var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
@@ -689,9 +749,12 @@
         '<section class="card">' +
           '<div class="header-row">' +
             '<div><span class="eyebrow">Gestione Tavolo</span><h2>Giocatori e Assegnazione Ruoli (' + state.players.length + ')</h2></div>' +
-            '<div class="btn-row" style="min-width:260px;">' +
-              '<input id="master-new-player-input" type="text" value="' + escapeHtml(state.newPlayerName) + '" oninput="setNewPlayerName(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();addPlayerToRoom();}" placeholder="Nome nuovo giocatore..." style="width:auto;flex:1;" />' +
-              '<button type="button" class="btn-gold" onclick="addPlayerToRoom()">Aggiungi</button>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn-indigo" onclick="randomizeRolesForActivePlayers()">Assegna Ruoli Casuali</button>' +
+              '<div class="btn-row" style="min-width:250px;">' +
+                '<input id="master-new-player-input" type="text" value="' + escapeHtml(state.newPlayerName) + '" oninput="setNewPlayerName(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();addPlayerToRoom();}" placeholder="Nome nuovo giocatore..." style="width:auto;flex:1;" />' +
+                '<button type="button" class="btn-gold" onclick="addPlayerToRoom()">Aggiungi</button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="player-list">' + rowsHtml + '</div>' +
