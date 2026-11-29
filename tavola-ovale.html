@@ -183,7 +183,7 @@
 
       var roomCode = String(params.get('room') || stored.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1';
       var playerName = String(params.get('player') || stored.playerName || 'Giocatore').trim() || 'Giocatore';
-      var isMasterView = params.get('master') === '1' || String(playerName).toLowerCase() === 'master';
+      var isMasterView = params.get('master') === '1' || String(stored.role || '').toLowerCase() === 'master';
 
       return { roomCode: roomCode, playerName: playerName, isMasterView: isMasterView };
     }
@@ -204,6 +204,8 @@
       banner: null
     };
 
+    var redirectingToPlayer = false;
+
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
@@ -213,6 +215,17 @@
       if ((state.eliminatedPlayers || []).some(function (x) { return nameKey(x) === k; })) return true;
       var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === k; });
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
+    }
+
+    function getPlayerDestinationUrl() {
+      return 'giocatore.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName);
+    }
+
+    function redirectNonMasterWhenOvalClosed() {
+      if (state.isMasterView || state.ovalActive !== false || redirectingToPlayer) return true;
+      redirectingToPlayer = true;
+      window.location.replace(getPlayerDestinationUrl());
+      return true;
     }
 
     function getAliveVoters() {
@@ -256,14 +269,11 @@
         state.ovalVotes = Object.assign({}, data.ovalVotes);
       }
 
-      if (!state.ovalActive && !state.isMasterView) {
-        window.location.replace('giocatore.html');
-        return;
-      }
-
       try {
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, { roomCode: state.roomCode })));
       } catch (_e) {}
+
+      redirectNonMasterWhenOvalClosed();
     }
 
     async function syncState(extra) {
@@ -335,7 +345,7 @@
         await syncState({ ovalActive: false });
         window.location.href = 'master.html';
       } else {
-        window.location.href = 'giocatore.html';
+        window.location.replace(getPlayerDestinationUrl());
       }
     };
 
@@ -346,6 +356,8 @@
     }
 
     function render() {
+      if (redirectNonMasterWhenOvalClosed()) return;
+
       var root = document.getElementById('oval-app');
       if (!root) return;
 
