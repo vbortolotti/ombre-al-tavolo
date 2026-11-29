@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ombre al Tavolo — Console Master</title>
+  <title>Ombre al Tavolo — Regia Master</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -31,7 +31,7 @@
     }
 
     .app-wrap {
-      max-width: 1120px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 24px 16px 64px;
       display: flex;
@@ -46,7 +46,6 @@
       padding: 20px;
     }
 
-    .card-gold { border-color: rgba(229, 184, 92, 0.35); }
     .card-indigo { border-color: rgba(124, 140, 255, 0.4); }
 
     .header-row {
@@ -70,12 +69,11 @@
 
     h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
-    h3 { margin: 0; font-size: 15px; font-weight: 700; color: #ffffff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, select, input[type="text"], textarea {
+    button, select {
       font-family: inherit;
       border-radius: 10px;
     }
@@ -83,13 +81,13 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: opacity 0.15s ease, background-color 0.15s ease;
+      transition: opacity 0.15s ease;
     }
 
     button:hover:not(:disabled) { opacity: 0.92; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    select, input[type="text"], textarea {
+    select {
       width: 100%;
       background: var(--bg);
       color: #ffffff;
@@ -104,21 +102,6 @@
     .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
 
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .badge-Traditori { background: rgba(224, 82, 96, 0.15); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
-    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
-    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
-    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
-
     .banner {
       border-radius: 12px;
       padding: 12px 16px;
@@ -131,85 +114,29 @@
     .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
     .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 
-    .player-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-    .player-row {
+    .panel-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .player-row.eliminated { opacity: 0.62; border-color: rgba(224, 82, 96, 0.35); }
-
-    .player-meta { display: flex; align-items: center; gap: 12px; }
-    .avatar-sm {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: var(--gold);
-      flex-shrink: 0;
-    }
-
-    .mission-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .mission-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .chat-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-    .msg-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
-    .msg-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .msg-body { margin: 0; font-size: 13px; color: #e5e7eb; }
-    .chat-form { display: flex; gap: 8px; }
-
-    .ceremony-stage {
-      background: var(--bg);
-      border: 1px solid rgba(229, 184, 92, 0.35);
-      border-radius: 14px;
-      padding: 16px;
       margin-top: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .big-reveal {
-      background: rgba(229, 184, 92, 0.1);
-      border: 1px solid rgba(229, 184, 92, 0.45);
-      border-radius: 12px;
-      padding: 14px;
+    .nav-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
   </style>
 
@@ -240,77 +167,15 @@
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
-    var MISSION_CATALOG_URL = 'catalogo_missioni_ombre_al_tavolo.json';
 
     var GAME_PHASES = [
-      { step: 1, title: 'Cerimonia dei Ruoli', tip: 'Assegna i ruoli e guida la cerimonia iniziale.' },
-      { step: 2, title: 'Interludio Ludico', tip: 'I giocatori svolgono le missioni e si confrontano al tavolo.' },
-      { step: 3, title: 'Notte (Primo Assassinio)', tip: 'Fase notturna del primo colpo: gestisci esiti e scudi.' },
-      { step: 4, title: 'Risveglio', tip: 'Annuncia gli eventi della notte e aggiorna lo stato del tavolo.' },
-      { step: 5, title: 'Interludio Ludico', tip: 'Nuova fase di gioco libero, missioni e osservazione.' },
-      { step: 6, title: 'Tavolo Ovale', tip: 'Apri il Tavolo Ovale per discussione e votazione (il Master non vota).' },
-      { step: 7, title: 'Notte (Assassino)', tip: 'Nuova fase notturna: il ciclo prosegue fino alla conclusione.' }
-    ];
-
-    var ROLE_DETAILS = {
-      assassino: {
-        name: 'Assassino',
-        faction: 'Traditori',
-        powerDesc: 'Può colpire chi vuole (tranne chi è protetto da Scudo). Se in partita c’è il Traditore Segreto, l’Assassino sceglie 2 persone e il Traditore Segreto decide chi eliminare. Costa 1 punto missione e richiede un giro di Tavolo Ovale prima di poter essere riutilizzata.'
-      },
-      sabotatore: {
-        name: 'Sabotatore',
-        faction: 'Traditori',
-        powerDesc: 'Può bloccare silenziosamente l’attivazione di un altro giocatore per il turno (5 missioni, 3 ripetibili; contatto; no Traditori tranne Traditore Segreto).'
-      },
-      traditore_segreto: {
-        name: 'Traditore Segreto',
-        faction: 'Traditori',
-        powerDesc: 'Conosci gli altri Traditori e, quando l’Assassino indica 2 bersagli, decidi tu quale dei due eliminare.'
-      },
-      investigatore: {
-        name: 'Investigatore',
-        faction: 'Fedeli',
-        powerDesc: 'Puoi scoprire una missione degli Assassini a bassa difficoltà (5 missioni, 3 ripetibili; missioni prevalentemente verbali).'
-      },
-      guardia: {
-        name: 'Guardia',
-        faction: 'Fedeli',
-        powerDesc: 'Puoi assegnare uno Scudo Protettivo valido per 1 notte a te stesso o a un altro giocatore.'
-      },
-      martire: {
-        name: 'Martire',
-        faction: 'Fedeli',
-        powerDesc: 'Non hai missioni standard; puoi rilevare un ruolo o assegnare uno Scudo persistente fino a colpo di Assassino o Sabotatore.'
-      },
-      mediatore: {
-        name: 'Mediatore',
-        faction: 'Fedeli',
-        powerDesc: 'Hai un voto extra (+1) alla Tavola Rotonda (5 missioni, 3 ripetibili; missioni prevalentemente verbali).'
-      },
-      cacciatore: {
-        name: 'Cacciatore',
-        faction: 'Neutro',
-        powerDesc: 'Usa i punti missione per chiedere "giocatore X è ruolo Y?" con risposta automatica Sì/No; oppure (0 punti) indica il ruolo di 3 giocatori.'
-      }
-    };
-
-    var FALLBACK_CATALOG = [
-      { id: 'TRD-01', faction: 'Traditori', title: 'Sussurro Complice', type: 'Verbale', repeatable: true, points: 1, desc: 'Infila una parola chiave concordata nel discorso al tavolo senza destare sospetti.' },
-      { id: 'TRD-02', faction: 'Traditori', title: 'Intesa Silenziosa', type: 'Contatto', repeatable: false, points: 1, desc: 'Scambia un cenno o tocca un oggetto con un altro giocatore durante il giro.' },
-      { id: 'TRD-03', faction: 'Traditori', title: 'Sguardo Fuorviante', type: 'Reazione', repeatable: true, points: 1, desc: 'Induci un altro giocatore a sospettare di un Fedele dopo una domanda.' },
-      { id: 'TRD-04', faction: 'Traditori', title: 'Passaggio d’Ombra', type: 'Contatto', repeatable: false, points: 1, desc: 'Consegna o sposta un piccolo oggetto in modo discreto.' },
-      { id: 'TRD-05', faction: 'Traditori', title: 'Doppio Senso', type: 'Verbale', repeatable: true, points: 1, desc: 'Rispondi a una domanda con una frase ambigua che possa sembrare sincera.' },
-      { id: 'FED-01', faction: 'Fedeli', title: 'Indagine Aperta', type: 'Verbale', repeatable: false, points: 1, desc: 'Poni una domanda diretta su un episodio avvenuto nel turno precedente.' },
-      { id: 'FED-02', faction: 'Fedeli', title: 'Confronto Chiaro', type: 'Verbale', repeatable: true, points: 1, desc: 'Chiedi a un giocatore di ripetere la propria versione su un sospetto.' },
-      { id: 'FED-03', faction: 'Fedeli', title: 'Patto di Fiducia', type: 'Verbale', repeatable: true, points: 1, desc: 'Sostieni apertamente un compagno di tavolo spiegando perché ti sembra affidabile.' },
-      { id: 'FED-04', faction: 'Fedeli', title: 'Occhio Vigile', type: 'Reazione', repeatable: false, points: 1, desc: 'Nota e commenta un cambio di tono o esitazione durante la discussione.' },
-      { id: 'FED-05', faction: 'Fedeli', title: 'Verità sul Tavolo', type: 'Verbale', repeatable: true, points: 1, desc: 'Riassumi gli indizi raccolti fino a questo momento in modo chiaro.' },
-      { id: 'NEU-01', faction: 'Neutro', title: 'Osservatore Solitario', type: 'Reazione', repeatable: true, points: 1, desc: 'Osserva chi difende chi senza schierarti apertamente.' },
-      { id: 'NEU-02', faction: 'Neutro', title: 'Domanda Scomoda', type: 'Verbale', repeatable: false, points: 1, desc: 'Fai una domanda che mette alla prova due giocatori diversi.' },
-      { id: 'NEU-03', faction: 'Neutro', title: 'Caccia ai Dettagli', type: 'Reazione', repeatable: true, points: 1, desc: 'Individua una contraddizione tra due interventi al tavolo.' },
-      { id: 'NEU-04', faction: 'Neutro', title: 'Scambio Mirato', type: 'Contatto', repeatable: false, points: 1, desc: 'Interagisci brevemente con un bersaglio per osservarne la reazione.' },
-      { id: 'NEU-05', faction: 'Neutro', title: 'Equilibrio Precario', type: 'Verbale', repeatable: true, points: 1, desc: 'Mantieni una posizione neutra guidando la discussione verso un chiarimento.' }
+      { step: 1, title: 'Cerimonia dei Ruoli' },
+      { step: 2, title: 'Interludio Ludico' },
+      { step: 3, title: 'Notte (Primo Assassinio)' },
+      { step: 4, title: 'Risveglio' },
+      { step: 5, title: 'Interludio Ludico' },
+      { step: 6, title: 'Tavolo Ovale' },
+      { step: 7, title: 'Notte (Assassino)' }
     ];
 
     function initFirestore() {
@@ -337,18 +202,12 @@
       }
     }
 
-    function isValidAvatarSrc(val) {
-      var s = String(val || '').trim();
-      return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s) || /^https?:\/\//i.test(s);
-    }
-
     var access = readAccess();
     var state = {
       roomCode: access.roomCode,
       masterName: access.playerName,
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
-      playerSelfies: {},
       missionAssignments: {},
       playerPoints: {},
       shieldedPlayers: [],
@@ -365,16 +224,8 @@
       tvVideoPaused: false,
       tvRevealTick: 0,
       masterChat: [],
-      catalog: FALLBACK_CATALOG.slice(),
-      ceremonyStepIndex: 0,
-      ceremonyRoleKey: 'assassino',
-      newPlayerName: '',
-      selectedPlayerForMissions: '',
       banner: null
     };
-
-    var masterChatDraft = '';
-    var directTargetName = '';
 
     function getRoomRef() {
       if (!firestoreDb) return null;
@@ -390,6 +241,13 @@
       return !k || k === 'master' || k === nameKeyOf(state.masterName);
     }
 
+    function isPlayerEliminated(name) {
+      var k = nameKeyOf(name);
+      if (!k) return false;
+      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
+      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
+      return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
+    }
 
     function getActivePlayers() {
       return (state.players || []).filter(function (p) {
@@ -413,52 +271,6 @@
       }
     }
 
-    function isPlayerEliminated(name) {
-      var k = nameKeyOf(name);
-      if (!k) return false;
-      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
-      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
-      return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
-    }
-
-    function buildFiveMissionsForFaction(faction, existingList) {
-      var pool = state.catalog.filter(function (item) {
-        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
-      });
-      if (!pool.length) {
-        pool = FALLBACK_CATALOG.filter(function (item) {
-          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
-        });
-      }
-      var prev = Array.isArray(existingList) ? existingList : [];
-      var out = [];
-      for (var i = 0; i < 5; i++) {
-        var catItem = pool[i % pool.length] || FALLBACK_CATALOG[i % FALLBACK_CATALOG.length];
-        var oldItem = prev[i] || {};
-        var approved = Boolean(oldItem.masterApproved);
-        var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
-        out.push({
-          slot: i + 1,
-          id: catItem.id || ('M' + (i + 1)),
-          title: oldItem.title && oldItem.customAssigned ? oldItem.title : (catItem.title || ('Missione ' + (i + 1))),
-          type: oldItem.type && oldItem.customAssigned ? oldItem.type : (catItem.type || 'Verbale'),
-          repeatable: oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable),
-          points: Number(catItem.points || 1),
-          desc: oldItem.desc && oldItem.customAssigned ? oldItem.desc : (catItem.desc || catItem.description || ''),
-          customAssigned: Boolean(oldItem.customAssigned),
-          playerClaimedDone: claimed,
-          masterApproved: approved,
-          done: approved || claimed
-        });
-      }
-      return out;
-    }
-
-    function recomputePlayerPoints(key, list) {
-      var approvedCount = (list || []).filter(function (m) { return Boolean(m.masterApproved); }).length;
-      state.playerPoints[key] = approvedCount;
-    }
-
     function applyRoomSnapshot(data) {
       if (!data || typeof data !== 'object') return;
 
@@ -469,20 +281,21 @@
         state.cycleCount = Math.max(1, Number(data.cycleCount));
       }
 
-      if (data.playerSelfies && typeof data.playerSelfies === 'object') {
-        state.playerSelfies = Object.assign({}, data.playerSelfies);
-      }
-
       if (Array.isArray(data.players)) {
         state.players = data.players.filter(function (p) {
           return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
         });
       }
 
-      (state.eliminatedPlayers || []).forEach(function (elimName) {
+      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
+      state.shieldedPlayers = Array.isArray(data.shieldedPlayers) ? data.shieldedPlayers.slice() : [];
+      state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
+      state.sabotagedPlayers = Array.isArray(data.sabotagedPlayers) ? data.sabotagedPlayers.slice() : [];
+
+      state.eliminatedPlayers.forEach(function (elimName) {
         purgeEliminatedPlayerFromState(elimName);
       });
-      (state.players || []).forEach(function (p) {
+      state.players.forEach(function (p) {
         if (isPlayerEliminated(p.name)) {
           purgeEliminatedPlayerFromState(p.name);
         }
@@ -495,11 +308,6 @@
         state.playerPoints = Object.assign({}, data.playerPoints);
       }
 
-      state.shieldedPlayers = Array.isArray(data.shieldedPlayers) ? data.shieldedPlayers.slice() : [];
-      state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
-      state.sabotagedPlayers = Array.isArray(data.sabotagedPlayers) ? data.sabotagedPlayers.slice() : [];
-      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
-
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
 
@@ -511,11 +319,12 @@
 
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
 
-      if (!state.selectedPlayerForMissions && state.players.length > 0) {
-        state.selectedPlayerForMissions = state.players[0].name;
+      var activeList = getActivePlayers();
+      if (!state.tvKillTarget && activeList.length > 0) {
+        state.tvKillTarget = activeList[0].name;
       }
-      if (!directTargetName && state.players.length > 0) {
-        directTargetName = state.players[0].name;
+      if (!state.tvExileTarget && activeList.length > 0) {
+        state.tvExileTarget = activeList[0].name;
       }
 
       saveLocal();
@@ -527,7 +336,6 @@
         var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
         cur.roomCode = state.roomCode;
         cur.players = state.players;
-        cur.playerSelfies = state.playerSelfies;
         cur.missionAssignments = state.missionAssignments;
         cur.playerPoints = state.playerPoints;
         cur.shieldedPlayers = state.shieldedPlayers;
@@ -557,7 +365,6 @@
         await setDoc(ref, Object.assign({
           roomCode: state.roomCode,
           players: state.players,
-          playerSelfies: state.playerSelfies,
           missionAssignments: state.missionAssignments,
           playerPoints: state.playerPoints,
           shieldedPlayers: state.shieldedPlayers,
@@ -581,180 +388,6 @@
         state.syncStatus = 'Locale (controlla regole Firestore)';
       }
     }
-
-    function getPlayerAvatar(name) {
-      var k = nameKeyOf(name);
-      if (k && state.playerSelfies && isValidAvatarSrc(state.playerSelfies[k])) return state.playerSelfies[k];
-      var found = (state.players || []).find(function (p) { return nameKeyOf(p.name) === k; });
-      if (found && isValidAvatarSrc(found.selfie || found.selfieDataUrl)) return found.selfie || found.selfieDataUrl;
-      return '';
-    }
-
-    window.setNewPlayerName = function (val) { state.newPlayerName = String(val || ''); };
-
-    window.addPlayerToRoom = async function () {
-      var inp = document.getElementById('master-new-player-input');
-      var clean = String((inp ? inp.value : state.newPlayerName) || '').trim();
-      if (!clean) {
-        state.banner = { text: 'Inserisci un nome giocatore valido.', type: 'error' };
-        render();
-        return;
-      }
-      var k = nameKeyOf(clean);
-      var exists = state.players.some(function (p) { return nameKeyOf(p.name) === k; });
-      if (exists) {
-        state.banner = { text: 'Il giocatore "' + clean + '" è già presente nella stanza.', type: 'info' };
-        render();
-        return;
-      }
-      state.players.push({
-        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: clean,
-        boardUnlocked: true,
-        assignedRoleKey: null,
-        eliminated: false,
-        alive: true,
-        joinedAt: Date.now()
-      });
-      if (!state.selectedPlayerForMissions) state.selectedPlayerForMissions = clean;
-      if (!directTargetName) directTargetName = clean;
-      state.newPlayerName = '';
-      if (inp) inp.value = '';
-      state.banner = { text: 'Giocatore "' + clean + '" aggiunto alla stanza ' + state.roomCode + '.', type: 'success' };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.removePlayerFromRoom = async function (playerName) {
-      var k = nameKeyOf(playerName);
-      state.players = state.players.filter(function (p) { return nameKeyOf(p.name) !== k; });
-      state.eliminatedPlayers = state.eliminatedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.shieldedPlayers = state.shieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.martyrShieldedPlayers = state.martyrShieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.sabotagedPlayers = state.sabotagedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      if (nameKeyOf(state.selectedPlayerForMissions) === k) {
-        state.selectedPlayerForMissions = state.players[0] ? state.players[0].name : '';
-      }
-      if (nameKeyOf(directTargetName) === k) {
-        directTargetName = state.players[0] ? state.players[0].name : '';
-      }
-      state.banner = { text: 'Giocatore "' + playerName + '" rimosso dalla stanza.', type: 'info' };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.assignRoleToPlayer = async function (playerName, roleKey) {
-      var k = nameKeyOf(playerName);
-      var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
-      if (idx === -1) return;
-      var normalizedRole = roleKey && ROLE_DETAILS[roleKey] ? roleKey : null;
-      state.players[idx].assignedRoleKey = normalizedRole;
-
-      if (normalizedRole) {
-        var rInfo = ROLE_DETAILS[normalizedRole];
-        var existingM = state.missionAssignments[k] || [];
-        var built = buildFiveMissionsForFaction(rInfo.faction, existingM);
-        state.missionAssignments[k] = built;
-        recomputePlayerPoints(k, built);
-      }
-
-      state.banner = {
-        text: normalizedRole
-          ? ('Ruolo "' + ROLE_DETAILS[normalizedRole].name + '" assegnato a ' + state.players[idx].name + '.')
-          : ('Ruolo rimosso a ' + state.players[idx].name + '.'),
-        type: 'success'
-      };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.toggleEliminatePlayer = async function (playerName) {
-      var k = nameKeyOf(playerName);
-      var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
-      if (idx === -1) return;
-      var currentlyElim = isPlayerEliminated(playerName);
-      var nextElim = !currentlyElim;
-      state.players[idx].eliminated = nextElim;
-      state.players[idx].alive = !nextElim;
-      state.players[idx].status = nextElim ? 'eliminated' : 'alive';
-      if (nextElim) {
-        if (!state.eliminatedPlayers.some(function (n) { return nameKeyOf(n) === k; })) {
-          state.eliminatedPlayers.push(state.players[idx].name);
-        }
-        purgeEliminatedPlayerFromState(state.players[idx].name);
-      } else {
-        state.eliminatedPlayers = state.eliminatedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      }
-      state.banner = {
-        text: nextElim
-          ? ('Giocatore "' + state.players[idx].name + '" segnato come eliminato.')
-          : ('Giocatore "' + state.players[idx].name + '" riportato in gioco.'),
-        type: 'info'
-      };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.selectPlayerForMissions = function (playerName) {
-      state.selectedPlayerForMissions = String(playerName || '');
-      render();
-    };
-
-    window.assignCatalogMissionToSlot = async function (playerName, slotIdx, catalogId) {
-      var k = nameKeyOf(playerName);
-      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
-      var rObj = pObj && pObj.assignedRoleKey ? ROLE_DETAILS[pObj.assignedRoleKey] : null;
-      var faction = rObj ? rObj.faction : 'Fedeli';
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-      var cat = state.catalog.find(function (c) { return String(c.id) === String(catalogId); });
-      if (cat && list[slotIdx]) {
-        list[slotIdx] = Object.assign({}, list[slotIdx], {
-          id: cat.id,
-          title: cat.title,
-          type: cat.type || 'Verbale',
-          repeatable: Boolean(cat.repeatable),
-          points: Number(cat.points || 1),
-          desc: cat.desc || cat.description || '',
-          customAssigned: true
-        });
-      }
-      state.missionAssignments[k] = list;
-      recomputePlayerPoints(k, list);
-      state.banner = { text: 'Missione assegnata a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').', type: 'success' };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.toggleApproveMission = async function (playerName, slotIdx) {
-      var k = nameKeyOf(playerName);
-      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
-      var rObj = pObj && pObj.assignedRoleKey ? ROLE_DETAILS[pObj.assignedRoleKey] : null;
-      var faction = rObj ? rObj.faction : 'Fedeli';
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-      if (!list[slotIdx]) return;
-      list[slotIdx].masterApproved = !list[slotIdx].masterApproved;
-      list[slotIdx].done = list[slotIdx].masterApproved || list[slotIdx].playerClaimedDone;
-      state.missionAssignments[k] = list;
-      recomputePlayerPoints(k, list);
-      state.banner = {
-        text: list[slotIdx].masterApproved
-          ? ('Missione "' + list[slotIdx].title + '" confermata per ' + (pObj ? pObj.name : playerName) + ' (+1 punto).')
-          : ('Conferma rimossa per "' + list[slotIdx].title + '".'),
-        type: 'success'
-      };
-      await pushRoomUpdate();
-      render();
-    };
-
-    window.adjustPlayerPoints = async function (playerName, delta) {
-      var k = nameKeyOf(playerName);
-      if (!k) return;
-      var cur = Number(state.playerPoints[k] || 0);
-      state.playerPoints[k] = Math.max(0, cur + Number(delta || 0));
-      state.banner = { text: 'Punti di ' + playerName + ' aggiornati a ' + state.playerPoints[k] + '.', type: 'info' };
-      await pushRoomUpdate();
-      render();
-    };
 
     window.masterSetPhase = async function (idx) {
       var clamped = Math.max(0, Math.min(GAME_PHASES.length - 1, Number(idx || 0)));
@@ -809,11 +442,12 @@
 
     window.masterTriggerTvScene = async function (mode) {
       var cleanMode = String(mode || 'idle');
-      if (cleanMode === 'kill' && !state.tvKillTarget && state.players.length > 0) {
-        state.tvKillTarget = state.players[0].name;
+      var activeList = getActivePlayers();
+      if (cleanMode === 'kill' && !state.tvKillTarget && activeList.length > 0) {
+        state.tvKillTarget = activeList[0].name;
       }
-      if (cleanMode === 'exile' && !state.tvExileTarget && state.players.length > 0) {
-        state.tvExileTarget = state.players[0].name;
+      if (cleanMode === 'exile' && !state.tvExileTarget && activeList.length > 0) {
+        state.tvExileTarget = activeList[0].name;
       }
       state.tvMode = cleanMode;
       state.tvVideoPaused = false;
@@ -875,39 +509,6 @@
       render();
     };
 
-    window.setCeremonyStep = function (idx) {
-      state.ceremonyStepIndex = Math.max(0, Math.min(3, Number(idx || 0)));
-      render();
-    };
-
-    window.setCeremonyRole = function (rk) {
-      state.ceremonyRoleKey = rk && ROLE_DETAILS[rk] ? rk : 'assassino';
-      render();
-    };
-
-    window.updateMasterChatDraft = function (v) { masterChatDraft = String(v || ''); };
-    window.setDirectTargetName = function (v) { directTargetName = String(v || ''); };
-
-    window.sendMasterMessage = async function (onlyTraitorSecret) {
-      var inp = document.getElementById('master-chat-input');
-      var txt = String((inp ? inp.value : masterChatDraft) || '').trim();
-      if (!txt) return;
-      var target = onlyTraitorSecret ? '' : (directTargetName || '');
-      var prefix = onlyTraitorSecret ? '[TRADITORE SEGRETO] ' : (target ? ('[A ' + target + '] ') : '[MASTER] ');
-      state.masterChat = state.masterChat.concat([{
-        id: 'mc_' + Date.now(),
-        fromMaster: true,
-        senderName: state.masterName || 'Master',
-        playerName: target,
-        text: prefix + txt,
-        createdAt: Date.now()
-      }]).slice(-150);
-      masterChatDraft = '';
-      if (inp) inp.value = '';
-      await pushRoomUpdate();
-      render();
-    };
-
     window.openTvScreen = function () {
       window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank');
     };
@@ -916,6 +517,9 @@
       window.location.href = 'tavolo-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.masterName || 'Master') + '&master=1';
     };
 
+    window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
+    window.goToMasterMissions = function () { window.location.href = 'master-missioni.html'; };
+    window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
     window.goToRolesPage = function () { window.location.href = 'ruoli.html'; };
     window.goToAccessPage = function () { window.location.href = 'index.html'; };
 
@@ -928,205 +532,38 @@
         .replace(/'/g, '&#39;');
     }
 
-    function escapeJsSingle(value) {
-      return escapeHtml(value).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
-    }
-
-    function renderAvatarSm(name) {
-      var src = getPlayerAvatar(name);
-      if (isValidAvatarSrc(src)) {
-        return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(name) + '" class="avatar-sm" />';
-      }
-      return '<div class="avatar-sm">' + escapeHtml(String(name || 'G').slice(0, 1).toUpperCase()) + '</div>';
-    }
-
-    function renderCeremonySection() {
-      var steps = [
-        '1. Apertura e Silenzio',
-        '2. Chiamata Ruolo & Risposta',
-        '3. Conferma Schede Private',
-        '4. Chiusura Cerimonia'
-      ];
-      var activeRole = ROLE_DETAILS[state.ceremonyRoleKey] || ROLE_DETAILS.assassino;
-      var rolePlayers = getActivePlayers().filter(function (p) {
-        return p.assignedRoleKey === state.ceremonyRoleKey;
-      });
-      var stepBtns = steps.map(function (label, idx) {
-        var cls = state.ceremonyStepIndex === idx ? 'btn-gold' : 'btn-ghost';
-        return '<button type="button" class="' + cls + '" onclick="setCeremonyStep(' + idx + ')">' + escapeHtml(label) + '</button>';
-      }).join('');
-      var roleOpts = Object.keys(ROLE_DETAILS).map(function (rk) {
-        return '<option value="' + rk + '"' + (state.ceremonyRoleKey === rk ? ' selected' : '') + '>' + escapeHtml(ROLE_DETAILS[rk].name) + ' (' + escapeHtml(ROLE_DETAILS[rk].faction) + ')</option>';
-      }).join('');
-
-      var holderHtml = rolePlayers.length
-        ? rolePlayers.map(function (p) {
-            return '<span class="badge badge-' + activeRole.faction + '">' + escapeHtml(p.name) + '</span>';
-          }).join(' ')
-        : '<span class="subtext">Nessun giocatore attivo assegnato a questo ruolo al momento.</span>';
-
-      return (
-        '<section class="card card-gold">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Guida del Master</span><h2>Cerimonia dei Ruoli</h2></div>' +
-            '<span class="badge badge-Indigo">Step ' + (state.ceremonyStepIndex + 1) + ' / 4</span>' +
-          '</div>' +
-          '<div class="ceremony-stage">' +
-            '<div class="btn-row">' + stepBtns + '</div>' +
-            '<div class="big-reveal">' +
-              '<div class="header-row"><div><span class="eyebrow">Step Attivo</span><h3>' + escapeHtml(steps[state.ceremonyStepIndex]) + '</h3></div></div>' +
-              '<p class="subtext" style="color:#e5e7eb;margin-top:6px;">Invita i giocatori ad aprire la propria <strong>Scheda Privata</strong> sul telefono e richiama i ruoli uno alla volta senza svelare le identità al tavolo.</p>' +
-              '<div class="grid-2" style="margin-top:12px;">' +
-                '<div><label class="subtext" style="display:block;margin-bottom:4px;">Ruolo da richiamare</label><select onchange="setCeremonyRole(this.value)">' + roleOpts + '</select></div>' +
-                '<div><span class="subtext" style="display:block;margin-bottom:6px;">Giocatori assegnati (visibile solo al Master)</span><div class="btn-row">' + holderHtml + '</div></div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderPlayersAndRolesSection() {
-      var rowsHtml = state.players.length
-        ? state.players.map(function (p) {
-            var k = nameKeyOf(p.name);
-            var elim = isPlayerEliminated(p.name);
-            var roleKey = p.assignedRoleKey && ROLE_DETAILS[p.assignedRoleKey] ? p.assignedRoleKey : '';
-            var roleObj = roleKey ? ROLE_DETAILS[roleKey] : null;
-var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerPoints[k] || 0) : 0);
-            var safeName = escapeJsSingle(p.name);
-
-            var roleSelectOpts = '<option value="">-- Nessun ruolo --</option>' + Object.keys(ROLE_DETAILS).map(function (rk) {
-              return '<option value="' + rk + '"' + (roleKey === rk ? ' selected' : '') + '>' + escapeHtml(ROLE_DETAILS[rk].name) + ' (' + escapeHtml(ROLE_DETAILS[rk].faction) + ')</option>';
-            }).join('');
-
-            var statusBadges = [];
-            if (roleObj) {
-              statusBadges.push('<span class="badge badge-' + roleObj.faction + '">' + escapeHtml(roleObj.name) + ' · ' + escapeHtml(roleObj.faction) + '</span>');
-            } else {
-              statusBadges.push('<span class="badge badge-Muted">Ruolo non assegnato</span>');
-            }
-            if (elim) {
-              statusBadges.push('<span class="badge badge-Traditori">Eliminato</span>');
-            }
-            if ((state.shieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
-              statusBadges.push('<span class="badge badge-Fedeli">Scudo 1 Notte</span>');
-            }
-            if ((state.martyrShieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
-              statusBadges.push('<span class="badge badge-Neutro">Scudo Martire</span>');
-            }
-            if ((state.sabotagedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
-              statusBadges.push('<span class="badge badge-Traditori">Sabotato</span>');
-            }
-
-            return (
-              '<div class="player-row ' + (elim ? 'eliminated' : '') + '">' +
-                '<div class="player-meta">' +
-                  renderAvatarSm(p.name) +
-                  '<div>' +
-                    '<div style="font-size:15px;font-weight:800;color:#fff;">' + escapeHtml(p.name) + ' <span class="badge badge-Muted" style="margin-left:6px;">Punti: ' + pts + '</span></div>' +
-                    '<div class="btn-row" style="margin-top:5px;">' + statusBadges.join('') + '</div>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="btn-row">' +
-                  (elim
-                    ? '<span class="badge badge-Traditori">Fuori gioco · Nessuna azione</span>'
-                    : (
-                        '<select style="width:auto;min-width:190px;" onchange="assignRoleToPlayer(&#39;' + safeName + '&#39;, this.value)">' + roleSelectOpts + '</select>' +
-                        '<button type="button" class="btn-ghost" onclick="adjustPlayerPoints(&#39;' + safeName + '&#39;, 1)">+1 Pt</button>' +
-                        '<button type="button" class="btn-ghost" onclick="adjustPlayerPoints(&#39;' + safeName + '&#39;, -1)">-1 Pt</button>'
-                      )
-                  ) +
-                  '<button type="button" class="' + (elim ? 'btn-emerald' : 'btn-crimson') + '" onclick="toggleEliminatePlayer(&#39;' + safeName + '&#39;)">' + (elim ? 'Riattiva' : 'Elimina') + '</button>' +
-                  '<button type="button" class="btn-ghost" onclick="removePlayerFromRoom(&#39;' + safeName + '&#39;)">Rimuovi</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('')
-        : '<p class="subtext">Nessun giocatore ancora collegato alla stanza ' + escapeHtml(state.roomCode) + '.</p>';
-
+    function renderNavigationHub() {
+      var activeCount = getActivePlayers().length;
       return (
         '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Gestione Tavolo</span><h2>Giocatori e Assegnazione Ruoli (' + state.players.length + ')</h2></div>' +
-            '<div class="btn-row" style="min-width:260px;">' +
-              '<input id="master-new-player-input" type="text" value="' + escapeHtml(state.newPlayerName) + '" oninput="setNewPlayerName(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();addPlayerToRoom();}" placeholder="Nome nuovo giocatore..." style="width:auto;flex:1;" />' +
-              '<button type="button" class="btn-gold" onclick="addPlayerToRoom()">Aggiungi</button>' +
+          '<span class="eyebrow">Sezioni Separate della Console</span>' +
+          '<h2>Moduli di Gestione</h2>' +
+          '<div class="grid-3" style="margin-top:12px;">' +
+            '<div class="nav-tile">' +
+              '<div>' +
+                '<span class="eyebrow">Cerimonia & Identità</span>' +
+                '<h3 style="margin:4px 0 0;font-size:16px;">Giocatori e Ruoli</h3>' +
+                '<p class="subtext">Gestisci ' + state.players.length + ' giocatori (' + activeCount + ' attivi), ruoli, eliminazioni e punti.</p>' +
+              '</div>' +
+              '<button type="button" class="btn-gold" onclick="goToMasterRoles()">Apri Ruoli & Cerimonia</button>' +
+            '</div>' +
+            '<div class="nav-tile">' +
+              '<div>' +
+                '<span class="eyebrow">Catalogo & Convalide</span>' +
+                '<h3 style="margin:4px 0 0;font-size:16px;">Missioni</h3>' +
+                '<p class="subtext">Assegna missioni dal catalogo e convalida i completamenti dei giocatori.</p>' +
+              '</div>' +
+              '<button type="button" class="btn-gold" onclick="goToMasterMissions()">Apri Missioni</button>' +
+            '</div>' +
+            '<div class="nav-tile">' +
+              '<div>' +
+                '<span class="eyebrow">Comunicazioni</span>' +
+                '<h3 style="margin:4px 0 0;font-size:16px;">Chat e Messaggi (' + state.masterChat.length + ')</h3>' +
+                '<p class="subtext">Scrivi messaggi generali o diretti e gestisci le comunicazioni riservate.</p>' +
+              '</div>' +
+              '<button type="button" class="btn-gold" onclick="goToMasterChat()">Apri Chat</button>' +
             '</div>' +
           '</div>' +
-          '<div class="player-list">' + rowsHtml + '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderMissionsManagerSection() {
-      var activePlayersList = getActivePlayers();
-      var selectedPlayer = activePlayersList.find(function (p) {
-        return nameKeyOf(p.name) === nameKeyOf(state.selectedPlayerForMissions);
-      }) || activePlayersList[0] || null;
-
-      var playerOpts = activePlayersList.map(function (p) {
-        var sel = selectedPlayer && nameKeyOf(p.name) === nameKeyOf(selectedPlayer.name) ? ' selected' : '';
-        return '<option value="' + escapeHtml(p.name) + '"' + sel + '>' + escapeHtml(p.name) + '</option>';
-      }).join('');
-
-      var bodyHtml = '';
-      if (!selectedPlayer) {
-        bodyHtml = '<p class="subtext" style="margin-top:10px;">Nessun giocatore attivo disponibile (i giocatori eliminati o esiliati sono esclusi da missioni e conteggi).</p>';
-      } else {
-        var k = nameKeyOf(selectedPlayer.name);
-        var rObj = selectedPlayer.assignedRoleKey ? ROLE_DETAILS[selectedPlayer.assignedRoleKey] : null;
-        var faction = rObj ? rObj.faction : 'Fedeli';
-        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-        var safePName = escapeJsSingle(selectedPlayer.name);
-
-        var itemsHtml = missions.map(function (m, idx) {
-          var catOpts = state.catalog.map(function (c) {
-            var sel = String(c.id) === String(m.id) ? ' selected' : '';
-            return '<option value="' + escapeHtml(c.id) + '"' + sel + '>[' + escapeHtml(c.faction) + '] ' + escapeHtml(c.title) + '</option>';
-          }).join('');
-
-          var claimedBadge = m.playerClaimedDone
-            ? '<span class="badge badge-Neutro">Segnalata dal Giocatore</span>'
-            : '<span class="badge badge-Muted">Non segnalata</span>';
-          var approvedBadge = m.masterApproved
-            ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
-            : '<span class="badge badge-Muted">Da confermare</span>';
-
-          return (
-            '<div class="mission-item">' +
-              '<div style="flex:1;min-width:240px;">' +
-                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + ')</span></div>' +
-                '<div class="subtext">' + escapeHtml(m.desc) + '</div>' +
-                '<div class="btn-row" style="margin-top:6px;">' + claimedBadge + approvedBadge + '</div>' +
-              '</div>' +
-              '<div class="btn-row">' +
-                '<select style="width:auto;max-width:250px;" onchange="assignCatalogMissionToSlot(&#39;' + safePName + '&#39;, ' + idx + ', this.value)">' + catOpts + '</select>' +
-                '<button type="button" class="' + (m.masterApproved ? 'btn-emerald' : 'btn-gold') + '" onclick="toggleApproveMission(&#39;' + safePName + '&#39;, ' + idx + ')">' + (m.masterApproved ? 'Confermata ✓' : 'Conferma (+1 Pt)') + '</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        bodyHtml =
-          '<div class="mission-box">' +
-            '<div class="header-row">' +
-              '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ')</span></div>' +
-              '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
-            '</div>' +
-            itemsHtml +
-          '</div>';
-      }
-
-      return (
-        '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Catalogo & Verifica</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
-            (state.players.length
-              ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
-              : '') +
-          '</div>' +
-          bodyHtml +
         '</section>'
       );
     }
@@ -1159,7 +596,7 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
 
           '<div class="btn-row" style="margin-top:12px;">' + phaseBtns + '</div>' +
 
-          '<div class="mission-box" style="margin-top:14px;">' +
+          '<div class="panel-box">' +
             '<div class="header-row">' +
               '<div><strong>Controllo Tavolo Ovale (Senza Voto Master)</strong><div class="subtext">Stato attuale: <strong>' + (state.ovalActive ? 'APERTO' : 'CHIUSO') + '</strong> · Giri svolti: ' + state.ovalRoundCount + '</div></div>' +
               '<div class="btn-row">' +
@@ -1169,7 +606,7 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
             '</div>' +
           '</div>' +
 
-          '<div class="mission-box" style="margin-top:12px;">' +
+          '<div class="panel-box">' +
             '<strong>Regia Video & Scene TV (TV + Schede Giocatore)</strong>' +
             '<div class="grid-2">' +
               '<div><label class="subtext" style="display:block;margin-bottom:4px;">Protagonista Eliminazione Notte</label><select onchange="setTvKillTarget(this.value)">' + (targetOpts || '<option value="">-- Nessun giocatore --</option>') + '</select></div>' +
@@ -1190,39 +627,6 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
       );
     }
 
-    function renderChatSection() {
-      var targetOpts = '<option value="">Tutti i giocatori attivi / Generale</option>' + getActivePlayers().map(function (p) {
-        var sel = nameKeyOf(directTargetName) === nameKeyOf(p.name) ? ' selected' : '';
-        return '<option value="' + escapeHtml(p.name) + '"' + sel + '>Diretto a ' + escapeHtml(p.name) + '</option>';
-      }).join('');
-
-      var msgsHtml = state.masterChat.length
-        ? state.masterChat.slice().reverse().map(function (m) {
-            return (
-              '<div class="msg-card">' +
-                '<div class="msg-head"><strong>' + escapeHtml(m.senderName || (m.fromMaster ? 'Master' : 'Giocatore')) + '</strong><span>' + escapeHtml(m.playerName ? ('-> ' + m.playerName) : 'Stanza') + '</span></div>' +
-                '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
-              '</div>'
-            );
-          }).join('')
-        : '<p class="subtext">Nessun messaggio o segnalazione ancora ricevuta.</p>';
-
-      return (
-        '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Comunicazioni Segrete</span><h2>Chat Diretta e Notifiche Giocatori</h2></div>' +
-            '<select style="width:auto;min-width:210px;" onchange="setDirectTargetName(this.value)">' + targetOpts + '</select>' +
-          '</div>' +
-          '<div class="chat-box">' + msgsHtml + '</div>' +
-          '<div class="chat-form">' +
-            '<input id="master-chat-input" type="text" value="' + escapeHtml(masterChatDraft) + '" oninput="updateMasterChatDraft(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();sendMasterMessage(false);}" placeholder="Scrivi un messaggio al giocatore o alla stanza..." />' +
-            '<button type="button" class="btn-gold" onclick="sendMasterMessage(false)">Invia</button>' +
-            '<button type="button" class="btn-crimson" onclick="sendMasterMessage(true)">Nota Traditore Segreto</button>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
     function render() {
       var root = document.getElementById('master-console-app');
       if (!root) return;
@@ -1231,13 +635,15 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
         ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
         : '';
 
+      var aliveCount = state.players.filter(function (p) { return !isPlayerEliminated(p.name); }).length;
+
       root.innerHTML =
         '<header class="card">' +
           '<div class="header-row">' +
             '<div>' +
               '<span class="eyebrow">Console Regia Master · ' + escapeHtml(state.syncStatus) + '</span>' +
               '<h1>Ombre al Tavolo — ' + escapeHtml(state.masterName) + '</h1>' +
-              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong> · Giocatori attivi: <strong>' + state.players.filter(function (p) { return !isPlayerEliminated(p.name); }).length + '</strong> / ' + state.players.length + '</p>' +
+              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong> · Giocatori attivi: <strong>' + aliveCount + '</strong> / ' + state.players.length + '</p>' +
             '</div>' +
             '<div class="btn-row">' +
               '<button type="button" class="btn-gold" onclick="goToRolesPage()">Compendio Ruoli</button>' +
@@ -1246,34 +652,8 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
           '</div>' +
         '</header>' +
         bannerHtml +
-        renderStageAndTvSection() +
-        renderCeremonySection() +
-        renderPlayersAndRolesSection() +
-        renderMissionsManagerSection() +
-        renderChatSection();
-    }
-
-    async function loadMissionCatalog() {
-      try {
-        var res = await fetch(MISSION_CATALOG_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        var json = await res.json();
-        var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
-        if (list.length > 0) {
-          state.catalog = list.map(function (item, idx) {
-            return {
-              id: item.id || ('CAT-' + (idx + 1)),
-              faction: item.faction || 'Fedeli',
-              title: item.title || item.name || ('Missione ' + (idx + 1)),
-              type: item.type || 'Verbale',
-              repeatable: Boolean(item.repeatable),
-              points: Number(item.points || 1),
-              desc: item.desc || item.description || ''
-            };
-          });
-          render();
-        }
-      } catch (_e) {}
+        renderNavigationHub() +
+        renderStageAndTvSection();
     }
 
     try {
@@ -1284,7 +664,6 @@ var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerP
     } catch (_e) {}
 
     render();
-    loadMissionCatalog();
 
     var ref = getRoomRef();
     if (ref) {
