@@ -1,343 +1,218 @@
-[
-  {
-    "id": "CN-01",
-    "faction": "Traditori",
-    "title": "Abbraccio al Volo",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Abbraccia un altro giocatore (o dagli una pacca amichevole sulla spalla) durante una pausa o un cambio turno."
-  },
-  {
-    "id": "CN-02",
-    "faction": "Fedeli",
-    "title": "Cinque al Tavolo",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Batti il cinque a un giocatore dopo una battuta, un tiro o una mossa riuscita."
-  },
-  {
-    "id": "CN-03",
-    "faction": "Traditori",
-    "title": "Il Prestito Leggero",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Chiedi in prestito un oggetto innocuo (es. una penna, un fazzolettino, un dado) e restituiscilo entro pochi minuti."
-  },
-  {
-    "id": "CN-04",
-    "faction": "Fedeli",
-    "title": "Stretta d'Intesa",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Stringi la mano a un giocatore dicendo qualcosa di cordiale o incoraggiante."
-  },
-  {
-    "id": "CN-05",
-    "faction": "Traditori",
-    "title": "Passaggio Discreto",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Fai passare un oggetto di uso comune (es. un bicchiere, un tovagliolo, un mazzo) a un giocatore senza attirare l'attenzione sul gesto."
-  },
-  {
-    "id": "CN-06",
-    "faction": "Traditori",
-    "title": "Gomito sul Tavolo",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Appoggia l'avambraccio o il gomito vicino a quello di un altro giocatore durante una discussione per almeno 15 secondi."
-  },
-  {
-    "id": "CN-07",
-    "faction": "Neutro",
-    "title": "Scambio di Posto",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Scambia temporaneamente posto o sedia con un altro giocatore per un giro o una mano."
-  },
-  {
-    "id": "CN-08",
-    "faction": "Traditori",
-    "title": "Colpetto di Avviso",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Dai un leggero tocco sul braccio o sul tavolo a un giocatore proprio mentre sta per parlare o agire."
-  },
-  {
-    "id": "CN-09",
-    "faction": "Neutro",
-    "title": "Catena di Contatto",
-    "difficulty": "Difficile",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Entro lo stesso giro, tocca amichevolmente (spalla, mano o braccio) tre giocatori diversi senza sembrare insistente."
-  },
-  {
-    "id": "CN-10",
-    "faction": "Fedeli",
-    "title": "Appoggio Ombra",
-    "difficulty": "Difficile",
-    "repeatable": false,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "Resta a contatto leggero (es. gomito a gomito o spalla a spalla) con un giocatore mentre accusa qualcun altro al tavolo."
-  },
-  {
-    "id": "CN-11",
-    "faction": "Neutro",
-    "title": "stretta di mano",
-    "difficulty": "Difficile",
-    "repeatable": true,
-    "type": "Contatto",
-    "active": true,
-    "points": 1,
-    "description": "stringi la mano a due giocatori insieme"
-  },
-  {
-    "id": "VB-01",
-    "faction": "Traditori",
-    "title": "La Kamchatka Chiama",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Inserisci in modo naturale in una frase l'espressione \"andiamo a conquistare la Kamchatka\" (o la parola \"Kamchatka\")."
-  },
-  {
-    "id": "VB-02",
-    "faction": "Fedeli",
-    "title": "Domanda da Giornalista",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Fai una domanda diretta a un giocatore iniziando con \"Secondo te, perché...\"."
-  },
-  {
-    "id": "VB-03",
-    "faction": "Fedeli",
-    "title": "Complimento di Passaggio",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Fai un complimento sincero o leggero a un giocatore (es. sull'ironia, sullo stile o su una giocata)."
-  },
-  {
-    "id": "VB-04",
-    "faction": "Fedeli",
-    "title": "Ripetizione a Specchio",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Ripeti esattamente l'ultima parola o breve espressione usata da un altro giocatore confermandola."
-  },
-  {
-    "id": "VB-05",
-    "faction": "Traditori",
-    "title": "Parola d'Ordine Nascosta",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Fai pronunciare a un giocatore una parola comune scelta da te (tra \"mistero\", \"destinazione\", \"ovvio\",\"supernetural\") durante il discorso."
-  },
-  {
-    "id": "VB-06",
-    "faction": "Traditori",
-    "title": "L'Avvocato del Diavolo",
-    "difficulty": "Media",
-    "repeatable": true,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Difendi a parole una tesi o una persona che nessuno stava difendendo in quel momento che non centra nel gioco."
-  },
-  {
-    "id": "VB-07",
-    "faction": "Fedeli",
-    "title": "Doppia Citazione",
-    "difficulty": "Media",
-    "repeatable": true,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "In un singolo intervento, fai dire a due giocatori diversi una citazione a film o serier tv"
-  },
-  {
-    "id": "VB-08",
-    "faction": "Neutro",
-    "title": "Cambio di Binario",
-    "difficulty": "Media",
-    "repeatable": true,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Cambia il discorso in un'altra direzione senza che nessun'altro se ne accorga"
-  },
-  {
-    "id": "VB-09",
-    "faction": "Neutro",
-    "title": "c'era una volta",
-    "difficulty": "Difficile",
-    "repeatable": true,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Fai dire a un giocatore una filastrocca o un pezzo di fiaba"
-  },
-  {
-    "id": "VB-10",
-    "faction": "Fedeli",
-    "title": "Coro Involontario",
-    "difficulty": "Difficile",
-    "repeatable": false,
-    "type": "Verbale",
-    "active": true,
-    "points": 1,
-    "description": "Fai dire \"sì\" o \"esatto\" o \"ok\" a tre giocatori diversi nell'arco di due minuti."
-  },
-  {
-    "id": "RZ-01",
-    "faction": "Neutro",
-    "title": "Il Dolce Circola",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Fatti passare uno snack, un dolce o qualcosa da mangiare/bere da un altro giocatore."
-  },
-  {
-    "id": "RZ-02",
-    "faction": "Fedeli",
-    "title": "Giro di Calici",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Offriti di riempire i bicchieri o i calici ad almeno la metà dei giocatori al tavolo."
-  },
-  {
-    "id": "RZ-03",
-    "faction": "Neutro",
-    "title": "Risata Contagiosa",
-    "difficulty": "Facile",
-    "repeatable": true,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Fai ridere o sorridere apertamente la metà del party con una battuta o un'osservazione."
-  },
-  {
-    "id": "RZ-04",
-    "faction": "Neutro",
-    "title": "Conferma a Cenni",
-    "difficulty": "Facile",
-    "repeatable": false,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Ottieni un cenno d'intesa con la testa (sì o no) da un giocatore dopo averlo guardato."
-  },
-  {
-    "id": "RZ-05",
-    "faction": "Traditori",
-    "title": "Il Brindisi Silenzioso",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Fai alzare o avvicinare il bicchiere a un altro giocatore per un brindisi senza dire \"cin cin\" o \"brindisi\"."
-  },
-  {
-    "id": "RZ-06",
-    "faction": "Fedeli",
-    "title": "scusi i piatti sono li dietro",
-    "difficulty": "Media",
-    "repeatable": true,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "fai alzare almeno due persone in un unico passaggio"
-  },
-  {
-    "id": "RZ-07",
-    "faction": "Traditori",
-    "title": "Passami Quello",
-    "difficulty": "Media",
-    "repeatable": false,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Fatti porgere o spostare da un giocatore un oggetto che è più vicino a lui che a te."
-  },
-  {
-    "id": "RZ-08",
-    "faction": "Neutro",
-    "title": "imitatore",
-    "difficulty": "Difficile",
-    "repeatable": true,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "fai si che un altro giocatore ripeta una tua azione senza dirgli di rifarla"
-  },
-  {
-    "id": "RZ-09",
-    "faction": "Traditori",
-    "title": "reazione opposta",
-    "difficulty": "Difficile",
-    "repeatable": false,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "fai si che due giocatori dicano due cose opposte (non serve che lo dicano subito lo possono dire anche durante il corso della serata)"
-  },
-  {
-    "id": "RZ-10",
-    "faction": "Neutro",
-    "title": "Doppio Servizio",
-    "difficulty": "Difficile",
-    "repeatable": true,
-    "type": "Reazione",
-    "active": true,
-    "points": 1,
-    "description": "Fatti passare qualcosa da un giocatore tramite un altro giocatore se nel passaggio vi è un'altra persona allora puoi prendere un punto extra"
-  }
-]
+{
+  "game": "Ombre al Tavolo",
+  "version": "2.0",
+  "missions": [
+    {
+      "id": "TRD-C01",
+      "faction": "Traditori",
+      "title": "Sguardo d’Intesa",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Incrocia lo sguardo di un altro giocatore per almeno 2 secondi mentre qualcuno parla, senza sorridere in modo plateale."
+    },
+    {
+      "id": "TRD-C02",
+      "faction": "Traditori",
+      "title": "Passaggio Discreto",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Passa o porgi un oggetto o una bevanda a un altro giocatore in modo naturale durante il turno."
+    },
+    {
+      "id": "TRD-C03",
+      "faction": "Traditori",
+      "title": "Spalla a Spalla",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Avvicinati o orienta il busto verso un giocatore specifico durante una discussione accesa."
+    },
+    {
+      "id": "TRD-C04",
+      "faction": "Traditori",
+      "title": "Tocca e Ritrai",
+      "type": "Contatto",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Sfiora brevemente l’avambraccio o la spalla di un altro giocatore per sottolineare una frase."
+    },
+    {
+      "id": "TRD-C05",
+      "faction": "Traditori",
+      "title": "Appoggio Laterale",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Sostieni apertamente la proposta di un giocatore in una singola occasione senza difenderlo a oltranza."
+    },
+    {
+      "id": "TRD-V06",
+      "faction": "Traditori",
+      "title": "Eco di Parola",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Ripeti una parola insolita pronunciata poco prima da un altro giocatore nella stessa frase."
+    },
+    {
+      "id": "TRD-R07",
+      "faction": "Traditori",
+      "title": "Finta Incertezza",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Rispondi a una domanda diretta mostrando esitazione prima di dare la tua risposta."
+    },
+
+    {
+      "id": "FED-V01",
+      "faction": "Fedeli",
+      "title": "Domanda Diretta",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Rivolgi una domanda chiara e diretta a un altro giocatore su ciò che ha detto o fatto."
+    },
+    {
+      "id": "FED-V02",
+      "faction": "Fedeli",
+      "title": "Sintesi al Tavolo",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Riassumi in una breve frase i punti principali emersi fino a quel momento nella discussione."
+    },
+    {
+      "id": "FED-V03",
+      "faction": "Fedeli",
+      "title": "Richiesta di Coerenza",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Chiedi a un giocatore di chiarire un possibile contrasto tra due affermazioni del turno."
+    },
+    {
+      "id": "FED-V04",
+      "faction": "Fedeli",
+      "title": "Appello alla Calma",
+      "type": "Verbale",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Invita il tavolo a fare ordine o a procedere con metodo durante una fase confusa."
+    },
+    {
+      "id": "FED-V05",
+      "faction": "Fedeli",
+      "title": "Conferma Esplicita",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Dichiara esplicitamente a voce alta con chi sei d’accordo in quel momento e perché."
+    },
+    {
+      "id": "FED-C06",
+      "faction": "Fedeli",
+      "title": "Sguardo di Verifica",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Mantieni il contatto visivo con l’interlocutore mentre gli poni una domanda chiave."
+    },
+    {
+      "id": "FED-R07",
+      "faction": "Fedeli",
+      "title": "Risposta Puntuale",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Rispondi a un’obiezione rivolta a te entrando subito nel merito senza divagare."
+    },
+
+    {
+      "id": "NEU-R01",
+      "faction": "Neutro",
+      "title": "Risposta Misurata",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Rispondi a una provocazione o a una battuta mantenendo un tono calmo e distaccato."
+    },
+    {
+      "id": "NEU-R02",
+      "faction": "Neutro",
+      "title": "Controdomanda",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Rispondi a una domanda ponendo a tua volta una domanda allo stesso giocatore."
+    },
+    {
+      "id": "NEU-R03",
+      "faction": "Neutro",
+      "title": "Replica Equilibrata",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Rispondi a un commento facendo notare un aspetto che non favorisce né Fedeli né Traditori."
+    },
+    {
+      "id": "NEU-R04",
+      "faction": "Neutro",
+      "title": "Chiarimento Rapido",
+      "type": "Risposta",
+      "repeatable": true,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Reagisci subito a un fraintendimento che ti riguarda spiegando la tua posizione in breve."
+    },
+    {
+      "id": "NEU-R05",
+      "faction": "Neutro",
+      "title": "Risposta Rimandata",
+      "type": "Risposta",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Rispondi a una sollecitazione dicendo che valuterai meglio prima di pronunciarti."
+    },
+    {
+      "id": "NEU-V06",
+      "faction": "Neutro",
+      "title": "Nota Imparziale",
+      "type": "Verbale",
+      "repeatable": false,
+      "difficulty": "easy",
+      "points": 1,
+      "desc": "Fai un’osservazione sul clima del tavolo senza schierarti da nessuna parte."
+    },
+    {
+      "id": "NEU-C07",
+      "faction": "Neutro",
+      "title": "Cenno d’Ascolto",
+      "type": "Contatto",
+      "repeatable": false,
+      "difficulty": "normal",
+      "points": 1,
+      "desc": "Annui visibilmente con il capo mentre un altro giocatore espone il proprio ragionamento."
+    }
+  ]
+}
