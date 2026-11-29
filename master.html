@@ -98,6 +98,17 @@
     select { width: 100%; }
     input[type="number"] { width: 96px; }
 
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
@@ -234,14 +245,22 @@
       tvRevealTick: 0,
       masterChat: [],
       traitorChat: [],
-      nightTimerSecondsInput: 60,
-      nightTimerRemaining: 0,
+      nightTimerEnabled: true,
+      nightTimerMinutesInput: 1,
+      nightTimerRemainingSeconds: 0,
       nightTimerRunning: false,
       resetArmed: false,
       banner: null
     };
 
     var nightTimerInterval = null;
+
+    function formatSecondsAsMmSs(totalSec) {
+      var clamped = Math.max(0, Math.floor(Number(totalSec || 0)));
+      var mins = Math.floor(clamped / 60);
+      var secs = clamped % 60;
+      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
 
     function getRoomRef() {
       if (!firestoreDb) return null;
@@ -428,7 +447,7 @@
     async function enterNightPhaseNow(fromTimer) {
       state.phaseIndex = 5;
       state.nightTimerRunning = false;
-      state.nightTimerRemaining = 0;
+      state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
         clearInterval(nightTimerInterval);
         nightTimerInterval = null;
@@ -442,25 +461,44 @@
       render();
     }
 
-    window.setNightTimerSeconds = function (val) {
-      var n = Math.max(5, Math.min(900, Number(val || 60)));
-      state.nightTimerSecondsInput = n;
+    window.toggleNightTimerOption = function (checked) {
+      state.nightTimerEnabled = Boolean(checked);
+      if (!state.nightTimerEnabled) {
+        state.nightTimerRunning = false;
+        state.nightTimerRemainingSeconds = 0;
+        if (nightTimerInterval) {
+          clearInterval(nightTimerInterval);
+          nightTimerInterval = null;
+        }
+      }
+      render();
+    };
+
+    window.setNightTimerMinutes = function (val) {
+      var parsed = parseFloat(val);
+      if (isNaN(parsed) || parsed <= 0) parsed = 1;
+      state.nightTimerMinutesInput = Math.max(0.25, Math.min(60, parsed));
     };
 
     window.startNightCountdown = function () {
-      var secs = Math.max(5, Math.min(900, Number(state.nightTimerSecondsInput || 60)));
-      state.nightTimerRemaining = secs;
+      if (!state.nightTimerEnabled) {
+        enterNightPhaseNow(false);
+        return;
+      }
+      var mins = Math.max(0.25, Math.min(60, Number(state.nightTimerMinutesInput || 1)));
+      var secs = Math.max(5, Math.round(mins * 60));
+      state.nightTimerRemainingSeconds = secs;
       state.nightTimerRunning = true;
       if (nightTimerInterval) clearInterval(nightTimerInterval);
       state.banner = {
-        text: 'Timer avviato (' + secs + 's): allo scadere partirà La Notte e i giocatori dovranno ricordare di usare i poteri.',
+        text: 'Timer notte avviato (' + formatSecondsAsMmSs(secs) + '): allo scadere partirà La Notte. Ricorda ai giocatori di usare i poteri!',
         type: 'info'
       };
       render();
       nightTimerInterval = setInterval(async function () {
         if (!state.nightTimerRunning) return;
-        state.nightTimerRemaining -= 1;
-        if (state.nightTimerRemaining <= 0) {
+        state.nightTimerRemainingSeconds -= 1;
+        if (state.nightTimerRemainingSeconds <= 0) {
           await enterNightPhaseNow(true);
         } else {
           render();
@@ -470,11 +508,26 @@
 
     window.stopNightCountdown = function () {
       state.nightTimerRunning = false;
-      state.nightTimerRemaining = 0;
+      state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
         clearInterval(nightTimerInterval);
         nightTimerInterval = null;
       }
+      render();
+    };
+
+    window.sendPowersReminder = async function () {
+      var reminderText = '[PROMEMORIA NOTTE] Ricordatevi di usare i vostri poteri! L’Assassino può designare al massimo 1 persona a notte (convalida in La Notte).';
+      state.masterChat = (state.masterChat || []).concat([{
+        id: 'rem_' + Date.now(),
+        fromMaster: true,
+        senderName: state.masterName || 'Master',
+        playerName: '',
+        text: reminderText,
+        createdAt: Date.now()
+      }]).slice(-150);
+      state.banner = { text: 'Promemoria sull’uso dei poteri inviato ai giocatori.', type: 'info' };
+      await pushRoomUpdate({ masterChat: state.masterChat });
       render();
     };
 
@@ -484,7 +537,6 @@
       var k = nameKeyOf(target);
       var hasMartyrShield = (state.martyrShieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
       if (hasMartyrShield) {
-        // Se l'Assassino designa il giocatore protetto per ucciderlo, lo scudo del Martire sparisce
         state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) { return nameKeyOf(n) !== k; });
         state.banner = {
           text: target + ' era protetto dallo scudo del Martire: lo scudo è svanito e il giocatore è salvo per questa notte.',
@@ -758,6 +810,10 @@
         return '<option value="' + escapeHtml(p.name) + '"' + selEx + '>' + escapeHtml(p.name) + '</option>';
       }).join('');
 
+      var previewSeconds = state.nightTimerRunning
+        ? state.nightTimerRemainingSeconds
+        : Math.round(Number(state.nightTimerMinutesInput || 1) * 60);
+
       return (
         '<section class="card card-indigo">' +
           '<div class="header-row">' +
@@ -778,14 +834,21 @@
           '<div class="panel-box">' +
             '<div class="header-row">' +
               '<div>' +
-                '<strong>Timer Avvio "La Notte" & Promemoria Poteri</strong>' +
-                '<div class="subtext">Avvia il conto alla rovescia per far partire La Notte e ricordare ai giocatori di usare i poteri.</div>' +
+                '<label class="toggle-label">' +
+                  '<input type="checkbox" ' + (state.nightTimerEnabled ? 'checked' : '') + ' onchange="toggleNightTimerOption(this.checked)" />' +
+                  'Usa timer (in minuti) per far partire "La Notte"' +
+                '</label>' +
+                '<div class="subtext">Ricorda ai giocatori di usare i poteri prima/durante La Notte.</div>' +
               '</div>' +
               '<div class="btn-row">' +
-                '<span class="timer-readout">' + (state.nightTimerRunning ? (state.nightTimerRemaining + 's') : (state.nightTimerSecondsInput + 's')) + '</span>' +
-                '<input type="number" min="5" max="900" value="' + Number(state.nightTimerSecondsInput || 60) + '" onchange="setNightTimerSeconds(this.value)" />' +
-                '<button type="button" class="btn-gold" onclick="startNightCountdown()">Avvia Timer Notte</button>' +
-                '<button type="button" class="btn-ghost" onclick="stopNightCountdown()">Ferma</button>' +
+                (state.nightTimerEnabled
+                  ? ('<span class="timer-readout">' + formatSecondsAsMmSs(previewSeconds) + '</span>' +
+                     '<input type="number" min="0.25" max="60" step="0.5" value="' + Number(state.nightTimerMinutesInput || 1) + '" onchange="setNightTimerMinutes(this.value)" title="Minuti" />' +
+                     '<span class="subtext" style="margin:0;">min</span>' +
+                     '<button type="button" class="btn-gold" onclick="startNightCountdown()">Avvia Timer Notte</button>' +
+                     '<button type="button" class="btn-ghost" onclick="stopNightCountdown()">Ferma</button>')
+                  : '<button type="button" class="btn-gold" onclick="enterNightPhaseNow(false)">Avvia La Notte Subito</button>') +
+                '<button type="button" class="btn-indigo" onclick="sendPowersReminder()">Ricorda Uso Poteri</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
