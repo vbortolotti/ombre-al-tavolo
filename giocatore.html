@@ -46,13 +46,8 @@
       padding: 20px;
     }
 
-    .card-crimson {
-      border-color: rgba(224, 82, 96, 0.42);
-    }
-
-    .card-gold {
-      border-color: rgba(229, 184, 92, 0.42);
-    }
+    .card-crimson { border-color: rgba(224, 82, 96, 0.42); }
+    .card-gold { border-color: rgba(229, 184, 92, 0.42); }
 
     .card-eliminated {
       border-color: rgba(224, 82, 96, 0.55);
@@ -80,7 +75,6 @@
 
     h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
-    h3 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -172,11 +166,7 @@
       gap: 6px;
     }
 
-    .roster-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .roster-list { display: flex; flex-direction: column; gap: 8px; }
 
     .roster-row {
       background: var(--surface);
@@ -299,12 +289,12 @@
       assassino: {
         name: 'Assassino',
         faction: 'Traditori',
-        desc: 'Colpisce di notte (o indica 2 bersagli se c’è il Traditore Segreto). Se viene eliminato, il Sabotatore diventa il nuovo Assassino.'
+        desc: 'Può designare/uccidere in qualsiasi momento (1 sola persona a notte), ma l’eliminazione effettiva avviene durante la convalida della morte nella fase "La Notte". Se è presente il Traditore Segreto, indica 2 bersagli. Se viene buttato fuori, il Sabotatore diventa il nuovo Assassino.'
       },
       sabotatore: {
         name: 'Sabotatore',
         faction: 'Traditori',
-        desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui l’Assassino.'
+        desc: 'Blocca silenziosamente l’attivazione di un giocatore per il turno. Se l’Assassino viene buttato fuori, diventa lui il nuovo Assassino.'
       },
       traditore_segreto: {
         name: 'Traditore Segreto',
@@ -314,7 +304,7 @@
       investigatore: {
         name: 'Investigatore',
         faction: 'Fedeli',
-        desc: 'Acquisisce missioni dei Traditori di qualsiasi difficoltà, una per ogni volta che usa il potere.'
+        desc: 'Acquisisce tutte le missioni dei Traditori (non solo quelle a bassa difficoltà), una per ogni volta che usa il potere.'
       },
       guardia: {
         name: 'Guardia',
@@ -409,6 +399,34 @@
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
+    function isRepeatableMission(m) {
+      if (!m || typeof m !== 'object') return false;
+      if (m.repeatable === true || m.isRepeatable === true || m.ripetibile === true) return true;
+      var freq = String(m.frequency || m.type || m.kind || '').toLowerCase();
+      return freq === 'repeatable' || freq === 'ripetibile';
+    }
+
+    function normalizeMissionSlot(m) {
+      var copy = Object.assign({}, m);
+      if (isRepeatableMission(copy) && copy.masterApproved) {
+        // Se la missione ripetibile è già stata convalidata dal Master, torna subito aperta per un nuovo ciclo
+        copy.masterApproved = false;
+        copy.playerClaimedDone = false;
+        copy.done = false;
+      }
+      return copy;
+    }
+
+    function normalizeMissionAssignmentsMap(rawMap) {
+      var out = {};
+      if (!rawMap || typeof rawMap !== 'object') return out;
+      Object.keys(rawMap).forEach(function (k) {
+        var arr = Array.isArray(rawMap[k]) ? rawMap[k] : [];
+        out[k] = arr.map(normalizeMissionSlot);
+      });
+      return out;
+    }
+
     function isPlayerEliminatedByName(name) {
       var k = nameKey(name);
       if (!k) return false;
@@ -469,7 +487,6 @@
       var actual = pObj.assignedRoleKey || '';
       if (!actual) return false;
       if (actual === guessedRoleKey) return true;
-      // Se l'Assassino è stato buttato fuori, il Sabotatore diventa Assassino: valgono entrambi i ruoli per il Cacciatore
       if (actual === 'sabotatore' && isAssassinEliminated() && (guessedRoleKey === 'sabotatore' || guessedRoleKey === 'assassino')) {
         return true;
       }
@@ -479,7 +496,9 @@
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
-      if (data.missionAssignments && typeof data.missionAssignments === 'object') state.missionAssignments = data.missionAssignments;
+      if (data.missionAssignments && typeof data.missionAssignments === 'object') {
+        state.missionAssignments = normalizeMissionAssignmentsMap(data.missionAssignments);
+      }
       if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = data.playerPoints;
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
@@ -500,11 +519,15 @@
       }
 
       try {
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, { roomCode: state.roomCode })));
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, {
+          roomCode: state.roomCode,
+          missionAssignments: state.missionAssignments
+        })));
       } catch (_e) {}
     }
 
     async function syncState(extra) {
+      state.missionAssignments = normalizeMissionAssignmentsMap(state.missionAssignments);
       var payload = Object.assign({
         roomCode: state.roomCode,
         players: state.players,
@@ -525,12 +548,20 @@
     window.claimMissionSlot = async function (slotIdx) {
       if (isEliminated()) return;
       var k = nameKey(state.playerName);
-      var list = Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].slice() : [];
+      var list = Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].map(normalizeMissionSlot) : [];
       if (!list[slotIdx]) return;
-      list[slotIdx].playerClaimedDone = !list[slotIdx].playerClaimedDone;
-      list[slotIdx].done = Boolean(list[slotIdx].masterApproved || list[slotIdx].playerClaimedDone);
+      var item = Object.assign({}, list[slotIdx]);
+      if (isRepeatableMission(item) && item.masterApproved) {
+        item.masterApproved = false;
+        item.playerClaimedDone = true;
+        item.done = true;
+      } else {
+        item.playerClaimedDone = !item.playerClaimedDone;
+        item.done = Boolean(item.masterApproved || item.playerClaimedDone);
+      }
+      list[slotIdx] = item;
       state.missionAssignments[k] = list;
-      await syncState();
+      await syncState({ missionAssignments: state.missionAssignments });
       render();
     };
 
@@ -944,7 +975,7 @@
       var roleInfo = roleKey ? ROLE_INFO[roleKey] : null;
       var k = nameKey(state.playerName);
       var pts = elim ? 0 : Number(state.playerPoints[k] || 0);
-      var myMissions = elim ? [] : (Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k] : []);
+      var myMissions = elim ? [] : (Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].map(normalizeMissionSlot) : []);
 
       var myMsgs = (state.masterChat || []).filter(function (m) {
         var toMe = !m.playerName || nameKey(m.playerName) === k;
@@ -956,15 +987,25 @@
         ? ''
         : (myMissions.length
             ? myMissions.map(function (m, idx) {
+                var rep = isRepeatableMission(m);
+                var statusBadge = m.masterApproved
+                  ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
+                  : (m.playerClaimedDone
+                      ? '<span class="badge badge-Neutro">In verifica</span>'
+                      : '<span class="badge badge-Muted">Aperta</span>');
+                var repBadge = rep ? '<span class="badge badge-Indigo">Ripetibile</span>' : '';
+                var btnClass = m.playerClaimedDone ? 'btn-emerald' : 'btn-gold';
+                var btnText = m.playerClaimedDone ? 'Segnalata ✓' : 'Segnala Svolta';
+
                 return (
                   '<div class="mission-item">' +
                     '<div style="flex:1;min-width:220px;">' +
-                      '<div style="font-weight:700;color:#fff;">' + (m.slot || (idx + 1)) + '. ' + esc(m.title) + '</div>' +
+                      '<div class="btn-row"><span style="font-weight:700;color:#fff;">' + (m.slot || (idx + 1)) + '. ' + esc(m.title) + '</span>' + repBadge + '</div>' +
                       '<div class="subtext">' + esc(m.desc || '') + '</div>' +
                     '</div>' +
                     '<div class="btn-row">' +
-                      (m.masterApproved ? '<span class="badge badge-Fedeli">Confermata ✓</span>' : (m.playerClaimedDone ? '<span class="badge badge-Neutro">In verifica</span>' : '<span class="badge badge-Muted">Aperta</span>')) +
-                      '<button type="button" class="' + (m.playerClaimedDone ? 'btn-emerald' : 'btn-gold') + '" onclick="claimMissionSlot(' + idx + ')">' + (m.playerClaimedDone ? 'Segnalata ✓' : 'Segnala Svolta') + '</button>' +
+                      statusBadge +
+                      '<button type="button" class="' + btnClass + '" onclick="claimMissionSlot(' + idx + ')">' + btnText + '</button>' +
                     '</div>' +
                   '</div>'
                 );
