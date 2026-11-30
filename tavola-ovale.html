@@ -238,7 +238,12 @@
   </script>
 </head>
 <body>
-  <div id="oval-app" class="app-wrap"></div>
+  <div id="oval-app" class="app-wrap">
+    <div class="card">
+      <span class="eyebrow">Tavolo Ovale</span>
+      <h2>Caricamento in corso...</h2>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -288,7 +293,7 @@
       cycleCount: 1,
       banner: null,
       closingOpen: false,
-      closingStage: 'votes', // 'votes' | 'exile'
+      closingStage: 'votes',
       closingVoteIndex: 0,
       closingVotesList: [],
       closingExiledName: '',
@@ -327,9 +332,11 @@
     }
 
     function redirectNonMasterWhenOvalClosed() {
-      if (state.isMasterView || state.closingOpen || state.ovalActive !== false || redirectingToPlayer) return true;
-      redirectingToPlayer = true;
-      window.location.replace(getPlayerDestinationUrl());
+      if (state.isMasterView || state.closingOpen || state.ovalActive !== false) return false;
+      if (!redirectingToPlayer) {
+        redirectingToPlayer = true;
+        window.location.replace(getPlayerDestinationUrl());
+      }
       return true;
     }
 
@@ -414,7 +421,7 @@
       state.closingOpen = false;
       state.closingInProgress = false;
       if (!state.isMasterView) {
-        redirectNonMasterWhenOvalClosed();
+        window.location.replace(getPlayerDestinationUrl());
       } else {
         render();
       }
@@ -686,10 +693,19 @@
     }
 
     function render() {
-      if (redirectNonMasterWhenOvalClosed()) return;
-
       var root = document.getElementById('oval-app');
       if (!root) return;
+
+      if (redirectNonMasterWhenOvalClosed()) {
+        root.innerHTML =
+          '<div class="card">' +
+            '<span class="eyebrow">Tavolo Ovale Chiuso</span>' +
+            '<h2>Ritorno alla scheda giocatore...</h2>' +
+            '<p class="subtext">Se non vieni reindirizzato automaticamente, usa il pulsante qui sotto.</p>' +
+            '<div class="btn-row" style="margin-top:12px;"><button type="button" class="btn-gold" onclick="closeOvalAndReturn()">Torna alla Scheda</button></div>' +
+          '</div>';
+        return;
+      }
 
       var aliveVoters = getAliveVoters();
       var tallies = computeVoteTallies();
