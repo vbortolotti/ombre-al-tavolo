@@ -566,80 +566,92 @@
     }
 
     async function concludeNightPhase() {
-      var outcome = resolveNightOutcomeAndCleanup(state);
-      state.nightOpen = false;
-      state.ovalActive = false;
-      state.firstNightDone = true;
-      state.nightAlertBanner = '';
-      state.currentProgramSlot = 'ceremony';
-      state.tvVideoPaused = false;
-      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
+      try {
+        var outcome = resolveNightOutcomeAndCleanup(state);
+        var victimName = String(outcome.victim || '').trim();
+        var vKey = nameKeyOf(victimName);
 
-      var nextEliminated = (state.eliminatedPlayers || []).slice();
-      var nextPlayers = (state.players || []).slice();
+        state.nightOpen = false;
+        state.ovalActive = false;
+        state.firstNightDone = true;
+        state.nightAlertBanner = '';
+        state.currentProgramSlot = 'ceremony';
+        state.tvVideoPaused = false;
+        state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
-      if (outcome.victim && !outcome.savedByShield) {
-        var vKey = nameKeyOf(outcome.victim);
-        if (vKey && !nextEliminated.some(function (x) { return nameKeyOf(x) === vKey; })) {
-          nextEliminated.push(outcome.victim);
-        }
-        nextPlayers = nextPlayers.map(function (pl) {
-          if (pl && nameKeyOf(pl.name) === vKey) {
-            return Object.assign({}, pl, {
-              eliminated: true,
-              alive: false,
-              status: 'eliminated'
-            });
+        if (victimName && !outcome.savedByShield) {
+          var nextEliminated = (state.eliminatedPlayers || []).slice();
+          if (vKey && !nextEliminated.some(function (x) { return nameKeyOf(x) === vKey; })) {
+            nextEliminated.push(victimName);
           }
-          return pl;
-        });
-        state.eliminatedPlayers = nextEliminated;
-        state.players = nextPlayers;
-        state.tvMode = 'kill';
-        state.tvVideo = 'eliminazione.mp4';
-        state.tvKillTarget = outcome.victim;
-        state.banner = {
-          text: 'Notte conclusa (senza Tavolo Ovale): parte il video di eliminazione per ' + outcome.victim + ' e gli scudi temporanei sono stati rimossi. Ora puoi impostare il timer per il Tavolo Ovale.',
-          type: 'success'
-        };
-      } else if (outcome.savedByShield) {
-        state.tvMode = 'no_kill';
-        state.tvVideo = 'nessuna-vittima.mp4';
-        state.tvKillTarget = '';
-        state.banner = {
-          text: 'Notte conclusa: ' + outcome.victim + ' si è salvato grazie allo scudo (' + outcome.shieldType + ')! Parte nessuna-vittima.mp4 e gli scudi temporanei sono stati rimossi. Ora puoi impostare il timer per il Tavolo Ovale.',
-          type: 'success'
-        };
-      } else {
-        state.tvMode = 'idle';
-        state.tvVideo = '';
-        state.tvKillTarget = '';
-        state.banner = {
-          text: 'Notte conclusa: scudi temporanei rimossi e bersagli azzerati. Ora puoi impostare il timer per il Tavolo Ovale.',
-          type: 'success'
-        };
-      }
 
-      await pushRoomUpdate({
-        firstNightDone: true,
-        nightOpen: false,
-        ovalActive: false,
-        nightAlertBanner: '',
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        shieldedPlayers: state.shieldedPlayers,
-        martyrShieldedPlayers: state.martyrShieldedPlayers,
-        nightKillTarget: '',
-        nightKillCandidates: [],
-        tvKillTarget: state.tvKillTarget,
-        tvVideo: state.tvVideo,
-        tvAssassinTarget: '',
-        currentProgramSlot: 'ceremony',
-        tvMode: state.tvMode,
-        tvVideoPaused: state.tvVideoPaused,
-        tvRevealTick: state.tvRevealTick
-      });
-      render();
+          state.eliminatedPlayers = nextEliminated;
+          state.players = (state.players || []).map(function (pl) {
+            if (pl && nameKeyOf(pl.name) === vKey) {
+              return Object.assign({}, pl, {
+                eliminated: true,
+                alive: false,
+                status: 'eliminated'
+              });
+            }
+            return pl;
+          });
+
+          state.tvMode = 'kill';
+          state.tvVideo = 'video/eliminazione.mp4';
+          state.tvKillTarget = victimName;
+          state.banner = {
+            text: 'Notte conclusa: eliminato ' + victimName + '. Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            type: 'success'
+          };
+        } else if (outcome.savedByShield) {
+          state.tvMode = 'no_kill';
+          state.tvVideo = 'video/nessuna-vittima.mp4';
+          state.tvKillTarget = '';
+          state.banner = {
+            text: 'Notte conclusa: ' + (victimName || 'il bersaglio') + ' si è salvato grazie allo scudo (' + outcome.shieldType + '). Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            type: 'success'
+          };
+        } else {
+          state.tvMode = 'no_kill';
+          state.tvVideo = 'video/nessuna-vittima.mp4';
+          state.tvKillTarget = '';
+          state.banner = {
+            text: 'Notte conclusa: nessuna vittima nella notte. Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            type: 'success'
+          };
+        }
+
+        var timerPayload = buildRoomTimerPayload();
+
+        await pushRoomUpdate({
+          firstNightDone: true,
+          nightOpen: false,
+          ovalActive: false,
+          nightAlertBanner: '',
+          players: state.players,
+          eliminatedPlayers: state.eliminatedPlayers,
+          shieldedPlayers: state.shieldedPlayers,
+          martyrShieldedPlayers: state.martyrShieldedPlayers,
+          nightKillTarget: '',
+          nightKillCandidates: [],
+          tvKillTarget: state.tvKillTarget,
+          tvVideo: state.tvVideo,
+          currentProgramSlot: state.currentProgramSlot,
+          tvMode: state.tvMode,
+          tvVideoPaused: state.tvVideoPaused,
+          tvRevealTick: state.tvRevealTick,
+          roomTimer: timerPayload
+        });
+
+        render();
+      } catch (err) {
+        state.banner = {
+          text: 'Errore durante la conclusione della notte: ' + (err && err.message ? err.message : 'errore sconosciuto'),
+          type: 'error'
+        };
+        render();
+      }
     }
 
     async function handleTimerExpired() {
