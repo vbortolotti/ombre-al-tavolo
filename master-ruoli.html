@@ -441,8 +441,13 @@
     }
 
     function recomputePlayerPoints(key, list) {
-      var approvedCount = (list || []).filter(function (m) { return Boolean(m.masterApproved); }).length;
-      state.playerPoints[key] = approvedCount;
+      var pts = 0;
+      (list || []).forEach(function (m) {
+        var cnt = Number(m.approvedCount || 0);
+        if (cnt > 0) pts += cnt * Number(m.points || 1);
+        else if (m.masterApproved) pts += Number(m.points || 1);
+      });
+      state.playerPoints[key] = pts;
     }
 
     function applyRoomSnapshot(data) {
