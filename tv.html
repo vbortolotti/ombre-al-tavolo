@@ -570,6 +570,28 @@
       return isValidPhotoSrc(raw) ? raw : '';
     }
 
+    function normalizeVotesArray(rawVotes, closingObj) {
+      if (Array.isArray(rawVotes) && rawVotes.length > 0) {
+        return rawVotes.map(function (v) {
+          return {
+            voterName: String((v && (v.voterName || v.voter)) || 'Giocatore'),
+            targetName: String((v && (v.targetName || v.target)) || '—'),
+            voterSelfie: isValidPhotoSrc(v && (v.voterSelfie || v.voterPhoto)) ? (v.voterSelfie || v.voterPhoto) : ''
+          };
+        });
+      }
+      if (closingObj && Array.isArray(closingObj.votes) && closingObj.votes.length > 0) {
+        return closingObj.votes.map(function (v) {
+          return {
+            voterName: String((v && (v.voter || v.voterName)) || 'Giocatore'),
+            targetName: String((v && (v.target || v.targetName)) || '—'),
+            voterSelfie: isValidPhotoSrc(v && (v.voterPhoto || v.voterSelfie)) ? (v.voterPhoto || v.voterSelfie) : ''
+          };
+        });
+      }
+      return [];
+    }
+
     function getSelfie(vote) {
       if (vote && isValidPhotoSrc(vote.voterSelfie)) return vote.voterSelfie;
       return findSelfieByName(vote && vote.voterName);
@@ -637,16 +659,18 @@
 
       tvState.tvMode = data.tvMode || 'idle';
       tvState.revealedVoteIndex = Number(data.revealedVoteIndex || 0);
-      tvState.ovalVotes = Array.isArray(data.ovalVotes) ? data.ovalVotes : [];
+      tvState.ovalVotes = normalizeVotesArray(data.ovalVotes, data.ovalClosing);
       tvState.playerSelfies = (data.playerSelfies && typeof data.playerSelfies === 'object') ? data.playerSelfies : {};
       tvState.players = Array.isArray(data.players) ? data.players : [];
       tvState.masterName = String(data.masterName || 'Master');
       var rawMasterSelfie = data.masterSelfie || findSelfieByName(tvState.masterName) || '';
       tvState.masterSelfie = isValidPhotoSrc(rawMasterSelfie) ? rawMasterSelfie : '';
       tvState.tvKillTarget = String(data.tvKillTarget || '');
-      tvState.tvExileTarget = String(data.tvExileTarget || data.tvKillTarget || '');
+      var closingTarget = data.ovalClosing && data.ovalClosing.exiledName ? String(data.ovalClosing.exiledName) : '';
+      tvState.tvExileTarget = String(data.tvExileTarget || closingTarget || data.tvKillTarget || '');
       tvState.tvVideoPaused = Boolean(data.tvVideoPaused);
-      tvState.tvRevealTick = Number(data.tvRevealTick || 0);
+      var closingTick = data.ovalClosing && data.ovalClosing.tick ? Number(data.ovalClosing.tick) : 0;
+      tvState.tvRevealTick = Number(data.tvRevealTick || closingTick || 0);
 
       var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
         ? data.roomTimer
