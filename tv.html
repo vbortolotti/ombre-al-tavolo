@@ -434,6 +434,7 @@
     function readRoomCode() {
       var params = new URLSearchParams(window.location.search);
       if (params.get('stanza')) return String(params.get('stanza')).trim().toUpperCase();
+      if (params.get('room')) return String(params.get('room')).trim().toUpperCase();
       try {
         var raw = localStorage.getItem(ACCESS_KEY);
         if (raw) {
@@ -564,7 +565,7 @@
       var found = (tvState.players || []).find(function (p) {
         return String(p.name || '').trim().toLowerCase() === k;
       });
-      var raw = found && (found.selfie || found.selfieDataUrl || found.photo);
+      var raw = found && (found.selfie || found.selfieDataUrl || found.photo || found.avatar || found.image);
       return isValidPhotoSrc(raw) ? raw : '';
     }
 
@@ -771,19 +772,12 @@
       syncTvVideoPlayback();
     }
 
-    function renderKillScene() {
+    function renderKillVideoPhase(target, targetSelfie) {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
-      var target = tvState.tvKillTarget;
-      if (!target) {
-        var deadList = (tvState.players || []).filter(function (p) { return p && p.isDead; });
-        if (deadList.length) target = deadList[deadList.length - 1].name;
-      }
-      var targetSelfie = findSelfieByName(target);
-
       stage.innerHTML =
         '<div class="media-box">' +
-          '<span class="eyebrow" style="color:var(--crimson);">Eliminazione al Tavolo</span>' +
+          '<span class="eyebrow" style="color:var(--crimson);">La Notte · Eliminazione</span>' +
           '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">' + escapeHtml(target || 'Eliminazione') + '</h2>' +
           '<div class="video-stage-wrap">' +
             '<div class="overlay-badges">' +
@@ -794,6 +788,38 @@
           '</div>' +
         '</div>';
       syncTvVideoPlayback();
+    }
+
+    function renderKillScene() {
+      var stage = document.getElementById('tv-stage');
+      if (!stage) return;
+      var target = tvState.tvKillTarget;
+      if (!target) {
+        var deadList = (tvState.players || []).filter(function (p) { return p && (p.isDead || p.eliminated || p.alive === false); });
+        if (deadList.length) target = deadList[deadList.length - 1].name;
+      }
+      var targetSelfie = findSelfieByName(target);
+
+      if (!target) {
+        renderKillVideoPhase('', '');
+        return;
+      }
+
+      stage.innerHTML =
+        '<div class="vote-card" style="border-color:rgba(224,82,96,0.65);">' +
+          '<span class="eyebrow" style="color:#fca5a5;">La Notte · Eliminazione</span>' +
+          '<div class="selfie-frame crimson-frame">' + renderAvatarContent(targetSelfie, target) + '</div>' +
+          '<div class="voter-sub">Giocatore colpito nella notte</div>' +
+          '<div class="voter-label">' + escapeHtml(target) + '</div>' +
+          '<div class="voted-under-box">' +
+            '<div class="voted-under-eyebrow">Esito</div>' +
+            '<div class="voted-under-name" style="font-size:26px;">ELIMINATO</div>' +
+          '</div>' +
+        '</div>';
+
+      exileTimer = setTimeout(function () {
+        renderKillVideoPhase(target, targetSelfie);
+      }, 2200);
     }
 
     function renderVictoryScene(mode) {
@@ -858,7 +884,7 @@
         idle: 'Stand-by',
         votes: 'Rivelazione Voti',
         intro: 'Ingresso + Sfilata',
-        kill: 'Video Eliminazione',
+        kill: 'La Notte · Eliminazione',
         exile: 'Video Esilio',
         win_fedeli: 'Vittoria Fedeli',
         win_traditori: 'Vittoria Traditori',
@@ -923,7 +949,8 @@
       }).catch(function () {});
 
       onSnapshot(ref, function (snap) {
-        if (snap.exists()) applyData(snap.data() || {});
+        if (!snap.exists()) return;
+        applyData(snap.data() || {});
       });
     }
   </script>
