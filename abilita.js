@@ -45,6 +45,16 @@ function nameKey(n) {
   return String(n || '').trim().toLowerCase();
 }
 
+export function resetNightAbilitiesState(state) {
+  if (!state || typeof state !== 'object') return;
+  state.assassinKillOpen = false;
+  state.assassinDraftTargets = [];
+  state.assassinFeedback = null;
+  state.secretTraitorFeedback = null;
+  state.nightKillTarget = '';
+  state.nightKillCandidates = [];
+}
+
 export function isPlayerEliminatedByName(state, name) {
   var k = nameKey(name);
   if (!k) return false;
