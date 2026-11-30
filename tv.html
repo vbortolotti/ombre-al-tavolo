@@ -409,7 +409,6 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -481,7 +480,8 @@
     var paradeTimer = null;
     var exileTimer = null;
     var clockInterval = null;
-    var lastMediaKey = '';
+    var lastRenderedKey = '';
+    var lastVideoSrc = '';
 
     function getCurrentTimerSeconds() {
       var endAt = Number(tvState.timerEndAt || 0);
@@ -599,45 +599,41 @@
       );
     }
 
-    function syncTvVideoPlayback() {
-      var vid = document.querySelector('#tv-stage video');
-      if (!vid) return;
-      if (tvState.tvVideoPaused) {
-        if (!vid.paused) vid.pause();
-      } else {
-        var p = vid.play();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      }
-    }
+    function mountVideo(containerSelector, src, forceRestart) {
+      var wrap = document.querySelector(containerSelector);
+      if (!wrap) return;
+      var oldVid = wrap.querySelector('video');
+      var srcChanged = (lastVideoSrc !== src) || forceRestart || !oldVid;
 
-    async function publishTvSyncToRoom(effectiveKey) {
-      var mode = tvState.tvMode || 'idle';
-      var srcKey = effectiveKey || mode;
-      var mappedSrc = VIDEO_SOURCES[srcKey] || VIDEO_SOURCES[mode] || '';
-      var payload = {
-        roomCode: roomCode,
-        tvMode: mode,
-        tvVideo: mappedSrc,
-        tvKillTarget: tvState.tvKillTarget || '',
-        tvExileTarget: tvState.tvExileTarget || '',
-        tvRevealTick: Number(tvState.tvRevealTick || 0),
-        updatedAt: Date.now()
-      };
-      try {
-        var raw = localStorage.getItem(ROOM_PREFIX + roomCode);
-        var cur = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(ROOM_PREFIX + roomCode, JSON.stringify(Object.assign(cur, payload)));
-      } catch (_e) {}
-      if (!db) return;
-      try {
-        await setDoc(doc(db, 'stanze', roomCode), payload, { merge: true });
-      } catch (_e) {}
+      if (srcChanged) {
+        if (oldVid) {
+          try { oldVid.pause(); } catch (_e) {}
+          oldVid.remove();
+        }
+        var vid = document.createElement('video');
+        vid.src = src;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.controls = true;
+        wrap.appendChild(vid);
+        lastVideoSrc = src;
+        try { vid.load(); } catch (_e) {}
+        if (!tvState.tvVideoPaused) {
+          var p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        }
+      } else if (oldVid) {
+        if (tvState.tvVideoPaused) {
+          if (!oldVid.paused) oldVid.pause();
+        } else {
+          var p2 = oldVid.play();
+          if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+        }
+      }
     }
 
     function applyData(data) {
       if (!data || typeof data !== 'object') return;
-      var prevMode = tvState.tvMode;
-      var prevTick = tvState.tvRevealTick;
 
       tvState.tvMode = data.tvMode || 'idle';
       tvState.revealedVoteIndex = Number(data.revealedVoteIndex || 0);
@@ -670,11 +666,6 @@
 
       renderTopbarTimer();
       renderTv();
-      syncTvVideoPlayback();
-
-      if ((prevMode !== tvState.tvMode || prevTick !== tvState.tvRevealTick) && !data.tvVideo) {
-        publishTvSyncToRoom();
-      }
     }
 
     function startParadeLoop() {
@@ -698,20 +689,20 @@
         '<div class="media-box">' +
           '<span class="eyebrow" style="color:var(--crimson);">Esilio dal Tavolo Ovale · Video</span>' +
           '<h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">' + escapeHtml(targetName || 'Giocatore Esiliato') + '</h2>' +
-          '<div class="video-stage-wrap">' +
+          '<div class="video-stage-wrap" id="tv-video-mount">' +
             '<div class="overlay-badges">' +
               renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
               renderFaceChip('Esiliato', targetName || 'Giocatore', selfieUrl, true) +
             '</div>' +
-            '<video src="' + escapeHtml(VIDEO_SOURCES.exile) + '" autoplay playsinline controls></video>' +
           '</div>' +
         '</div>';
-      syncTvVideoPlayback();
+      mountVideo('#tv-video-mount', VIDEO_SOURCES.exile, true);
     }
 
     function renderExileSelfiePhase(targetName, selfieUrl) {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
+      lastVideoSrc = '';
       stage.innerHTML =
         '<div class="vote-card" style="border-color:rgba(224,82,96,0.65);">' +
           '<span class="eyebrow" style="color:#fca5a5;">Esilio dal Tavolo Ovale</span>' +
@@ -757,12 +748,11 @@
         '<div class="media-box intro-box">' +
           '<span class="eyebrow">Apertura della Serata · Sfilata al Tavolo</span>' +
           '<h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">Ombre al Tavolo — ' + escapeHtml(roomCode) + '</h2>' +
-          '<div class="video-stage-wrap">' +
+          '<div class="video-stage-wrap" id="tv-video-mount">' +
             '<div class="overlay-badges">' +
               renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
               '<span class="badge">Stanza ' + escapeHtml(roomCode) + '</span>' +
             '</div>' +
-            '<video src="' + escapeHtml(VIDEO_SOURCES.intro) + '" autoplay playsinline controls></video>' +
           '</div>' +
           '<div class="parade-strip">' +
             '<span class="eyebrow">Volti del Tavolo</span>' +
@@ -771,27 +761,25 @@
         '</div>';
 
       startParadeLoop();
-      syncTvVideoPlayback();
+      mountVideo('#tv-video-mount', VIDEO_SOURCES.intro, true);
     }
 
     function renderNoKillVideoPhase() {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
-      publishTvSyncToRoom('no_kill');
       stage.innerHTML =
         '<div class="media-box safe-box">' +
           '<span class="eyebrow" style="color:var(--gold);">La Notte · Nessuna Vittima</span>' +
           '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">Nessuno è stato eliminato nella notte</h2>' +
           '<p class="idle-sub" style="margin-top:6px;font-size:14px;">Il tavolo resta al completo al termine della notte.</p>' +
-          '<div class="video-stage-wrap">' +
+          '<div class="video-stage-wrap" id="tv-video-mount">' +
             '<div class="overlay-badges">' +
               renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
               '<span class="badge">Nessuna Vittima</span>' +
             '</div>' +
-            '<video src="' + escapeHtml(VIDEO_SOURCES.no_kill) + '" autoplay playsinline controls></video>' +
           '</div>' +
         '</div>';
-      syncTvVideoPlayback();
+      mountVideo('#tv-video-mount', VIDEO_SOURCES.no_kill, true);
     }
 
     function renderKillVideoPhase(target, targetSelfie) {
@@ -801,20 +789,20 @@
         '<div class="media-box">' +
           '<span class="eyebrow" style="color:var(--crimson);">La Notte · Eliminazione</span>' +
           '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">' + escapeHtml(target || 'Eliminazione') + '</h2>' +
-          '<div class="video-stage-wrap">' +
+          '<div class="video-stage-wrap" id="tv-video-mount">' +
             '<div class="overlay-badges">' +
               renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
               (target ? renderFaceChip('Eliminato', target, targetSelfie, true) : '') +
             '</div>' +
-            '<video src="' + escapeHtml(VIDEO_SOURCES.kill) + '" autoplay playsinline controls></video>' +
           '</div>' +
         '</div>';
-      syncTvVideoPlayback();
+      mountVideo('#tv-video-mount', VIDEO_SOURCES.kill, true);
     }
 
     function renderKillScene() {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
+      lastVideoSrc = '';
       var target = String(tvState.tvKillTarget || '').trim();
       if (!target) {
         var deadList = (tvState.players || []).filter(function (p) { return p && (p.isDead || p.eliminated || p.alive === false); });
@@ -855,15 +843,14 @@
           '<span class="eyebrow">Verdetto Finale</span>' +
           '<h2 style="margin:8px 0 0;font-size:36px;font-weight:900;color:#fff;">' + escapeHtml(info.title) + '</h2>' +
           '<p class="idle-sub" style="margin-top:6px;font-size:14px;">' + escapeHtml(info.subtitle) + '</p>' +
-          '<div class="video-stage-wrap">' +
+          '<div class="video-stage-wrap" id="tv-video-mount">' +
             '<div class="overlay-badges">' +
               renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
               '<span class="badge">' + escapeHtml(info.title) + '</span>' +
             '</div>' +
-            '<video src="' + escapeHtml(src) + '" autoplay playsinline controls></video>' +
           '</div>' +
         '</div>';
-      syncTvVideoPlayback();
+      mountVideo('#tv-video-mount', src, true);
     }
 
     function renderVotesScene() {
@@ -887,7 +874,7 @@
       var voterSelfie = getSelfie(vote);
 
       stage.innerHTML =
-        '<div class="vote-card" key="' + idx + '-' + tvState.tvRevealTick + '">' +
+        '<div class="vote-card">' +
           '<span class="eyebrow">Voto ' + (idx + 1) + ' di ' + votes.length + '</span>' +
           '<div class="selfie-frame">' + renderAvatarContent(voterSelfie, voterName) + '</div>' +
           '<div class="voter-sub">Ha votato</div>' +
@@ -919,40 +906,38 @@
       var mode = tvState.tvMode || 'idle';
       updateBadge(mode);
 
-      var mediaKey = (mode === 'intro' || mode === 'kill' || mode === 'exile' || mode.indexOf('win_') === 0)
-        ? (mode + '|' + tvState.tvRevealTick + '|' + tvState.tvKillTarget + '|' + tvState.tvExileTarget)
-        : ('non-media|' + mode + '|' + tvState.revealedVoteIndex + '|' + tvState.tvRevealTick);
-
-      if (mediaKey !== lastMediaKey) {
-        clearStageTimers();
-        lastMediaKey = mediaKey;
-
-        if (mode === 'intro') { renderIntroParade(); return; }
-        if (mode === 'kill') { renderKillScene(); return; }
-        if (mode === 'exile') {
-          var exTarget = tvState.tvExileTarget || 'Giocatore Esiliato';
-          renderExileSelfiePhase(exTarget, findSelfieByName(exTarget));
-          return;
-        }
-        if (mode.indexOf('win_') === 0) { renderVictoryScene(mode); return; }
+      var stateKey = mode + '|' + tvState.tvRevealTick + '|' + tvState.tvKillTarget + '|' + tvState.tvExileTarget + '|' + tvState.revealedVoteIndex;
+      if (stateKey === lastRenderedKey) {
+        mountVideo('#tv-video-mount', lastVideoSrc, false);
+        return;
       }
 
+      lastRenderedKey = stateKey;
+      clearStageTimers();
+
+      if (mode === 'intro') { renderIntroParade(); return; }
+      if (mode === 'kill') { renderKillScene(); return; }
+      if (mode === 'exile') {
+        var exTarget = tvState.tvExileTarget || 'Giocatore Esiliato';
+        renderExileSelfiePhase(exTarget, findSelfieByName(exTarget));
+        return;
+      }
+      if (mode.indexOf('win_') === 0) { renderVictoryScene(mode); return; }
       if (mode === 'votes') {
+        lastVideoSrc = '';
         renderVotesScene();
         return;
       }
 
-      if (mode === 'idle') {
-        clearStageTimers();
-        var stage = document.getElementById('tv-stage');
-        if (stage) {
-          stage.innerHTML =
-            '<div class="idle-box">' +
-              '<span class="eyebrow">Schermo Principale · ' + escapeHtml(roomCode) + '</span>' +
-              '<h1 class="idle-title">Ombre al Tavolo</h1>' +
-              '<p class="idle-sub">In attesa di un comando dal Master.</p>' +
-            '</div>';
-        }
+      lastVideoSrc = '';
+      var stage = document.getElementById('tv-stage');
+      if (stage) {
+        stage.innerHTML =
+          '<div class="idle-box">' +
+            '<span class="eyebrow">Schermo Principale · ' + escapeHtml(roomCode) + '</span>' +
+            '<h1 class="idle-title">Ombre al Tavolo</h1>' +
+            '<p class="idle-sub">In attesa di un comando dal Master.</p>' +
+          '</div>';
       }
     }
 
