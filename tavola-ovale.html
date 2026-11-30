@@ -177,8 +177,8 @@
     }
 
     .selfie-stage {
-      width: 156px;
-      height: 156px;
+      width: 170px;
+      height: 170px;
       border-radius: 999px;
       object-fit: cover;
       border: 3px solid var(--gold);
@@ -197,9 +197,9 @@
     .voted-target-box {
       width: 100%;
       background: var(--bg);
-      border: 1px solid rgba(224, 82, 96, 0.4);
+      border: 1px solid rgba(224, 82, 96, 0.45);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
     }
 
     .voted-target-label {
@@ -211,10 +211,10 @@
     }
 
     .voted-target-name {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       color: #ff8b96;
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     video {
@@ -252,6 +252,7 @@
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
     var EXILE_VIDEO_SRC = 'video/esilio.mp4';
+    var VOTE_REVEAL_DELAY_MS = 4500;
 
     function initFirestore() {
       try {
@@ -452,6 +453,7 @@
     }
 
     function playExileVideoStage() {
+      clearClosingTimer();
       state.closingStage = 'exile';
       render();
       var vid = document.getElementById('oval-exile-video');
@@ -463,6 +465,20 @@
       if (p && typeof p.catch === 'function') {
         p.catch(function () {});
       }
+    }
+
+    function scheduleNextVoteStep() {
+      clearClosingTimer();
+      closingSequenceTimer = window.setTimeout(function () {
+        if (!state.closingOpen || state.closingStage !== 'votes') return;
+        if (state.closingVoteIndex + 1 < state.closingVotesList.length) {
+          state.closingVoteIndex += 1;
+          render();
+          scheduleNextVoteStep();
+        } else {
+          playExileVideoStage();
+        }
+      }, VOTE_REVEAL_DELAY_MS);
     }
 
     function runClosingSequence(votesList, exiledName, tickVal) {
@@ -477,22 +493,10 @@
       state.closingExiledName = String(exiledName || '').trim();
       state.closingExiledPhoto = getPlayerPhoto(state.closingExiledName);
 
-      clearClosingTimer();
       render();
 
-      function stepVote() {
-        if (!state.closingOpen || state.closingStage !== 'votes') return;
-        if (state.closingVoteIndex + 1 < state.closingVotesList.length) {
-          state.closingVoteIndex += 1;
-          render();
-          closingSequenceTimer = window.setTimeout(stepVote, 2300);
-        } else {
-          playExileVideoStage();
-        }
-      }
-
       if (state.closingVotesList.length > 0) {
-        closingSequenceTimer = window.setTimeout(stepVote, 2300);
+        scheduleNextVoteStep();
       } else {
         playExileVideoStage();
       }
@@ -655,6 +659,20 @@
       render();
     };
 
+    window.stepOrSkipVoteReveal = function () {
+      if (state.closingStage !== 'votes') {
+        finishClosingSequenceAndExit();
+        return;
+      }
+      if (state.closingVoteIndex + 1 < state.closingVotesList.length) {
+        state.closingVoteIndex += 1;
+        render();
+        scheduleNextVoteStep();
+      } else {
+        playExileVideoStage();
+      }
+    };
+
     window.skipOrCloseOvalOverlay = function () {
       if (state.closingStage === 'votes') {
         playExileVideoStage();
@@ -686,20 +704,22 @@
       if (state.closingStage === 'votes' && state.closingVotesList.length > 0) {
         var current = state.closingVotesList[state.closingVoteIndex] || state.closingVotesList[0];
         var photo = current.voterPhoto || getPlayerPhoto(current.voter);
+        var isLastVote = state.closingVoteIndex + 1 >= state.closingVotesList.length;
         return (
           '<div class="oval-overlay">' +
             '<div class="oval-modal">' +
-              '<span class="eyebrow">Esito Votazioni · Voto ' + (state.closingVoteIndex + 1) + ' di ' + state.closingVotesList.length + '</span>' +
+              '<span class="eyebrow">Esito Votazioni · Selfie ' + (state.closingVoteIndex + 1) + ' di ' + state.closingVotesList.length + '</span>' +
               (photo
                 ? '<img class="selfie-stage" src="' + esc(photo) + '" alt="' + esc(current.voter) + '" />'
-                : '<div class="selfie-stage" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px;color:var(--gold);">' + esc(String(current.voter || '?').charAt(0).toUpperCase()) + '</div>') +
+                : '<div class="selfie-stage" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px;color:var(--gold);">' + esc(String(current.voter || '?').charAt(0).toUpperCase()) + '</div>') +
               '<h2>' + esc(current.voter) + '</h2>' +
               '<div class="voted-target-box">' +
                 '<span class="voted-target-label">Ha votato per l’esilio</span>' +
                 '<div class="voted-target-name">' + esc(current.target || 'Nessuno') + '</div>' +
               '</div>' +
               '<div class="btn-row">' +
-                '<button type="button" class="btn-ghost" onclick="skipOrCloseOvalOverlay()">Vai al Video di Esilio →</button>' +
+                '<button type="button" class="btn-gold" onclick="stepOrSkipVoteReveal()">' + (isLastVote ? 'Vai al Video di Esilio →' : 'Prossimo Selfie →') + '</button>' +
+                '<button type="button" class="btn-ghost" onclick="skipOrCloseOvalOverlay()">Salta al Video</button>' +
               '</div>' +
             '</div>' +
           '</div>'
@@ -756,7 +776,6 @@
       var rowsHtml = aliveVoters.length
         ? aliveVoters.map(function (p) {
             var pk = nameKey(p.name);
-            var votesCount = Number(tallies[pk] || 0);
             var isMyChoice = myVoteTarget === pk;
             var hasVoted = Boolean(String((state.ovalVotes || {})[pk] || '').trim());
             var safeName = esc(p.name).replace(/'/g, '&#39;');
@@ -775,13 +794,14 @@
                   (photo ? '<img class="avatar-sm" src="' + esc(photo) + '" alt="' + esc(p.name) + '" />' : '') +
                   '<strong>' + esc(p.name) + '</strong>' +
                   '<span class="badge ' + (hasVoted ? 'badge-Emerald' : 'badge-Muted') + '">' + (hasVoted ? 'Ha votato' : 'In attesa') + '</span>' +
-                  '<span class="badge badge-Gold">Voti: ' + votesCount + '</span>' +
                 '</div>' +
                 '<div class="btn-row">' + actionHtml + '</div>' +
               '</div>'
             );
           }).join('')
         : '<p class="subtext">Nessun giocatore attivo disponibile per il voto.</p>';
+
+      void tallies;
 
       root.innerHTML =
         renderClosingOverlay() +
@@ -806,14 +826,14 @@
             '</div>' +
           '</div>' +
           '<div class="rule-banner">' +
-            '<strong>Regola del Turno:</strong> prima di ogni <strong>Notte</strong> (eccetto la prima Notte) si svolge il <strong>Tavolo Ovale</strong>. Il Mediatore ha +1 voto se attiva <strong>Argomenta</strong>; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
+            '<strong>Regola del Turno:</strong> i voti restano <strong>segreti</strong> fino alla chiusura della votazione. Il Mediatore ha +1 voto se attiva <strong>Argomenta</strong>; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
           '</div>' +
         '</header>' +
         bannerHtml +
         '<section class="card card-gold">' +
           '<div class="header-row">' +
             '<div><span class="eyebrow">Votazioni</span><h2>Giocatori in Gioco (' + aliveVoters.length + ')</h2></div>' +
-            '<span class="badge badge-Emerald">Giocatori eliminati esclusi</span>' +
+            '<span class="badge badge-Gold">Conteggio segreto</span>' +
           '</div>' +
           '<div class="candidate-list">' + rowsHtml + '</div>' +
         '</section>';
