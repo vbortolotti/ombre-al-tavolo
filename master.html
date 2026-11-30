@@ -67,6 +67,7 @@
     }
 
     .eyebrow-indigo { color: var(--indigo); }
+    .eyebrow-crimson { color: var(--crimson); }
 
     h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
@@ -125,6 +126,14 @@
     .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
     .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
     .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
+
+    .night-alert-box {
+      background: rgba(224, 82, 96, 0.16);
+      border: 1px solid rgba(224, 82, 96, 0.5);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #ffffff;
+    }
 
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 
@@ -475,7 +484,7 @@
       state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
       state.currentProgramSlot = 'oval';
       state.banner = {
-        text: sourceLabel + ': parte il TAVOLO OVALE.',
+        text: sourceLabel + ': parte la TAVOLO OVALE.',
         type: 'success'
       };
       await pushRoomUpdate({
@@ -513,27 +522,25 @@
         state.firstNightDone = true;
       }
       state.currentProgramSlot = isFirstNight ? 'first_night' : 'night';
-      state.nightAlertBanner = isFirstNight ? '' : NEW_NIGHT_PLAYER_ALERT;
+      state.nightAlertBanner = NEW_NIGHT_PLAYER_ALERT;
       state.tvMode = 'idle';
       state.tvVideo = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
-      if (!isFirstNight) {
-        state.masterChat = (state.masterChat || []).concat([{
-          id: 'night_alert_' + Date.now(),
-          fromMaster: true,
-          senderName: state.masterName || 'Master',
-          playerName: '',
-          text: NEW_NIGHT_PLAYER_ALERT,
-          createdAt: Date.now()
-        }]).slice(-150);
-      }
+      state.masterChat = (state.masterChat || []).concat([{
+        id: 'night_alert_' + Date.now(),
+        fromMaster: true,
+        senderName: state.masterName || 'Master',
+        playerName: '',
+        text: NEW_NIGHT_PLAYER_ALERT,
+        createdAt: Date.now()
+      }]).slice(-150);
 
       state.banner = {
         text: sourceLabel + (isFirstNight
-          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Quando hai finito premi "Concludi Notte" (senza Tavolo Ovale), poi potrai impostare il timer per il primo Tavolo Ovale.')
-          : (' — NOTTE #' + state.nightCount + ' avviata. Messaggio inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')),
+          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Avviso inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')
+          : (' — NOTTE #' + state.nightCount + ' avviata. Avviso inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')),
         type: 'info'
       };
 
@@ -1092,6 +1099,10 @@
         ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
         : '';
 
+      var nightAlertHtml = state.nightAlertBanner
+        ? '<div class="night-alert-box"><span class="eyebrow eyebrow-crimson">Messaggio Inviato ai Giocatori</span><div style="font-weight:700;margin-top:4px;">' + escapeHtml(state.nightAlertBanner) + '</div></div>'
+        : '';
+
       var aliveCount = state.players.filter(function (p) { return !isPlayerEliminated(p.name); }).length;
 
       root.innerHTML =
@@ -1110,6 +1121,7 @@
           '</div>' +
         '</header>' +
         bannerHtml +
+        nightAlertHtml +
         renderNavigationHub() +
         renderScheduleAndTimerSection() +
         renderVictorySection();
