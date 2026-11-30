@@ -213,7 +213,7 @@
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
     }
 
-    .media-box.win-box, .media-box.intro-box {
+    .media-box.win-box, .media-box.intro-box, .media-box.safe-box {
       border-color: rgba(229, 184, 92, 0.55);
     }
 
@@ -419,6 +419,7 @@
     var VIDEO_SOURCES = {
       intro: 'video/ingresso.mp4',
       kill: 'video/eliminazione.mp4',
+      no_kill: 'video/nessuna-vittima.mp4',
       exile: 'video/esilio.mp4',
       win_fedeli: 'video/vittoria-leali.mp4',
       win_traditori: 'video/vittoria-traditori.mp4',
@@ -609,9 +610,10 @@
       }
     }
 
-    async function publishTvSyncToRoom() {
+    async function publishTvSyncToRoom(effectiveKey) {
       var mode = tvState.tvMode || 'idle';
-      var mappedSrc = VIDEO_SOURCES[mode] || '';
+      var srcKey = effectiveKey || mode;
+      var mappedSrc = VIDEO_SOURCES[srcKey] || VIDEO_SOURCES[mode] || '';
       var payload = {
         roomCode: roomCode,
         tvMode: mode,
@@ -772,6 +774,26 @@
       syncTvVideoPlayback();
     }
 
+    function renderNoKillVideoPhase() {
+      var stage = document.getElementById('tv-stage');
+      if (!stage) return;
+      publishTvSyncToRoom('no_kill');
+      stage.innerHTML =
+        '<div class="media-box safe-box">' +
+          '<span class="eyebrow" style="color:var(--gold);">La Notte · Nessuna Vittima</span>' +
+          '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">Nessuno è stato eliminato nella notte</h2>' +
+          '<p class="idle-sub" style="margin-top:6px;font-size:14px;">Il tavolo resta al completo al termine della notte.</p>' +
+          '<div class="video-stage-wrap">' +
+            '<div class="overlay-badges">' +
+              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
+              '<span class="badge">Nessuna Vittima</span>' +
+            '</div>' +
+            '<video src="' + escapeHtml(VIDEO_SOURCES.no_kill) + '" autoplay playsinline controls></video>' +
+          '</div>' +
+        '</div>';
+      syncTvVideoPlayback();
+    }
+
     function renderKillVideoPhase(target, targetSelfie) {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
@@ -793,15 +815,15 @@
     function renderKillScene() {
       var stage = document.getElementById('tv-stage');
       if (!stage) return;
-      var target = tvState.tvKillTarget;
+      var target = String(tvState.tvKillTarget || '').trim();
       if (!target) {
         var deadList = (tvState.players || []).filter(function (p) { return p && (p.isDead || p.eliminated || p.alive === false); });
-        if (deadList.length) target = deadList[deadList.length - 1].name;
+        if (deadList.length) target = String(deadList[deadList.length - 1].name || '').trim();
       }
       var targetSelfie = findSelfieByName(target);
 
       if (!target) {
-        renderKillVideoPhase('', '');
+        renderNoKillVideoPhase();
         return;
       }
 
