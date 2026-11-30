@@ -166,6 +166,22 @@
       color: var(--muted);
     }
 
+    .step-pill-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(224, 82, 96, 0.16);
+      border: 1px solid rgba(224, 82, 96, 0.55);
+      color: #fca5a5;
+    }
+
+    .step-pill-btn.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+
     .step-pill.active {
       background: rgba(229, 184, 92, 0.18);
       border-color: var(--gold);
@@ -484,7 +500,7 @@
       render();
     }
 
-    async function triggerFirstNightFromTimer() {
+    async function triggerFirstNightFromTimer(fromManualClick) {
       state.nightTimerRunning = false;
       state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
@@ -497,7 +513,9 @@
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
-        text: 'Timer terminato: parte la PRIMA NOTTE. Dal prossimo timer partirà sempre la Tavolo Ovale.',
+        text: fromManualClick
+          ? 'Avviata la PRIMA NOTTE e il video di uccisione sulla TV. Dal prossimo timer partirà la Tavolo Ovale.'
+          : 'Timer terminato: parte la PRIMA NOTTE e il video di uccisione. Dal prossimo timer partirà sempre la Tavolo Ovale.',
         type: 'info'
       };
       await pushRoomUpdate({
@@ -513,7 +531,7 @@
 
     async function handleTimerExpired() {
       if (!state.firstNightDone) {
-        await triggerFirstNightFromTimer();
+        await triggerFirstNightFromTimer(false);
       } else {
         await triggerOvalFromTimerOrAction('Timer scaduto');
       }
@@ -576,8 +594,11 @@
     }
 
     async function setProgramSlot(slot) {
+      if (slot === 'first_night') {
+        await triggerFirstNightFromTimer(true);
+        return;
+      }
       state.currentProgramSlot = slot;
-      if (slot === 'first_night') state.firstNightDone = true;
       if (slot === 'oval') {
         await triggerOvalFromTimerOrAction('Apertura manuale');
         return;
@@ -733,16 +754,19 @@
         : Math.round(Number(state.nightTimerMinutesInput || 1) * 60);
 
       var slots = [
-        { key: 'ceremony', label: 'Cerimonia' },
-        { key: 'interlude', label: 'Interludio videoludico' },
-        { key: 'first_night', label: 'Prima Notte' },
-        { key: 'oval', label: 'Tavolo Ovale' },
-        { key: 'night', label: 'Notte' }
+        { key: 'ceremony', label: 'Cerimonia', clickable: false },
+        { key: 'interlude', label: 'Interludio videoludico', clickable: false },
+        { key: 'first_night', label: 'Prima Notte', clickable: true },
+        { key: 'oval', label: 'Tavolo Ovale', clickable: false },
+        { key: 'night', label: 'Notte', clickable: false }
       ];
 
       var pillsHtml = slots.map(function (s, idx) {
         var activeClass = state.currentProgramSlot === s.key ? ' active' : '';
         var arrow = idx < slots.length - 1 ? '<span class="step-arrow">→</span>' : '<span class="step-arrow">→ (ciclo ripetuto)</span>';
+        if (s.clickable) {
+          return '<button type="button" class="step-pill-btn' + activeClass + '" data-slot="first_night" title="Avvia Prima Notte e video uccisione">' + escapeHtml(s.label) + '</button>' + arrow;
+        }
         return '<span class="step-pill' + activeClass + '">' + escapeHtml(s.label) + '</span>' + arrow;
       }).join('');
 
@@ -760,11 +784,12 @@
           '</div>' +
 
           '<div class="scaletta-box">' +
-            '<strong>Scaletta del programma</strong>' +
+            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(clicca su <strong>Prima Notte</strong> per far partire Notte e video uccisione)</span>' +
             '<div class="scaletta-flow">' + pillsHtml + '</div>' +
             '<div class="btn-row" style="margin-top:10px;">' +
               '<button type="button" class="btn-ghost" data-slot="ceremony">Segna: Cerimonia</button>' +
               '<button type="button" class="btn-ghost" data-slot="interlude">Segna: Interludio</button>' +
+              '<button type="button" class="btn-crimson" data-slot="first_night">Prima Notte + Video</button>' +
               '<button type="button" class="btn-emerald" data-slot="oval">Apri Tavolo Ovale</button>' +
               '<button type="button" class="btn-ghost" data-slot="night">Segna: Notte</button>' +
             '</div>' +
@@ -898,7 +923,6 @@
         });
       }
 
-      var actBtn = root.querySelector('[data-action]');
       root.querySelectorAll('[data-action]').forEach(function (btn) {
         btn.addEventListener('click', async function () {
           var act = btn.getAttribute('data-action');
@@ -930,7 +954,6 @@
           }
         });
       });
-      void actBtn;
     }
 
     function render() {
