@@ -287,6 +287,7 @@
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
       eliminatedPlayers: [],
+      mediatorBoosted: false,
       ovalActive: true,
       ovalRoundCount: 0,
       ovalVotes: {},
@@ -348,9 +349,17 @@
       });
     }
 
+    function getAliveMediatorPlayer() {
+      return getAliveVoters().find(function (p) {
+        return p && p.assignedRoleKey === 'mediatore';
+      }) || null;
+    }
+
     function getVoterWeight(voterName) {
       var p = findPlayerByName(voterName);
-      if (p && p.assignedRoleKey === 'mediatore') return 2;
+      if (p && p.assignedRoleKey === 'mediatore' && state.mediatorBoosted === true) {
+        return 2;
+      }
       return 1;
     }
 
@@ -373,17 +382,32 @@
     function getTopVotedCandidateName(tallies) {
       var voters = getAliveVoters();
       if (!voters.length) return '';
-      var bestName = voters[0].name;
-      var bestVotes = Number(tallies[nameKey(voters[0].name)] || 0);
-      for (var i = 1; i < voters.length; i++) {
-        var vName = voters[i].name;
-        var vCount = Number(tallies[nameKey(vName)] || 0);
-        if (vCount > bestVotes) {
-          bestVotes = vCount;
-          bestName = vName;
+
+      var maxVotes = -1;
+      voters.forEach(function (v) {
+        var c = Number(tallies[nameKey(v.name)] || 0);
+        if (c > maxVotes) maxVotes = c;
+      });
+
+      var tiedCandidates = voters.filter(function (v) {
+        return Number(tallies[nameKey(v.name)] || 0) === maxVotes;
+      });
+
+      if (tiedCandidates.length === 1) {
+        return tiedCandidates[0].name;
+      }
+
+      var mediator = getAliveMediatorPlayer();
+      if (mediator) {
+        var medKey = nameKey(mediator.name);
+        var mediatorIsTied = tiedCandidates.some(function (c) { return nameKey(c.name) === medKey; });
+        var otherTied = tiedCandidates.find(function (c) { return nameKey(c.name) !== medKey; });
+        if (mediatorIsTied && otherTied) {
+          return otherTied.name;
         }
       }
-      return bestName;
+
+      return tiedCandidates[0] ? tiedCandidates[0].name : voters[0].name;
     }
 
     function buildVotesSummaryList(votesSnapshot) {
@@ -509,12 +533,14 @@
       state.players = updatedPlayers;
       state.eliminatedPlayers = updatedEliminated;
       state.ovalVotes = {};
+      state.mediatorBoosted = false;
       state.ovalActive = false;
       state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
 
       await syncState({
         players: state.players,
         eliminatedPlayers: state.eliminatedPlayers,
+        mediatorBoosted: false,
         ovalVotes: {},
         ovalActive: false,
         ovalRoundCount: state.ovalRoundCount,
@@ -528,6 +554,7 @@
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
+      if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
       if (typeof data.cycleCount === 'number') state.cycleCount = Math.max(1, Number(data.cycleCount));
@@ -557,6 +584,7 @@
         roomCode: state.roomCode,
         players: state.players,
         eliminatedPlayers: state.eliminatedPlayers,
+        mediatorBoosted: state.mediatorBoosted,
         ovalActive: state.ovalActive,
         ovalRoundCount: state.ovalRoundCount,
         ovalVotes: state.ovalVotes,
@@ -600,11 +628,13 @@
       var votesList = buildVotesSummaryList(state.ovalVotes);
       var tick = Date.now();
       state.ovalVotes = {};
+      state.mediatorBoosted = false;
       state.ovalActive = false;
       state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
       await syncState({
         players: state.players,
         eliminatedPlayers: state.eliminatedPlayers,
+        mediatorBoosted: false,
         ovalVotes: {},
         ovalActive: false,
         ovalClosing: {
@@ -619,8 +649,9 @@
     window.resetOvalVotes = async function () {
       if (!state.isMasterView) return;
       state.ovalVotes = {};
-      state.banner = { text: 'Voti del Tavolo Ovale azzerati per una nuova votazione.', type: 'info' };
-      await syncState({ ovalVotes: {} });
+      state.mediatorBoosted = false;
+      state.banner = { text: 'Voti e potenziamento del Tavolo Ovale azzerati per una nuova votazione.', type: 'info' };
+      await syncState({ ovalVotes: {}, mediatorBoosted: false });
       render();
     };
 
@@ -635,7 +666,8 @@
     window.closeOvalAndReturn = async function () {
       if (state.isMasterView) {
         state.ovalActive = false;
-        await syncState({ ovalActive: false });
+        state.mediatorBoosted = false;
+        await syncState({ ovalActive: false, mediatorBoosted: false });
         window.location.href = 'master.html';
       } else {
         window.location.replace(getPlayerDestinationUrl());
@@ -774,7 +806,7 @@
             '</div>' +
           '</div>' +
           '<div class="rule-banner">' +
-            '<strong>Regola del Turno:</strong> prima di ogni <strong>Notte</strong> (eccetto la prima Notte) si svolge il <strong>Tavolo Ovale</strong>. Il Mediatore ha +1 voto; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
+            '<strong>Regola del Turno:</strong> prima di ogni <strong>Notte</strong> (eccetto la prima Notte) si svolge il <strong>Tavolo Ovale</strong>. Il Mediatore ha +1 voto se attiva <strong>Argomenta</strong>; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
           '</div>' +
         '</header>' +
         bannerHtml +
