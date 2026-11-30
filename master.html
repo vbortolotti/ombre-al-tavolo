@@ -354,6 +354,22 @@
       });
     }
 
+    function resolveNightVictimName() {
+      if (state.nightKillTarget && String(state.nightKillTarget).trim()) {
+        return String(state.nightKillTarget).trim();
+      }
+      var deadList = (state.players || []).filter(function (p) {
+        return p && p.name && !isMasterAccountName(p.name) && (p.eliminated === true || p.alive === false || p.status === 'eliminated');
+      });
+      if (deadList.length > 0) {
+        return String(deadList[deadList.length - 1].name || '').trim();
+      }
+      if (Array.isArray(state.eliminatedPlayers) && state.eliminatedPlayers.length > 0) {
+        return String(state.eliminatedPlayers[state.eliminatedPlayers.length - 1] || '').trim();
+      }
+      return '';
+    }
+
     function applyRoomSnapshot(data) {
       if (!data || typeof data !== 'object') return;
 
@@ -494,6 +510,8 @@
         ovalTableOpen: true,
         ovalRedirectUrl: 'tavola-ovale.html',
         ovalRoundCount: state.ovalRoundCount,
+        ovalVotes: {},
+        ovalClosing: null,
         currentProgramSlot: state.currentProgramSlot,
         roomTimer: buildRoomTimerPayload()
       });
@@ -507,21 +525,26 @@
         clearInterval(nightTimerInterval);
         nightTimerInterval = null;
       }
+      var victimName = resolveNightVictimName();
       state.firstNightDone = true;
       state.currentProgramSlot = 'first_night';
       state.tvMode = 'kill';
+      state.tvKillTarget = victimName;
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
         text: fromManualClick
-          ? 'Avviata la PRIMA NOTTE e il video di uccisione sulla TV. Dal prossimo timer partirà la Tavolo Ovale.'
-          : 'Timer terminato: parte la PRIMA NOTTE e il video di uccisione. Dal prossimo timer partirà sempre la Tavolo Ovale.',
+          ? ('Avviata la PRIMA NOTTE e il video di eliminazione' + (victimName ? (' per ' + victimName) : '') + '. Dal prossimo timer partirà la Tavolo Ovale.')
+          : ('Timer terminato: parte la PRIMA NOTTE' + (victimName ? (' — eliminato: ' + victimName) : '') + '. Dal prossimo timer partirà sempre la Tavolo Ovale.'),
         type: 'info'
       };
       await pushRoomUpdate({
         firstNightDone: true,
         currentProgramSlot: state.currentProgramSlot,
-        tvMode: state.tvMode,
+        tvMode: 'kill',
+        tvVideo: 'video/eliminazione.mp4',
+        tvKillTarget: victimName,
+        tvAssassinTarget: '',
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick,
         roomTimer: buildRoomTimerPayload()
@@ -587,6 +610,7 @@
       await pushRoomUpdate({
         currentProgramSlot: state.currentProgramSlot,
         tvMode: state.tvMode,
+        tvVideo: 'video/ingresso.mp4',
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -642,11 +666,14 @@
 
     async function setTvStandby() {
       state.tvMode = 'idle';
+      state.tvKillTarget = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = { text: 'Schermo TV rimesso in standby.', type: 'info' };
       await pushRoomUpdate({
         tvMode: state.tvMode,
+        tvKillTarget: '',
+        tvVideo: '',
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -682,6 +709,8 @@
         nightTimerInterval = null;
       }
       state.tvMode = 'idle';
+      state.tvKillTarget = '';
+      state.tvExileTarget = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.masterChat = [];
@@ -695,6 +724,9 @@
       await pushRoomUpdate({
         ovalSessionActive: false,
         ovalTableOpen: false,
+        ovalClosing: null,
+        tvVideo: '',
+        tvAssassinTarget: '',
         roomTimer: buildRoomTimerPayload()
       });
       render();
