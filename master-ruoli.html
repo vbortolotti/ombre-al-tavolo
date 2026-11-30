@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ombre al Tavolo — Giocatori e Ruoli</title>
+  <title>Ombre al Tavolo — Cerimonia, Giocatori e Ruoli</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -31,7 +31,7 @@
     }
 
     .app-wrap {
-      max-width: 980px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 24px 16px 64px;
       display: flex;
@@ -46,7 +46,7 @@
       padding: 20px;
     }
 
-    .card-gold { border-color: rgba(229, 184, 92, 0.42); }
+    .card-gold { border-color: rgba(229, 184, 92, 0.35); }
 
     .header-row {
       display: flex;
@@ -65,8 +65,9 @@
       display: block;
     }
 
-    h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
-    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
+    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    h3 { margin: 0; font-size: 15px; font-weight: 700; color: #ffffff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -79,20 +80,52 @@
     button {
       cursor: pointer;
       font-weight: 600;
+      transition: opacity 0.15s ease;
     }
 
-    input[type="text"], select {
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    select, input[type="text"] {
+      width: 100%;
       background: var(--bg);
-      color: #fff;
+      color: #ffffff;
       border: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 10px 12px;
       font-size: 13px;
     }
 
-    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
-    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
-    .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; font-size: 12px; }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-Traditori { background: rgba(224, 82, 96, 0.15); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
+    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
+    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
+    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
+    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
 
     .banner {
       border-radius: 12px;
@@ -106,13 +139,9 @@
     .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
     .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
 
-    .player-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 
+    .player-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .player-row {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -122,18 +151,43 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .player-row.eliminated { opacity: 0.58; }
+    .player-row.eliminated { opacity: 0.62; border-color: rgba(224, 82, 96, 0.35); }
 
-    .score-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 16px;
+    .player-meta { display: flex; align-items: center; gap: 12px; }
+    .avatar-sm {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 800;
       color: var(--gold);
-      min-width: 36px;
-      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .ceremony-stage {
+      background: var(--bg);
+      border: 1px solid rgba(229, 184, 92, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .big-reveal {
+      background: rgba(229, 184, 92, 0.1);
+      border: 1px solid rgba(229, 184, 92, 0.45);
+      border-radius: 12px;
+      padding: 14px;
     }
   </style>
 
@@ -154,10 +208,34 @@
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
+    var MISSION_CATALOG_URL = 'catalogo_missioni_ombre_al_tavolo.json';
+
+    var ROLE_DETAILS = {
+      assassino: { name: 'Assassino', faction: 'Traditori' },
+      sabotatore: { name: 'Sabotatore', faction: 'Traditori' },
+      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori' },
+      investigatore: { name: 'Investigatore', faction: 'Fedeli' },
+      guardia: { name: 'Guardia', faction: 'Fedeli' },
+      martire: { name: 'Martire', faction: 'Fedeli' },
+      mediatore: { name: 'Mediatore', faction: 'Fedeli' },
+      cacciatore: { name: 'Cacciatore', faction: 'Neutro' }
+    };
+
+    var FALLBACK_CATALOG = [
+      { id: 'TRD-01', faction: 'Traditori', title: 'Sguardo d’Intesa', type: 'Contatto', repeatable: true, points: 1, desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.' },
+      { id: 'FED-01', faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, points: 1, desc: 'Fai una domanda diretta su un fatto avvenuto durante il turno.' },
+      { id: 'NEU-01', faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, points: 1, desc: 'Rispondi a una provocazione mantenendo un tono calmo e neutro.' }
+    ];
 
     function initFirestore() {
       try {
@@ -183,223 +261,643 @@
       }
     }
 
+    function isValidAvatarSrc(val) {
+      var s = String(val || '').trim();
+      return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s) || /^https?:\/\//i.test(s);
+    }
+
     var access = readAccess();
     var state = {
       roomCode: access.roomCode,
       masterName: access.playerName,
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
-      eliminatedPlayers: [],
+      playerSelfies: {},
+      missionAssignments: {},
       playerPoints: {},
+      shieldedPlayers: [],
+      martyrShieldedPlayers: [],
+      sabotagedPlayers: [],
+      eliminatedPlayers: [],
+      allowDuplicateRoles: true,
+      rolesConfirmed: false,
+      catalog: FALLBACK_CATALOG.slice(),
+      ceremonyStepIndex: 0,
+      ceremonyRoleKey: 'assassino',
+      newPlayerName: '',
       banner: null
     };
 
-    function nameKey(n) { return String(n || '').trim().toLowerCase(); }
-    function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
-
-    function isMasterName(n) {
-      var k = nameKey(n);
-      return !k || k === 'master' || k === nameKey(state.masterName);
+    function getRoomRef() {
+      if (!firestoreDb) return null;
+      return doc(firestoreDb, 'stanze', state.roomCode);
     }
 
-    function isEliminated(name) {
-      var k = nameKey(name);
+    function nameKeyOf(n) {
+      return String(n || '').trim().toLowerCase();
+    }
+
+    function isMasterAccountName(n) {
+      var k = nameKeyOf(n);
+      return !k || k === 'master' || k === nameKeyOf(state.masterName);
+    }
+
+    function isPlayerEliminated(name) {
+      var k = nameKeyOf(name);
       if (!k) return false;
-      if ((state.eliminatedPlayers || []).some(function (x) { return nameKey(x) === k; })) return true;
-      var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === k; });
+      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
+      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
     }
 
-    function getPoints(name) {
-      var k = nameKey(name);
-      var pts = state.playerPoints || {};
-      if (pts[k] !== undefined) return Number(pts[k] || 0);
-      if (pts[name] !== undefined) return Number(pts[name] || 0);
-      return 0;
+    function getActivePlayers() {
+      return (state.players || []).filter(function (p) {
+        return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
+      });
     }
 
-    function applySnapshot(data) {
-      if (!data || typeof data !== 'object') return;
-      if (Array.isArray(data.players)) {
-        state.players = data.players.filter(function (p) {
-          return p && p.name && !isMasterName(p.name) && p.isMaster !== true;
+    function purgeEliminatedPlayerFromState(playerName) {
+      var k = nameKeyOf(playerName);
+      if (!k) return;
+      state.shieldedPlayers = (state.shieldedPlayers || []).filter(function (n) { return nameKeyOf(n) !== k; });
+      state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) { return nameKeyOf(n) !== k; });
+      state.sabotagedPlayers = (state.sabotagedPlayers || []).filter(function (n) { return nameKeyOf(n) !== k; });
+      if (state.missionAssignments && state.missionAssignments[k]) {
+        state.missionAssignments[k] = (state.missionAssignments[k] || []).map(function (m) {
+          return Object.assign({}, m, { playerClaimedDone: false, masterApproved: false, done: false });
         });
       }
-      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
-      if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = Object.assign({}, data.playerPoints);
+      if (state.playerPoints && state.playerPoints[k] !== undefined) {
+        state.playerPoints[k] = 0;
+      }
+    }
 
+    function shuffleArray(items) {
+      var arr = (items || []).slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function buildRandomRoleDeck(playerCount, allowDuplicates) {
+      var allKeys = Object.keys(ROLE_DETAILS);
+      if (!allKeys.length || playerCount <= 0) return [];
+      if (allowDuplicates) {
+        var dupDeck = [];
+        for (var i = 0; i < playerCount; i++) {
+          dupDeck.push(allKeys[Math.floor(Math.random() * allKeys.length)]);
+        }
+        return dupDeck;
+      }
+      var deck = [];
+      if (playerCount >= 2) {
+        deck.push('assassino');
+        deck.push('investigatore');
+      }
+      var remaining = shuffleArray(allKeys.filter(function (rk) {
+        return rk !== 'assassino' && rk !== 'investigatore';
+      }));
+      while (deck.length < playerCount) {
+        if (!remaining.length) {
+          remaining = shuffleArray(allKeys);
+        }
+        deck.push(remaining.pop());
+      }
+      return shuffleArray(deck.slice(0, playerCount));
+    }
+
+    function buildFiveMissionsForFaction(faction, existingList) {
+      var pool = state.catalog.filter(function (item) {
+        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+      });
+      if (!pool.length) {
+        pool = FALLBACK_CATALOG.filter(function (item) {
+          return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
+        });
+      }
+      if (!pool.length) pool = FALLBACK_CATALOG.slice();
+      var prev = Array.isArray(existingList) ? existingList : [];
+      var out = [];
+      for (var i = 0; i < 5; i++) {
+        var catItem = pool[i % pool.length];
+        var oldItem = prev[i] || {};
+        var approved = Boolean(oldItem.masterApproved);
+        var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
+        out.push({
+          slot: i + 1,
+          id: catItem.id || ('M' + (i + 1)),
+          title: oldItem.title && oldItem.customAssigned ? oldItem.title : (catItem.title || ('Missione ' + (i + 1))),
+          type: oldItem.type && oldItem.customAssigned ? oldItem.type : (catItem.type || 'Verbale'),
+          repeatable: oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable),
+          points: Number(catItem.points || 1),
+          desc: oldItem.desc && oldItem.customAssigned ? oldItem.desc : (catItem.desc || catItem.description || ''),
+          customAssigned: Boolean(oldItem.customAssigned),
+          playerClaimedDone: claimed,
+          masterApproved: approved,
+          done: approved || claimed
+        });
+      }
+      return out;
+    }
+
+    function recomputePlayerPoints(key, list) {
+      var approvedCount = (list || []).filter(function (m) { return Boolean(m.masterApproved); }).length;
+      state.playerPoints[key] = approvedCount;
+    }
+
+    function applyRoomSnapshot(data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.playerSelfies && typeof data.playerSelfies === 'object') {
+        state.playerSelfies = Object.assign({}, data.playerSelfies);
+      }
+      if (Array.isArray(data.players)) {
+        state.players = data.players.filter(function (p) {
+          return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
+        });
+      }
+      if (typeof data.allowDuplicateRoles === 'boolean') {
+        state.allowDuplicateRoles = data.allowDuplicateRoles;
+      }
+      if (typeof data.rolesConfirmed === 'boolean') {
+        state.rolesConfirmed = data.rolesConfirmed;
+      }
+      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
+      state.shieldedPlayers = Array.isArray(data.shieldedPlayers) ? data.shieldedPlayers.slice() : [];
+      state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
+      state.sabotagedPlayers = Array.isArray(data.sabotagedPlayers) ? data.sabotagedPlayers.slice() : [];
+
+      state.eliminatedPlayers.forEach(function (elimName) {
+        purgeEliminatedPlayerFromState(elimName);
+      });
+      state.players.forEach(function (p) {
+        if (isPlayerEliminated(p.name)) {
+          purgeEliminatedPlayerFromState(p.name);
+        }
+      });
+
+      if (data.missionAssignments && typeof data.missionAssignments === 'object') {
+        state.missionAssignments = Object.assign({}, data.missionAssignments);
+      }
+      if (data.playerPoints && typeof data.playerPoints === 'object') {
+        state.playerPoints = Object.assign({}, data.playerPoints);
+      }
+      saveLocal();
+    }
+
+    function saveLocal() {
       try {
         var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
         var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
-        Object.assign(cur, data, { roomCode: state.roomCode });
+        cur.roomCode = state.roomCode;
+        cur.players = state.players;
+        cur.playerSelfies = state.playerSelfies;
+        cur.missionAssignments = state.missionAssignments;
+        cur.playerPoints = state.playerPoints;
+        cur.shieldedPlayers = state.shieldedPlayers;
+        cur.martyrShieldedPlayers = state.martyrShieldedPlayers;
+        cur.sabotagedPlayers = state.sabotagedPlayers;
+        cur.eliminatedPlayers = state.eliminatedPlayers;
+        cur.allowDuplicateRoles = state.allowDuplicateRoles;
+        cur.rolesConfirmed = state.rolesConfirmed;
+        cur.updatedAt = Date.now();
         localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
     }
 
-    async function syncRoom(extra) {
-      var payload = Object.assign({
-        roomCode: state.roomCode,
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        playerPoints: state.playerPoints,
-        updatedAt: Date.now()
-      }, extra || {});
-
-      try {
-        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
-        Object.assign(cur, payload);
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
-      } catch (_e) {}
-
+    async function pushRoomUpdate(extra) {
+      saveLocal();
       var ref = getRoomRef();
       if (!ref) return;
       try {
-        await setDoc(ref, payload, { merge: true });
+        await setDoc(ref, Object.assign({
+          roomCode: state.roomCode,
+          players: state.players,
+          playerSelfies: state.playerSelfies,
+          missionAssignments: state.missionAssignments,
+          playerPoints: state.playerPoints,
+          shieldedPlayers: state.shieldedPlayers,
+          martyrShieldedPlayers: state.martyrShieldedPlayers,
+          sabotagedPlayers: state.sabotagedPlayers,
+          eliminatedPlayers: state.eliminatedPlayers,
+          allowDuplicateRoles: state.allowDuplicateRoles,
+          rolesConfirmed: state.rolesConfirmed,
+          updatedAt: Date.now()
+        }, extra || {}), { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
-        state.syncStatus = 'Locale';
+        state.syncStatus = 'Locale (controlla regole Firestore)';
       }
     }
 
-    window.addPlayer = async function () {
-      var inp = document.getElementById('new-player-name');
-      var name = String(inp ? inp.value : '').trim();
-      if (!name || isMasterName(name)) return;
-      if (state.players.some(function (p) { return nameKey(p.name) === nameKey(name); })) {
-        state.banner = { text: name + ' è già presente nella stanza.', type: 'error' };
+    function getPlayerAvatar(name) {
+      var k = nameKeyOf(name);
+      if (k && state.playerSelfies && isValidAvatarSrc(state.playerSelfies[k])) return state.playerSelfies[k];
+      var found = (state.players || []).find(function (p) { return nameKeyOf(p.name) === k; });
+      if (found && isValidAvatarSrc(found.selfie || found.selfieDataUrl)) return found.selfie || found.selfieDataUrl;
+      return '';
+    }
+
+    window.setNewPlayerName = function (val) { state.newPlayerName = String(val || ''); };
+
+    window.toggleDuplicateRolesOption = async function (checked) {
+      state.allowDuplicateRoles = Boolean(checked);
+      state.banner = {
+        text: state.allowDuplicateRoles
+          ? 'Ripetizione ruoli casuali ATTIVA: i ruoli possono ripetersi anche con pochi giocatori.'
+          : 'Ripetizione ruoli casuali DISATTIVA: cerca di distribuire ruoli distinti finché disponibili.',
+        type: 'info'
+      };
+      await pushRoomUpdate({ allowDuplicateRoles: state.allowDuplicateRoles });
+      render();
+    };
+
+    window.addPlayerToRoom = async function () {
+      var inp = document.getElementById('master-new-player-input');
+      var clean = String((inp ? inp.value : state.newPlayerName) || '').trim();
+      if (!clean) {
+        state.banner = { text: 'Inserisci un nome giocatore valido.', type: 'error' };
         render();
         return;
       }
-      state.players.push({ name: name, assignedRoleKey: null, eliminated: false, alive: true, status: 'alive' });
-      if (inp) inp.value = '';
-      state.banner = { text: 'Giocatore ' + name + ' aggiunto.', type: 'success' };
-      await syncRoom({ players: state.players });
-      render();
-    };
-
-    window.changeRole = async function (name, roleKey) {
-      state.players = state.players.map(function (p) {
-        if (nameKey(p.name) !== nameKey(name)) return p;
-        return Object.assign({}, p, { assignedRoleKey: roleKey || null });
-      });
-      state.banner = { text: 'Ruolo aggiornato per ' + name + '.', type: 'info' };
-      await syncRoom({ players: state.players });
-      render();
-    };
-
-    window.changePoints = async function (name, delta) {
-      var k = nameKey(name);
-      if (!k) return;
-      state.playerPoints[k] = getPoints(name) + Number(delta || 0);
-      await syncRoom({ playerPoints: state.playerPoints });
-      render();
-    };
-
-    window.toggleElim = async function (name) {
-      var k = nameKey(name);
-      var elim = !isEliminated(name);
-      state.players = state.players.map(function (p) {
-        if (nameKey(p.name) !== k) return p;
-        return Object.assign({}, p, { eliminated: elim, alive: !elim, status: elim ? 'eliminated' : 'alive' });
-      });
-      if (elim) {
-        if (!state.eliminatedPlayers.some(function (x) { return nameKey(x) === k; })) state.eliminatedPlayers.push(name);
-      } else {
-        state.eliminatedPlayers = state.eliminatedPlayers.filter(function (x) { return nameKey(x) !== k; });
+      var k = nameKeyOf(clean);
+      var exists = state.players.some(function (p) { return nameKeyOf(p.name) === k; });
+      if (exists) {
+        state.banner = { text: 'Il giocatore "' + clean + '" è già presente nella stanza.', type: 'info' };
+        render();
+        return;
       }
-      await syncRoom({ players: state.players, eliminatedPlayers: state.eliminatedPlayers });
+      state.players.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: clean,
+        boardUnlocked: true,
+        assignedRoleKey: null,
+        eliminated: false,
+        alive: true,
+        joinedAt: Date.now()
+      });
+      state.newPlayerName = '';
+      if (inp) inp.value = '';
+      state.banner = { text: 'Giocatore "' + clean + '" aggiunto alla stanza ' + state.roomCode + '.', type: 'success' };
+      await pushRoomUpdate();
       render();
     };
 
-    function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    window.removePlayerFromRoom = async function (playerName) {
+      var k = nameKeyOf(playerName);
+      state.players = state.players.filter(function (p) { return nameKeyOf(p.name) !== k; });
+      state.eliminatedPlayers = state.eliminatedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      state.shieldedPlayers = state.shieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      state.martyrShieldedPlayers = state.martyrShieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      state.sabotagedPlayers = state.sabotagedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      state.banner = { text: 'Giocatore "' + playerName + '" rimosso dalla stanza.', type: 'info' };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.assignRoleToPlayer = async function (playerName, roleKey) {
+      var k = nameKeyOf(playerName);
+      var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
+      if (idx === -1) return;
+      var normalizedRole = roleKey && ROLE_DETAILS[roleKey] ? roleKey : null;
+      state.players[idx].assignedRoleKey = normalizedRole;
+      state.rolesConfirmed = false;
+
+      if (normalizedRole) {
+        var rInfo = ROLE_DETAILS[normalizedRole];
+        var built = buildFiveMissionsForFaction(rInfo.faction, state.missionAssignments[k] || []);
+        state.missionAssignments[k] = built;
+        recomputePlayerPoints(k, built);
+      }
+
+      state.banner = {
+        text: 'Bozza aggiornata per ' + state.players[idx].name + ': premi "Conferma assegnazione" per renderla visibile ai giocatori.',
+        type: 'info'
+      };
+      await pushRoomUpdate({ rolesConfirmed: false });
+      render();
+    };
+
+    window.randomizeRolesForActivePlayers = async function () {
+      var activeList = getActivePlayers();
+      if (!activeList.length) {
+        state.banner = { text: 'Nessun giocatore attivo a cui assegnare ruoli casuali.', type: 'info' };
+        render();
+        return;
+      }
+      var deck = buildRandomRoleDeck(activeList.length, state.allowDuplicateRoles);
+      activeList.forEach(function (activeP, idx) {
+        var roleKey = deck[idx];
+        var targetIdx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === nameKeyOf(activeP.name); });
+        if (targetIdx !== -1 && roleKey && ROLE_DETAILS[roleKey]) {
+          state.players[targetIdx].assignedRoleKey = roleKey;
+          var k = nameKeyOf(state.players[targetIdx].name);
+          var faction = ROLE_DETAILS[roleKey].faction;
+          var built = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+          state.missionAssignments[k] = built;
+          recomputePlayerPoints(k, built);
+        }
+      });
+
+      state.rolesConfirmed = false;
+      state.banner = {
+        text: 'Anteprima ruoli generata per ' + activeList.length + ' giocatori: controlla o modifica i ruoli e poi premi "Conferma assegnazione".',
+        type: 'info'
+      };
+      await pushRoomUpdate({ rolesConfirmed: false });
+      render();
+    };
+
+    window.confirmRolesAssignment = async function () {
+      state.rolesConfirmed = true;
+      state.banner = {
+        text: 'Assegnazione dei ruoli confermata! Ora i giocatori possono visualizzare il proprio ruolo.',
+        type: 'success'
+      };
+      await pushRoomUpdate({ rolesConfirmed: true });
+      render();
+    };
+
+    window.toggleEliminatePlayer = async function (playerName) {
+      var k = nameKeyOf(playerName);
+      var idx = state.players.findIndex(function (p) { return nameKeyOf(p.name) === k; });
+      if (idx === -1) return;
+      var currentlyElim = isPlayerEliminated(playerName);
+      var nextElim = !currentlyElim;
+      state.players[idx].eliminated = nextElim;
+      state.players[idx].alive = !nextElim;
+      state.players[idx].status = nextElim ? 'eliminated' : 'alive';
+      if (nextElim) {
+        if (!state.eliminatedPlayers.some(function (n) { return nameKeyOf(n) === k; })) {
+          state.eliminatedPlayers.push(state.players[idx].name);
+        }
+        purgeEliminatedPlayerFromState(state.players[idx].name);
+      } else {
+        state.eliminatedPlayers = state.eliminatedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      }
+      state.banner = {
+        text: nextElim
+          ? ('Giocatore "' + state.players[idx].name + '" segnato come eliminato.')
+          : ('Giocatore "' + state.players[idx].name + '" riportato in gioco.'),
+        type: 'info'
+      };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.adjustPlayerPoints = async function (playerName, delta) {
+      var k = nameKeyOf(playerName);
+      if (!k) return;
+      var cur = Number(state.playerPoints[k] || 0);
+      state.playerPoints[k] = Math.max(0, cur + Number(delta || 0));
+      state.banner = { text: 'Punti di ' + playerName + ' aggiornati a ' + state.playerPoints[k] + '.', type: 'info' };
+      await pushRoomUpdate();
+      render();
+    };
+
+    window.setCeremonyStep = function (idx) {
+      state.ceremonyStepIndex = Math.max(0, Math.min(3, Number(idx || 0)));
+      render();
+    };
+
+    window.setCeremonyRole = function (rk) {
+      state.ceremonyRoleKey = rk && ROLE_DETAILS[rk] ? rk : 'assassino';
+      render();
+    };
+
+    window.goToMasterHome = function () { window.location.href = 'master.html'; };
+    window.goToMasterMissions = function () { window.location.href = 'master-missioni.html'; };
+    window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(value) {
+      return escapeHtml(value).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
+    }
+
+    function renderAvatarSm(name) {
+      var src = getPlayerAvatar(name);
+      if (isValidAvatarSrc(src)) {
+        return '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(name) + '" class="avatar-sm" />';
+      }
+      return '<div class="avatar-sm">' + escapeHtml(String(name || 'G').slice(0, 1).toUpperCase()) + '</div>';
+    }
+
+    function renderCeremonySection() {
+      var steps = [
+        '1. Apertura e Silenzio',
+        '2. Chiamata Ruolo & Risposta',
+        '3. Conferma Schede Private',
+        '4. Chiusura Cerimonia'
+      ];
+      var activeRole = ROLE_DETAILS[state.ceremonyRoleKey] || ROLE_DETAILS.assassino;
+      var rolePlayers = getActivePlayers().filter(function (p) {
+        return p.assignedRoleKey === state.ceremonyRoleKey;
+      });
+      var stepBtns = steps.map(function (label, idx) {
+        var cls = state.ceremonyStepIndex === idx ? 'btn-gold' : 'btn-ghost';
+        return '<button type="button" class="' + cls + '" onclick="setCeremonyStep(' + idx + ')">' + escapeHtml(label) + '</button>';
+      }).join('');
+      var roleOpts = Object.keys(ROLE_DETAILS).map(function (rk) {
+        return '<option value="' + rk + '"' + (state.ceremonyRoleKey === rk ? ' selected' : '') + '>' + escapeHtml(ROLE_DETAILS[rk].name) + ' (' + escapeHtml(ROLE_DETAILS[rk].faction) + ')</option>';
+      }).join('');
+
+      var holderHtml = rolePlayers.length
+        ? rolePlayers.map(function (p) {
+            return '<span class="badge badge-' + activeRole.faction + '">' + escapeHtml(p.name) + '</span>';
+          }).join(' ')
+        : '<span class="subtext">Nessun giocatore attivo assegnato a questo ruolo al momento.</span>';
+
+      return (
+        '<section class="card card-gold">' +
+          '<div class="header-row">' +
+            '<div><span class="eyebrow">Guida del Master</span><h2>Cerimonia dei Ruoli</h2></div>' +
+            '<span class="badge badge-Indigo">Step ' + (state.ceremonyStepIndex + 1) + ' / 4</span>' +
+          '</div>' +
+          '<div class="ceremony-stage">' +
+            '<div class="btn-row">' + stepBtns + '</div>' +
+            '<div class="big-reveal">' +
+              '<div class="header-row"><div><span class="eyebrow">Step Attivo</span><h3>' + escapeHtml(steps[state.ceremonyStepIndex]) + '</h3></div></div>' +
+              '<p class="subtext" style="color:#e5e7eb;margin-top:6px;">Invita i giocatori ad aprire la propria <strong>Scheda Privata</strong> sul telefono e richiama i ruoli uno alla volta senza svelare le identità al tavolo.</p>' +
+              '<div class="grid-2" style="margin-top:12px;">' +
+                '<div><label class="subtext" style="display:block;margin-bottom:4px;">Ruolo da richiamare</label><select onchange="setCeremonyRole(this.value)">' + roleOpts + '</select></div>' +
+                '<div><span class="subtext" style="display:block;margin-bottom:6px;">Giocatori assegnati (visibile solo al Master)</span><div class="btn-row">' + holderHtml + '</div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</section>'
+      );
+    }
+
+    function renderPlayersAndRolesSection() {
+      var rowsHtml = state.players.length
+        ? state.players.map(function (p) {
+            var k = nameKeyOf(p.name);
+            var elim = isPlayerEliminated(p.name);
+            var roleKey = p.assignedRoleKey && ROLE_DETAILS[p.assignedRoleKey] ? p.assignedRoleKey : '';
+            var roleObj = roleKey ? ROLE_DETAILS[roleKey] : null;
+            var pts = elim ? 0 : (state.playerPoints[k] !== undefined ? Number(state.playerPoints[k] || 0) : 0);
+            var safeName = escapeJsSingle(p.name);
+
+            var roleSelectOpts = '<option value="">-- Nessun ruolo --</option>' + Object.keys(ROLE_DETAILS).map(function (rk) {
+              return '<option value="' + rk + '"' + (roleKey === rk ? ' selected' : '') + '>' + escapeHtml(ROLE_DETAILS[rk].name) + ' (' + escapeHtml(ROLE_DETAILS[rk].faction) + ')</option>';
+            }).join('');
+
+            var statusBadges = [];
+            if (roleObj) {
+              statusBadges.push('<span class="badge badge-' + roleObj.faction + '">' + escapeHtml(roleObj.name) + ' · ' + escapeHtml(roleObj.faction) + '</span>');
+            } else {
+              statusBadges.push('<span class="badge badge-Muted">Ruolo non assegnato</span>');
+            }
+            if (!state.rolesConfirmed && roleObj) {
+              statusBadges.push('<span class="badge badge-Neutro">In bozza (non visibile)</span>');
+            }
+            if (elim) {
+              statusBadges.push('<span class="badge badge-Traditori">Eliminato</span>');
+            }
+            if ((state.shieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
+              statusBadges.push('<span class="badge badge-Fedeli">Scudo 1 Notte</span>');
+            }
+            if ((state.martyrShieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
+              statusBadges.push('<span class="badge badge-Neutro">Scudo Martire</span>');
+            }
+            if ((state.sabotagedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
+              statusBadges.push('<span class="badge badge-Traditori">Sabotato</span>');
+            }
+
+            return (
+              '<div class="player-row ' + (elim ? 'eliminated' : '') + '">' +
+                '<div class="player-meta">' +
+                  renderAvatarSm(p.name) +
+                  '<div>' +
+                    '<div style="font-size:15px;font-weight:800;color:#fff;">' + escapeHtml(p.name) + ' <span class="badge badge-Muted" style="margin-left:6px;">Punti: ' + pts + '</span></div>' +
+                    '<div class="btn-row" style="margin-top:5px;">' + statusBadges.join('') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="btn-row">' +
+                  (elim
+                    ? '<span class="badge badge-Traditori">Fuori gioco · Nessuna azione</span>'
+                    : (
+                        '<select style="width:auto;min-width:190px;" onchange="assignRoleToPlayer(&#39;' + safeName + '&#39;, this.value)">' + roleSelectOpts + '</select>' +
+                        '<button type="button" class="btn-ghost" onclick="adjustPlayerPoints(&#39;' + safeName + '&#39;, 1)">+1 Pt</button>' +
+                        '<button type="button" class="btn-ghost" onclick="adjustPlayerPoints(&#39;' + safeName + '&#39;, -1)">-1 Pt</button>'
+                      )
+                  ) +
+                  '<button type="button" class="' + (elim ? 'btn-emerald' : 'btn-crimson') + '" onclick="toggleEliminatePlayer(&#39;' + safeName + '&#39;)">' + (elim ? 'Riattiva' : 'Elimina') + '</button>' +
+                  '<button type="button" class="btn-ghost" onclick="removePlayerFromRoom(&#39;' + safeName + '&#39;)">Rimuovi</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('')
+        : '<p class="subtext">Nessun giocatore ancora collegato alla stanza ' + escapeHtml(state.roomCode) + '.</p>';
+
+      return (
+        '<section class="card">' +
+          '<div class="header-row">' +
+            '<div>' +
+              '<span class="eyebrow">Gestione Tavolo</span>' +
+              '<h2>Giocatori e Assegnazione Ruoli (' + state.players.length + ')</h2>' +
+              '<p class="subtext">Stato assegnazione ai giocatori: <strong style="color:' + (state.rolesConfirmed ? 'var(--emerald)' : 'var(--gold)') + ';">' + (state.rolesConfirmed ? 'CONFERMATA (visibile)' : 'IN BOZZA / DA CONFERMARE') + '</strong></p>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<label class="toggle-label"><input type="checkbox" ' + (state.allowDuplicateRoles ? 'checked' : '') + ' onchange="toggleDuplicateRolesOption(this.checked)" /> Ripeti ruoli a caso</label>' +
+              '<button type="button" class="btn-indigo" onclick="randomizeRolesForActivePlayers()">Assegna Ruoli Casuali</button>' +
+              '<button type="button" class="btn-emerald" onclick="confirmRolesAssignment()">Conferma assegnazione</button>' +
+              '<div class="btn-row" style="min-width:250px;">' +
+                '<input id="master-new-player-input" type="text" value="' + escapeHtml(state.newPlayerName) + '" oninput="setNewPlayerName(this.value)" onkeydown="if(event.key===&#39;Enter&#39;){event.preventDefault();addPlayerToRoom();}" placeholder="Nome nuovo giocatore..." style="width:auto;flex:1;" />' +
+                '<button type="button" class="btn-gold" onclick="addPlayerToRoom()">Aggiungi</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="player-list">' + rowsHtml + '</div>' +
+        '</section>'
+      );
     }
 
     function render() {
       var root = document.getElementById('master-roles-app');
       if (!root) return;
 
-      var roleChoices = [
-        { v: '', l: 'Ruolo non assegnato' },
-        { v: 'fedele', l: 'Fedele' },
-        { v: 'traditore', l: 'Traditore' },
-        { v: 'mediatore', l: 'Mediatore (+1 voto)' },
-        { v: 'cacciatore', l: 'Cacciatore / Solitario' }
-      ];
-
       var bannerHtml = state.banner
-        ? '<div class="banner banner-' + state.banner.type + '">' + esc(state.banner.text) + '</div>'
+        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
         : '';
-
-      var rows = state.players.length
-        ? state.players.map(function (p) {
-            var elim = isEliminated(p.name);
-            var safeName = esc(p.name).replace(/'/g, '&#39;');
-            var opts = roleChoices.map(function (rc) {
-              return '<option value="' + rc.v + '"' + ((p.assignedRoleKey || '') === rc.v ? ' selected' : '') + '>' + esc(rc.l) + '</option>';
-            }).join('');
-
-            return (
-              '<div class="player-row' + (elim ? ' eliminated' : '') + '">' +
-                '<div class="btn-row">' +
-                  '<strong>' + esc(p.name) + '</strong>' +
-                  '<select onchange="changeRole(&#39;' + safeName + '&#39;, this.value)">' + opts + '</select>' +
-                '</div>' +
-                '<div class="btn-row">' +
-                  '<button type="button" class="btn-ghost" onclick="changePoints(&#39;' + safeName + '&#39;, -1)">-1</button>' +
-                  '<span class="score-val">' + getPoints(p.name) + '</span>' +
-                  '<button type="button" class="btn-emerald" onclick="changePoints(&#39;' + safeName + '&#39;, 1)">+1</button>' +
-                  '<button type="button" class="' + (elim ? 'btn-gold' : 'btn-crimson') + '" onclick="toggleElim(&#39;' + safeName + '&#39;)">' + (elim ? 'Ripristina' : 'Elimina') + '</button>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join('')
-        : '<p class="subtext">Nessun giocatore nella stanza.</p>';
 
       root.innerHTML =
         '<header class="card">' +
           '<div class="header-row">' +
             '<div>' +
-              '<span class="eyebrow">Cerimonia & Ruoli · Stanza ' + esc(state.roomCode) + ' · ' + esc(state.syncStatus) + '</span>' +
-              '<h1>Giocatori, Ruoli e Punti</h1>' +
-              '<p class="subtext">ID Sync: <strong class="mono">SYNC-' + esc(state.roomCode) + '</strong> · Totale giocatori: <strong>' + state.players.length + '</strong></p>' +
+              '<span class="eyebrow">Modulo Ruoli & Cerimonia · ' + escapeHtml(state.syncStatus) + '</span>' +
+              '<h1>Giocatori, Ruoli e Cerimonia</h1>' +
+              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong></p>' +
             '</div>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="window.location.href=&#39;master.html&#39;">Torna alla Regia</button>' +
+              '<button type="button" class="btn-gold" onclick="goToMasterHome()">← Regia Principale</button>' +
+              '<button type="button" class="btn-ghost" onclick="goToMasterMissions()">Missioni</button>' +
+              '<button type="button" class="btn-ghost" onclick="goToMasterChat()">Chat</button>' +
             '</div>' +
           '</div>' +
         '</header>' +
         bannerHtml +
-        '<section class="card card-gold">' +
-          '<div class="header-row">' +
-            '<h2>Elenco Giocatori</h2>' +
-            '<div class="btn-row">' +
-              '<input type="text" id="new-player-name" placeholder="Nome giocatore" />' +
-              '<button type="button" class="btn-gold" onclick="addPlayer()">Aggiungi</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="player-list">' + rows + '</div>' +
-        '</section>';
+        renderCeremonySection() +
+        renderPlayersAndRolesSection();
+    }
+
+    async function loadMissionCatalog() {
+      try {
+        var res = await fetch(MISSION_CATALOG_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        var json = await res.json();
+        var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
+        if (list.length > 0) {
+          state.catalog = list.map(function (item, idx) {
+            return {
+              id: item.id || ('CAT-' + (idx + 1)),
+              faction: item.faction || 'Fedeli',
+              title: item.title || item.name || ('Missione ' + (idx + 1)),
+              type: item.type || 'Verbale',
+              repeatable: Boolean(item.repeatable),
+              points: Number(item.points || 1),
+              desc: item.desc || item.description || ''
+            };
+          });
+          render();
+        }
+      } catch (_e) {}
     }
 
     try {
-      var rawInit = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-      if (rawInit) applySnapshot(JSON.parse(rawInit));
+      var initialRaw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+      if (initialRaw) {
+        applyRoomSnapshot(JSON.parse(initialRaw));
+      }
     } catch (_e) {}
+
     render();
+    loadMissionCatalog();
 
     var ref = getRoomRef();
     if (ref) {
       getDoc(ref).then(function (snap) {
-        if (snap.exists()) { applySnapshot(snap.data() || {}); render(); }
+        if (snap.exists()) {
+          applyRoomSnapshot(snap.data() || {});
+          render();
+        }
       }).catch(function () {});
 
       onSnapshot(ref, function (snap) {
+        state.syncStatus = 'Cloud Firestore attivo';
         if (!snap.exists()) return;
-        applySnapshot(snap.data() || {});
+        applyRoomSnapshot(snap.data() || {});
         render();
       });
     }
