@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ombre al Tavolo — Tavolo Ovale</title>
+  <title>Ombre al Tavolo — Giocatori e Ruoli</title>
   <style>
     :root {
       --bg: #0c0e14;
@@ -65,78 +65,34 @@
       display: block;
     }
 
-    .eyebrow-crimson { color: var(--crimson); }
-
     h1 { margin: 2px 0 0; font-size: 24px; font-weight: 800; color: #fff; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
     .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button {
+    button, select, input[type="text"] {
       font-family: inherit;
       border-radius: 10px;
+    }
+
+    button {
       cursor: pointer;
       font-weight: 600;
     }
 
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="text"], select {
+      background: var(--bg);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
 
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; font-size: 12px; }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .badge-Gold { background: rgba(229, 184, 92, 0.16); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
-    .badge-Emerald { background: rgba(62, 201, 140, 0.16); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
-
-    .candidate-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .candidate-row {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .avatar-sm {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 1px solid rgba(229, 184, 92, 0.45);
-      background: var(--surface-2);
-    }
-
-    .rule-banner {
-      background: rgba(229, 184, 92, 0.1);
-      border: 1px solid rgba(229, 184, 92, 0.35);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 12px;
-      font-size: 13px;
-      color: #e5e7eb;
-    }
 
     .banner {
       border-radius: 12px;
@@ -147,79 +103,37 @@
     }
 
     .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
+    .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
     .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
 
-    .oval-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(7, 9, 15, 0.96);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .oval-modal {
-      width: 100%;
-      max-width: 640px;
-      background: var(--surface);
-      border: 1px solid rgba(229, 184, 92, 0.45);
-      border-radius: 18px;
-      padding: 24px 20px;
+    .player-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
+      gap: 10px;
+      margin-top: 12px;
     }
 
-    .selfie-stage {
-      width: 156px;
-      height: 156px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 3px solid var(--gold);
-      background: var(--surface-2);
-    }
-
-    .selfie-exile {
-      width: 128px;
-      height: 128px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 3px solid var(--crimson);
-      background: var(--surface-2);
-    }
-
-    .voted-target-box {
-      width: 100%;
+    .player-row {
       background: var(--bg);
-      border: 1px solid rgba(224, 82, 96, 0.4);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .voted-target-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      display: block;
-    }
+    .player-row.eliminated { opacity: 0.58; }
 
-    .voted-target-name {
-      font-size: 21px;
+    .score-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
       font-weight: 800;
-      color: #ff8b96;
-      margin-top: 2px;
-    }
-
-    video {
-      width: 100%;
-      max-height: 340px;
-      border-radius: 12px;
-      background: #000;
+      color: var(--gold);
+      min-width: 36px;
+      text-align: center;
     }
   </style>
 
@@ -236,12 +150,7 @@
   </script>
 </head>
 <body>
-  <div id="oval-app" class="app-wrap">
-    <div class="card">
-      <span class="eyebrow">Tavolo Ovale</span>
-      <h2>Caricamento in corso...</h2>
-    </div>
-  </div>
+  <div id="master-roles-app" class="app-wrap"></div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -249,7 +158,6 @@
 
     var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
     var ROOM_PREFIX = 'ombre_stanza_sync_';
-    var EXILE_VIDEO_SRC = 'video/esilio.mp4';
 
     function initFirestore() {
       try {
@@ -261,392 +169,147 @@
 
     var firestoreDb = initFirestore();
 
-    function readParamsAndAccess() {
-      var params = new URLSearchParams(window.location.search || '');
-      var stored = {};
+    function readAccess() {
       try {
         var raw = localStorage.getItem(ACCESS_KEY);
-        if (raw) stored = JSON.parse(raw);
-      } catch (_e) {}
-
-      var roomCode = String(params.get('room') || stored.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1';
-      var playerName = String(params.get('player') || stored.playerName || 'Giocatore').trim() || 'Giocatore';
-      var isMasterView = params.get('master') === '1' || String(stored.role || '').toLowerCase() === 'master';
-
-      return { roomCode: roomCode, playerName: playerName, isMasterView: isMasterView };
+        if (!raw) return { roomCode: 'TAVOLO1', playerName: 'Master' };
+        var parsed = JSON.parse(raw);
+        return {
+          roomCode: String(parsed.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
+          playerName: String(parsed.playerName || 'Master').trim() || 'Master'
+        };
+      } catch (_e) {
+        return { roomCode: 'TAVOLO1', playerName: 'Master' };
+      }
     }
 
-    var ctx = readParamsAndAccess();
-
+    var access = readAccess();
     var state = {
-      roomCode: ctx.roomCode,
-      playerName: ctx.playerName,
-      isMasterView: ctx.isMasterView,
+      roomCode: access.roomCode,
+      masterName: access.playerName,
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
       eliminatedPlayers: [],
-      ovalActive: true,
-      ovalRoundCount: 0,
-      ovalVotes: {},
-      cycleCount: 1,
-      banner: null,
-      closingOpen: false,
-      closingStage: 'votes',
-      closingVoteIndex: 0,
-      closingVotesList: [],
-      closingExiledName: '',
-      closingExiledPhoto: '',
-      closingTick: 0,
-      lastPlayedTick: 0,
-      closingInProgress: false
+      playerPoints: {},
+      banner: null
     };
-
-    var redirectingToPlayer = false;
-    var closingSequenceTimer = null;
 
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
-    function findPlayerByName(name) {
-      var k = nameKey(name);
-      return (state.players || []).find(function (pl) { return nameKey(pl && pl.name) === k; }) || null;
-    }
-
-    function getPlayerPhoto(name) {
-      var p = findPlayerByName(name);
-      return (p && (p.selfie || p.photo || p.avatar || p.image)) || '';
+    function isMasterName(n) {
+      var k = nameKey(n);
+      return !k || k === 'master' || k === nameKey(state.masterName);
     }
 
     function isEliminated(name) {
       var k = nameKey(name);
       if (!k) return false;
       if ((state.eliminatedPlayers || []).some(function (x) { return nameKey(x) === k; })) return true;
-      var p = findPlayerByName(name);
+      var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === k; });
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
     }
 
-    function getPlayerDestinationUrl() {
-      return 'giocatore.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName);
-    }
-
-    function redirectNonMasterWhenOvalClosed() {
-      if (state.isMasterView || state.closingOpen || state.ovalActive !== false) return false;
-      if (!redirectingToPlayer) {
-        redirectingToPlayer = true;
-        window.location.replace(getPlayerDestinationUrl());
-      }
-      return true;
-    }
-
-    function getAliveVoters() {
-      return (state.players || []).filter(function (p) {
-        if (!p || !p.name) return false;
-        if (p.isMaster === true || nameKey(p.name) === 'master') return false;
-        return !isEliminated(p.name);
-      });
-    }
-
-    function getVoterWeight(voterName) {
-      var p = findPlayerByName(voterName);
-      if (p && p.assignedRoleKey === 'mediatore') return 2;
-      return 1;
-    }
-
-    function computeVoteTallies() {
-      var tallies = {};
-      getAliveVoters().forEach(function (p) {
-        tallies[nameKey(p.name)] = 0;
-      });
-      var votesObj = state.ovalVotes || {};
-      Object.keys(votesObj).forEach(function (voterKey) {
-        var voterAlive = getAliveVoters().some(function (v) { return nameKey(v.name) === nameKey(voterKey); });
-        if (!voterAlive) return;
-        var targetKey = nameKey(votesObj[voterKey]);
-        if (!targetKey || tallies[targetKey] === undefined) return;
-        tallies[targetKey] += getVoterWeight(voterKey);
-      });
-      return tallies;
-    }
-
-    function getTopVotedCandidateName(tallies) {
-      var voters = getAliveVoters();
-      if (!voters.length) return '';
-      var bestName = voters[0].name;
-      var bestVotes = Number(tallies[nameKey(voters[0].name)] || 0);
-      for (var i = 1; i < voters.length; i++) {
-        var vName = voters[i].name;
-        var vCount = Number(tallies[nameKey(vName)] || 0);
-        if (vCount > bestVotes) {
-          bestVotes = vCount;
-          bestName = vName;
-        }
-      }
-      return bestName;
-    }
-
-    function buildVotesSummaryList(votesSnapshot) {
-      var votesObj = votesSnapshot || state.ovalVotes || {};
-      return getAliveVoters().map(function (voter) {
-        var vk = nameKey(voter.name);
-        var targetKey = nameKey(votesObj[vk]);
-        var targetPlayer = (state.players || []).find(function (pl) { return nameKey(pl && pl.name) === targetKey; });
-        return {
-          voter: voter.name,
-          voterPhoto: getPlayerPhoto(voter.name),
-          target: targetPlayer ? targetPlayer.name : (votesObj[vk] || 'Nessuno')
-        };
-      });
-    }
-
-    function haveAllAliveVotersVoted() {
-      var voters = getAliveVoters();
-      if (!voters.length) return false;
-      var votesObj = state.ovalVotes || {};
-      return voters.every(function (v) {
-        return Boolean(String(votesObj[nameKey(v.name)] || '').trim());
-      });
-    }
-
-    function clearClosingTimer() {
-      if (closingSequenceTimer) {
-        window.clearTimeout(closingSequenceTimer);
-        closingSequenceTimer = null;
-      }
-    }
-
-    function finishClosingSequenceAndExit() {
-      clearClosingTimer();
-      state.closingOpen = false;
-      state.closingInProgress = false;
-      if (!state.isMasterView) {
-        window.location.replace(getPlayerDestinationUrl());
-      } else {
-        render();
-      }
-    }
-
-    function playExileVideoStage() {
-      state.closingStage = 'exile';
-      render();
-      var vid = document.getElementById('oval-exile-video');
-      if (!vid) return;
-      vid.onended = function () {
-        finishClosingSequenceAndExit();
-      };
-      var p = vid.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(function () {});
-      }
-    }
-
-    function runClosingSequence(votesList, exiledName, tickVal) {
-      var numericTick = Number(tickVal || Date.now());
-      if (state.lastPlayedTick === numericTick && state.closingOpen) return;
-      state.lastPlayedTick = numericTick;
-      state.closingTick = numericTick;
-      state.closingOpen = true;
-      state.closingStage = 'votes';
-      state.closingVoteIndex = 0;
-      state.closingVotesList = Array.isArray(votesList) ? votesList : [];
-      state.closingExiledName = String(exiledName || '').trim();
-      state.closingExiledPhoto = getPlayerPhoto(state.closingExiledName);
-
-      clearClosingTimer();
-      render();
-
-      function stepVote() {
-        if (!state.closingOpen || state.closingStage !== 'votes') return;
-        if (state.closingVoteIndex + 1 < state.closingVotesList.length) {
-          state.closingVoteIndex += 1;
-          render();
-          closingSequenceTimer = window.setTimeout(stepVote, 2300);
-        } else {
-          playExileVideoStage();
-        }
-      }
-
-      if (state.closingVotesList.length > 0) {
-        closingSequenceTimer = window.setTimeout(stepVote, 2300);
-      } else {
-        playExileVideoStage();
-      }
-    }
-
-    async function triggerOvalCompletionWhenAllVoted() {
-      if (!state.ovalActive || state.closingInProgress || state.closingOpen) return;
-      if (!haveAllAliveVotersVoted()) return;
-
-      state.closingInProgress = true;
-      var tallies = computeVoteTallies();
-      var exiledName = getTopVotedCandidateName(tallies);
-      var votesList = buildVotesSummaryList(state.ovalVotes);
-      var tick = Date.now();
-
-      var updatedPlayers = (state.players || []).map(function (p) {
-        if (nameKey(p.name) === nameKey(exiledName)) {
-          return Object.assign({}, p, {
-            eliminated: true,
-            alive: false,
-            status: 'eliminated'
-          });
-        }
-        return p;
-      });
-
-      var updatedEliminated = (state.eliminatedPlayers || []).slice();
-      if (exiledName && !updatedEliminated.some(function (x) { return nameKey(x) === nameKey(exiledName); })) {
-        updatedEliminated.push(exiledName);
-      }
-
-      var closingPayload = {
-        tick: tick,
-        votes: votesList,
-        exiledName: exiledName
-      };
-
-      state.players = updatedPlayers;
-      state.eliminatedPlayers = updatedEliminated;
-      state.ovalVotes = {};
-      state.ovalActive = false;
-      state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
-
-      await syncState({
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        ovalVotes: {},
-        ovalActive: false,
-        ovalRoundCount: state.ovalRoundCount,
-        ovalClosing: closingPayload
-      });
-
-      runClosingSequence(votesList, exiledName, tick);
+    function getPoints(name) {
+      var k = nameKey(name);
+      var pts = state.playerPoints || {};
+      if (pts[k] !== undefined) return Number(pts[k] || 0);
+      if (pts[name] !== undefined) return Number(pts[name] || 0);
+      return 0;
     }
 
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
-      if (Array.isArray(data.players)) state.players = data.players;
-      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
-      if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
-      if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
-      if (typeof data.cycleCount === 'number') state.cycleCount = Math.max(1, Number(data.cycleCount));
-      if (data.ovalVotes && typeof data.ovalVotes === 'object') {
-        state.ovalVotes = Object.assign({}, data.ovalVotes);
+      if (Array.isArray(data.players)) {
+        state.players = data.players.filter(function (p) {
+          return p && p.name && !isMasterName(p.name) && p.isMaster !== true;
+        });
       }
+      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
+      if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = Object.assign({}, data.playerPoints);
 
       try {
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, { roomCode: state.roomCode })));
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        Object.assign(cur, data, { roomCode: state.roomCode });
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
       } catch (_e) {}
-
-      // Se ovalActive è appena diventato true, chiude qualsiasi overlay precedente e mostra subito la votazione
-      if (state.ovalActive) {
-        clearClosingTimer();
-        state.closingOpen = false;
-        state.closingInProgress = false;
-        render();
-        return;
-      }
-
-      if (data.ovalClosing && typeof data.ovalClosing === 'object') {
-        var incomingTick = Number(data.ovalClosing.tick || 0);
-        if (incomingTick > 0 && incomingTick !== state.lastPlayedTick) {
-          runClosingSequence(data.ovalClosing.votes || [], data.ovalClosing.exiledName || '', incomingTick);
-          return;
-        }
-      }
-
-      if (!state.closingOpen) {
-        redirectNonMasterWhenOvalClosed();
-      }
     }
 
-    async function syncState(extra) {
+    async function syncRoom(extra) {
       var payload = Object.assign({
         roomCode: state.roomCode,
         players: state.players,
         eliminatedPlayers: state.eliminatedPlayers,
-        ovalActive: state.ovalActive,
-        ovalRoundCount: state.ovalRoundCount,
-        ovalVotes: state.ovalVotes,
-        cycleCount: state.cycleCount,
+        playerPoints: state.playerPoints,
         updatedAt: Date.now()
       }, extra || {});
-      try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(payload)); } catch (_e) {}
+
+      try {
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        Object.assign(cur, payload);
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
+      } catch (_e) {}
+
       var ref = getRoomRef();
       if (!ref) return;
-      try { await setDoc(ref, payload, { merge: true }); } catch (_e) {}
+      try {
+        await setDoc(ref, payload, { merge: true });
+        state.syncStatus = 'Cloud Firestore attivo';
+      } catch (_e) {
+        state.syncStatus = 'Locale';
+      }
     }
 
-    window.castOvalVote = async function (targetName) {
-      if (state.isMasterView || !state.ovalActive || state.closingOpen) return;
-      if (isEliminated(state.playerName)) return;
-      var vk = nameKey(state.playerName);
-      var tk = nameKey(targetName);
-      if (!vk || !tk) return;
-      state.ovalVotes[vk] = tk;
-      state.banner = { text: 'Hai espresso il tuo voto verso ' + targetName + '.', type: 'success' };
-      await syncState({ ovalVotes: state.ovalVotes });
-      if (haveAllAliveVotersVoted()) {
-        await triggerOvalCompletionWhenAllVoted();
-      } else {
+    window.addPlayer = async function () {
+      var inp = document.getElementById('new-player-name');
+      var name = String(inp ? inp.value : '').trim();
+      if (!name || isMasterName(name)) return;
+      if (state.players.some(function (p) { return nameKey(p.name) === nameKey(name); })) {
+        state.banner = { text: name + ' è già presente nella stanza.', type: 'error' };
         render();
+        return;
       }
-    };
-
-    window.exileTopVotedCandidate = async function (candidateName) {
-      if (!state.isMasterView || !candidateName) return;
-      var k = nameKey(candidateName);
-      var idx = state.players.findIndex(function (p) { return nameKey(p.name) === k; });
-      if (idx !== -1) {
-        state.players[idx].eliminated = true;
-        state.players[idx].alive = false;
-        state.players[idx].status = 'eliminated';
-      }
-      if (!state.eliminatedPlayers.some(function (n) { return nameKey(n) === k; })) {
-        state.eliminatedPlayers.push(candidateName);
-      }
-      var votesList = buildVotesSummaryList(state.ovalVotes);
-      var tick = Date.now();
-      state.ovalVotes = {};
-      state.ovalActive = false;
-      state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
-      await syncState({
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        ovalVotes: {},
-        ovalActive: false,
-        ovalClosing: {
-          tick: tick,
-          votes: votesList,
-          exiledName: candidateName
-        }
-      });
-      runClosingSequence(votesList, candidateName, tick);
-    };
-
-    window.resetOvalVotes = async function () {
-      if (!state.isMasterView) return;
-      state.ovalVotes = {};
-      state.banner = { text: 'Voti del Tavolo Ovale azzerati per una nuova votazione.', type: 'info' };
-      await syncState({ ovalVotes: {} });
+      state.players.push({ name: name, assignedRoleKey: null, eliminated: false, alive: true, status: 'alive' });
+      if (inp) inp.value = '';
+      state.banner = { text: 'Giocatore ' + name + ' aggiunto.', type: 'success' };
+      await syncRoom({ players: state.players });
       render();
     };
 
-    window.skipOrCloseOvalOverlay = function () {
-      if (state.closingStage === 'votes') {
-        playExileVideoStage();
-      } else {
-        finishClosingSequenceAndExit();
-      }
+    window.changeRole = async function (name, roleKey) {
+      state.players = state.players.map(function (p) {
+        if (nameKey(p.name) !== nameKey(name)) return p;
+        return Object.assign({}, p, { assignedRoleKey: roleKey || null });
+      });
+      state.banner = { text: 'Ruolo aggiornato per ' + name + '.', type: 'info' };
+      await syncRoom({ players: state.players });
+      render();
     };
 
-    window.closeOvalAndReturn = async function () {
-      if (state.isMasterView) {
-        state.ovalActive = false;
-        await syncState({ ovalActive: false });
-        window.location.href = 'master.html';
+    window.changePoints = async function (name, delta) {
+      var k = nameKey(name);
+      if (!k) return;
+      state.playerPoints[k] = getPoints(name) + Number(delta || 0);
+      await syncRoom({ playerPoints: state.playerPoints });
+      render();
+    };
+
+    window.toggleElim = async function (name) {
+      var k = nameKey(name);
+      var elim = !isEliminated(name);
+      state.players = state.players.map(function (p) {
+        if (nameKey(p.name) !== k) return p;
+        return Object.assign({}, p, { eliminated: elim, alive: !elim, status: elim ? 'eliminated' : 'alive' });
+      });
+      if (elim) {
+        if (!state.eliminatedPlayers.some(function (x) { return nameKey(x) === k; })) state.eliminatedPlayers.push(name);
       } else {
-        window.location.replace(getPlayerDestinationUrl());
+        state.eliminatedPlayers = state.eliminatedPlayers.filter(function (x) { return nameKey(x) !== k; });
       }
+      await syncRoom({ players: state.players, eliminatedPlayers: state.eliminatedPlayers });
+      render();
     };
 
     function esc(s) {
@@ -655,148 +318,76 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function renderClosingOverlay() {
-      if (!state.closingOpen) return '';
-
-      if (state.closingStage === 'votes' && state.closingVotesList.length > 0) {
-        var current = state.closingVotesList[state.closingVoteIndex] || state.closingVotesList[0];
-        var photo = current.voterPhoto || getPlayerPhoto(current.voter);
-        return (
-          '<div class="oval-overlay">' +
-            '<div class="oval-modal">' +
-              '<span class="eyebrow">Esito Votazioni · Voto ' + (state.closingVoteIndex + 1) + ' di ' + state.closingVotesList.length + '</span>' +
-              (photo
-                ? '<img class="selfie-stage" src="' + esc(photo) + '" alt="' + esc(current.voter) + '" />'
-                : '<div class="selfie-stage" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px;color:var(--gold);">' + esc(String(current.voter || '?').charAt(0).toUpperCase()) + '</div>') +
-              '<h2>' + esc(current.voter) + '</h2>' +
-              '<div class="voted-target-box">' +
-                '<span class="voted-target-label">Ha votato per l’esilio</span>' +
-                '<div class="voted-target-name">' + esc(current.target || 'Nessuno') + '</div>' +
-              '</div>' +
-              '<div class="btn-row">' +
-                '<button type="button" class="btn-ghost" onclick="skipOrCloseOvalOverlay()">Vai al Video di Esilio →</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>'
-        );
-      }
-
-      var exiledPhoto = state.closingExiledPhoto || getPlayerPhoto(state.closingExiledName);
-      return (
-        '<div class="oval-overlay">' +
-          '<div class="oval-modal">' +
-            '<span class="eyebrow eyebrow-crimson">Esilio dal Tavolo Ovale</span>' +
-            '<h2>' + esc(state.closingExiledName || 'Giocatore Esiliato') + '</h2>' +
-            (exiledPhoto
-              ? '<img class="selfie-exile" src="' + esc(exiledPhoto) + '" alt="' + esc(state.closingExiledName) + '" />'
-              : '') +
-            '<video id="oval-exile-video" src="' + esc(EXILE_VIDEO_SRC) + '" playsinline controls preload="auto"></video>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="skipOrCloseOvalOverlay()">' + (state.isMasterView ? 'Chiudi e Torna alla Regia' : 'Continua') + '</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
-    }
-
     function render() {
-      var root = document.getElementById('oval-app');
+      var root = document.getElementById('master-roles-app');
       if (!root) return;
 
-      if (redirectNonMasterWhenOvalClosed()) {
-        root.innerHTML =
-          '<div class="card">' +
-            '<span class="eyebrow">Tavolo Ovale Chiuso</span>' +
-            '<h2>Ritorno alla scheda giocatore...</h2>' +
-            '<p class="subtext">Se non vieni reindirizzato automaticamente, usa il pulsante qui sotto.</p>' +
-            '<div class="btn-row" style="margin-top:12px;"><button type="button" class="btn-gold" onclick="closeOvalAndReturn()">Torna alla Scheda</button></div>' +
-          '</div>';
-        return;
-      }
-
-      var aliveVoters = getAliveVoters();
-      var tallies = computeVoteTallies();
-      var myKey = nameKey(state.playerName);
-      var myVoteTarget = (state.ovalVotes || {})[myKey] || '';
-      var iAmEliminated = !state.isMasterView && isEliminated(state.playerName);
-
-      var votesCastCount = aliveVoters.filter(function (v) {
-        return Boolean(String((state.ovalVotes || {})[nameKey(v.name)] || '').trim());
-      }).length;
+      var roleChoices = [
+        { v: '', l: 'Ruolo non assegnato' },
+        { v: 'fedele', l: 'Fedele' },
+        { v: 'traditore', l: 'Traditore' },
+        { v: 'mediatore', l: 'Mediatore (+1 voto)' },
+        { v: 'cacciatore', l: 'Cacciatore / Solitario' }
+      ];
 
       var bannerHtml = state.banner
         ? '<div class="banner banner-' + state.banner.type + '">' + esc(state.banner.text) + '</div>'
         : '';
 
-      var rowsHtml = aliveVoters.length
-        ? aliveVoters.map(function (p) {
-            var pk = nameKey(p.name);
-            var votesCount = Number(tallies[pk] || 0);
-            var isMyChoice = myVoteTarget === pk;
-            var hasVoted = Boolean(String((state.ovalVotes || {})[pk] || '').trim());
+      var rows = state.players.length
+        ? state.players.map(function (p) {
+            var elim = isEliminated(p.name);
             var safeName = esc(p.name).replace(/'/g, '&#39;');
-            var photo = getPlayerPhoto(p.name);
-
-            var actionHtml = '';
-            if (state.isMasterView) {
-              actionHtml = '<button type="button" class="btn-crimson" onclick="exileTopVotedCandidate(&#39;' + safeName + '&#39;)">Esilia Giocatore</button>';
-            } else if (!iAmEliminated) {
-              actionHtml = '<button type="button" class="' + (isMyChoice ? 'btn-emerald' : 'btn-gold') + '" onclick="castOvalVote(&#39;' + safeName + '&#39;)">' + (isMyChoice ? 'Votato ✓' : 'Vota per Esilio') + '</button>';
-            }
+            var opts = roleChoices.map(function (rc) {
+              return '<option value="' + rc.v + '"' + ((p.assignedRoleKey || '') === rc.v ? ' selected' : '') + '>' + esc(rc.l) + '</option>';
+            }).join('');
 
             return (
-              '<div class="candidate-row">' +
+              '<div class="player-row' + (elim ? ' eliminated' : '') + '">' +
                 '<div class="btn-row">' +
-                  (photo ? '<img class="avatar-sm" src="' + esc(photo) + '" alt="' + esc(p.name) + '" />' : '') +
                   '<strong>' + esc(p.name) + '</strong>' +
-                  '<span class="badge ' + (hasVoted ? 'badge-Emerald' : 'badge-Muted') + '">' + (hasVoted ? 'Ha votato' : 'In attesa') + '</span>' +
-                  '<span class="badge badge-Gold">Voti: ' + votesCount + '</span>' +
+                  '<select onchange="changeRole(&#39;' + safeName + '&#39;, this.value)">' + opts + '</select>' +
                 '</div>' +
-                '<div class="btn-row">' + actionHtml + '</div>' +
+                '<div class="btn-row">' +
+                  '<button type="button" class="btn-ghost" onclick="changePoints(&#39;' + safeName + '&#39;, -1)">-1</button>' +
+                  '<span class="score-val">' + getPoints(p.name) + '</span>' +
+                  '<button type="button" class="btn-emerald" onclick="changePoints(&#39;' + safeName + '&#39;, 1)">+1</button>' +
+                  '<button type="button" class="' + (elim ? 'btn-gold' : 'btn-crimson') + '" onclick="toggleElim(&#39;' + safeName + '&#39;)">' + (elim ? 'Ripristina' : 'Elimina') + '</button>' +
+                '</div>' +
               '</div>'
             );
           }).join('')
-        : '<p class="subtext">Nessun giocatore attivo disponibile per il voto.</p>';
+        : '<p class="subtext">Nessun giocatore nella stanza.</p>';
 
       root.innerHTML =
-        renderClosingOverlay() +
         '<header class="card">' +
           '<div class="header-row">' +
             '<div>' +
-              '<span class="eyebrow">Tavolo Ovale · Stanza ' + esc(state.roomCode) + ' · ' + esc(state.syncStatus) + '</span>' +
-              '<h1>Confronto e Votazione al Tavolo Ovale</h1>' +
-              '<p class="subtext">' +
-                (state.isMasterView
-                  ? 'Vista Regia Master: il Master non vota, coordina la discussione e convalida l’esilio.'
-                  : (iAmEliminated
-                      ? 'Sei eliminato/esiliato: puoi solo assistere senza votare.'
-                      : ('Stai partecipando come <strong>' + esc(state.playerName) + '</strong> · ID Sync: <strong class="mono">SYNC-' + esc(state.roomCode) + '</strong>'))) +
-              '</p>' +
+              '<span class="eyebrow">Cerimonia & Ruoli · Stanza ' + esc(state.roomCode) + ' · ' + esc(state.syncStatus) + '</span>' +
+              '<h1>Giocatori, Ruoli e Punti</h1>' +
+              '<p class="subtext">ID Sync: <strong class="mono">SYNC-' + esc(state.roomCode) + '</strong> · Totale giocatori: <strong>' + state.players.length + '</strong></p>' +
             '</div>' +
             '<div class="btn-row">' +
-              (state.isMasterView
-                ? '<button type="button" class="btn-ghost" onclick="resetOvalVotes()">Azzera Voti</button>'
-                : '') +
-              '<button type="button" class="btn-gold" onclick="closeOvalAndReturn()">' + (state.isMasterView ? 'Chiudi e Torna a Regia' : 'Torna alla Scheda') + '</button>' +
+              '<button type="button" class="btn-gold" onclick="window.location.href=&#39;master.html&#39;">Torna alla Regia</button>' +
             '</div>' +
-          '</div>' +
-          '<div class="rule-banner">' +
-            '<strong>Regola del Turno:</strong> prima di ogni <strong>Notte</strong> (eccetto la prima Notte) si svolge il <strong>Tavolo Ovale</strong>. Il Mediatore ha +1 voto; il Master non esprime voto. Voti registrati: <strong>' + votesCastCount + '/' + aliveVoters.length + '</strong>.' +
           '</div>' +
         '</header>' +
         bannerHtml +
         '<section class="card card-gold">' +
           '<div class="header-row">' +
-            '<div><span class="eyebrow">Votazioni</span><h2>Giocatori in Gioco (' + aliveVoters.length + ')</h2></div>' +
-            '<span class="badge badge-Emerald">Giocatori eliminati esclusi</span>' +
+            '<h2>Elenco Giocatori</h2>' +
+            '<div class="btn-row">' +
+              '<input type="text" id="new-player-name" placeholder="Nome giocatore" />' +
+              '<button type="button" class="btn-gold" onclick="addPlayer()">Aggiungi</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="candidate-list">' + rowsHtml + '</div>' +
+          '<div class="player-list">' + rows + '</div>' +
         '</section>';
     }
 
     try {
-      var rawLocal = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-      if (rawLocal) applySnapshot(JSON.parse(rawLocal));
+      var rawInit = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+      if (rawInit) applySnapshot(JSON.parse(rawInit));
     } catch (_e) {}
     render();
 
