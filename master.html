@@ -221,7 +221,7 @@
       getRoomDocRef,
       nameKeyOf,
       isPlayerEliminatedInState,
-      clearTemporaryShieldsOnNightEnd
+      resolveNightOutcomeAndCleanup
     } from "./game-state.js";
 
     var firestoreDb = initFirestore();
@@ -261,6 +261,7 @@
       firstNightDone: false,
       currentProgramSlot: 'ceremony',
       tvMode: 'idle',
+      tvVideo: '',
       tvKillTarget: '',
       tvExileTarget: '',
       tvVideoPaused: false,
@@ -326,22 +327,6 @@
       });
     }
 
-    function resolveNightVictimName() {
-      if (state.nightKillTarget && String(state.nightKillTarget).trim()) {
-        return String(state.nightKillTarget).trim();
-      }
-      var deadList = (state.players || []).filter(function (p) {
-        return p && p.name && !isMasterAccountName(p.name) && (p.eliminated === true || p.alive === false || p.status === 'eliminated');
-      });
-      if (deadList.length > 0) {
-        return String(deadList[deadList.length - 1].name || '').trim();
-      }
-      if (Array.isArray(state.eliminatedPlayers) && state.eliminatedPlayers.length > 0) {
-        return String(state.eliminatedPlayers[state.eliminatedPlayers.length - 1] || '').trim();
-      }
-      return '';
-    }
-
     function applyRoomSnapshot(data) {
       if (!data || typeof data !== 'object') return;
 
@@ -369,6 +354,7 @@
       if (typeof data.currentProgramSlot === 'string') state.currentProgramSlot = data.currentProgramSlot;
 
       if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
+      if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
       if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget.trim();
       if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget.trim();
       if (typeof data.tvVideoPaused === 'boolean') state.tvVideoPaused = data.tvVideoPaused;
@@ -403,6 +389,7 @@
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
           tvMode: state.tvMode,
+          tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
           tvExileTarget: state.tvExileTarget,
           tvVideoPaused: state.tvVideoPaused,
@@ -440,6 +427,7 @@
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
           tvMode: state.tvMode,
+          tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
           tvExileTarget: state.tvExileTarget,
           tvVideoPaused: state.tvVideoPaused,
@@ -506,7 +494,6 @@
         nightTimerInterval = null;
       }
 
-      // Riparte sempre con una notte fresca e bersagli puliti
       state.nightKillTarget = '';
       state.nightKillCandidates = [];
       state.tvKillTarget = '';
@@ -519,13 +506,14 @@
         state.currentProgramSlot = 'night';
       }
       state.tvMode = 'idle';
+      state.tvVideo = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
       state.banner = {
         text: sourceLabel + (isFirstNight
-          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Chiudi la notte quando i ruoli hanno agito.')
-          : (' — NOTTE #' + state.nightCount + ' avviata. Bersagli resettati per il nuovo turno.')),
+          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Premi "Concludi Notte" quando hai risolto.')
+          : (' — NOTTE #' + state.nightCount + ' avviata. Bersagli pronti per il nuovo turno.')),
         type: 'info'
       };
 
@@ -547,33 +535,43 @@
       render();
     }
 
-    async function closeNightPhase() {
-      var victimName = resolveNightVictimName();
-      clearTemporaryShieldsOnNightEnd(state);
+    async function concludeNightPhase() {
+      var outcome = resolveNightOutcomeAndCleanup(state);
       state.nightOpen = false;
       state.firstNightDone = true;
       state.currentProgramSlot = 'ceremony';
-      state.tvMode = 'idle';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
-      state.banner = {
-        text: 'Notte chiusa: scudi temporanei (1 notte) rimossi e bersagli azzerati.' + (victimName ? (' Ultima vittima gestita: ' + victimName + '.') : ' Ora puoi avviare la prossima Notte o il Tavolo Ovale.'),
-        type: 'success'
-      };
+      if (outcome.savedByShield) {
+        state.tvMode = 'no_kill';
+        state.tvVideo = 'nessuna-vittima.mp4';
+        state.banner = {
+          text: 'Notte conclusa: ' + outcome.victim + ' si è salvato grazie allo scudo (' + outcome.shieldType + ')! Parte il video nessuna-vittima.mp4 e gli scudi temporanei sono stati rimossi.',
+          type: 'success'
+        };
+      } else {
+        state.tvMode = 'idle';
+        state.tvVideo = '';
+        state.banner = {
+          text: 'Notte conclusa: scudi temporanei rimossi e bersagli azzerati.' + (outcome.victim ? (' Bersaglio gestito: ' + outcome.victim + '.') : ' Ora puoi avviare una nuova Notte o il Tavolo Ovale.'),
+          type: 'success'
+        };
+      }
 
       await pushRoomUpdate({
         firstNightDone: true,
         nightOpen: false,
-        shieldedPlayers: [],
+        shieldedPlayers: state.shieldedPlayers,
+        martyrShieldedPlayers: state.martyrShieldedPlayers,
         nightKillTarget: '',
         nightKillCandidates: [],
         tvKillTarget: '',
-        tvVideo: '',
+        tvVideo: state.tvVideo,
         tvAssassinTarget: '',
         currentProgramSlot: 'ceremony',
-        tvMode: 'idle',
-        tvVideoPaused: false,
+        tvMode: state.tvMode,
+        tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
       render();
@@ -628,6 +626,7 @@
     async function playCeremonyIntroVideo() {
       state.currentProgramSlot = 'ceremony';
       state.tvMode = 'intro';
+      state.tvVideo = 'ingresso.mp4';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
@@ -637,7 +636,7 @@
       await pushRoomUpdate({
         currentProgramSlot: state.currentProgramSlot,
         tvMode: state.tvMode,
-        tvVideo: 'video/ingresso.mp4',
+        tvVideo: state.tvVideo,
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -697,6 +696,7 @@
 
     async function setTvStandby() {
       state.tvMode = 'idle';
+      state.tvVideo = '';
       state.tvKillTarget = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
@@ -742,6 +742,7 @@
         nightTimerInterval = null;
       }
       state.tvMode = 'idle';
+      state.tvVideo = '';
       state.tvKillTarget = '';
       state.tvExileTarget = '';
       state.tvVideoPaused = false;
@@ -849,14 +850,14 @@
           '</div>' +
 
           '<div class="scaletta-box">' +
-            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(usa i pulsanti per aprire o chiudere la Notte e rimuovere gli scudi temporanei)</span>' +
+            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(usa i pulsanti per aprire o concludere la Notte e rimuovere gli scudi temporanei)</span>' +
             '<div class="scaletta-flow">' + pillsHtml + '</div>' +
             '<div class="btn-row" style="margin-top:10px;">' +
               '<button type="button" class="btn-ghost" data-slot="ceremony">Segna: Cerimonia</button>' +
               '<button type="button" class="btn-ghost" data-slot="interlude">Segna: Interludio</button>' +
               '<button type="button" class="btn-crimson" data-slot="first_night">Prima Notte</button>' +
               '<button type="button" class="btn-indigo" data-slot="night">Avvia Nuova Notte</button>' +
-              '<button type="button" class="btn-gold" data-action="close-night">Chiudi Notte & Rimuovi Scudi</button>' +
+              '<button type="button" class="btn-gold" data-action="conclude-night">Concludi Notte</button>' +
               '<button type="button" class="btn-emerald" data-slot="oval">Apri Tavolo Ovale</button>' +
             '</div>' +
           '</div>' +
@@ -994,8 +995,8 @@
           var act = btn.getAttribute('data-action');
           if (act === 'open-tv') {
             window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank');
-          } else if (act === 'close-night') {
-            await closeNightPhase();
+          } else if (act === 'conclude-night') {
+            await concludeNightPhase();
           } else if (act === 'start-timer') {
             await startNightCountdown();
           } else if (act === 'stop-timer') {
