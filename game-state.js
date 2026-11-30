@@ -54,6 +54,13 @@ export function hasMartyrShield(state, name) {
   return (state.martyrShieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
 }
 
+export function clearTemporaryShieldsOnNightEnd(state) {
+  state.shieldedPlayers = [];
+  state.nightKillTarget = '';
+  state.nightKillCandidates = [];
+  state.tvKillTarget = '';
+}
+
 export function resolveNightOutcomeAndCleanup(state) {
   var victim = String(state.nightKillTarget || '').trim();
   var victimKey = nameKeyOf(victim);
@@ -73,10 +80,7 @@ export function resolveNightOutcomeAndCleanup(state) {
     }
   }
 
-  state.shieldedPlayers = [];
-  state.nightKillTarget = '';
-  state.nightKillCandidates = [];
-  state.tvKillTarget = '';
+  clearTemporaryShieldsOnNightEnd(state);
 
   return {
     victim: victim,
