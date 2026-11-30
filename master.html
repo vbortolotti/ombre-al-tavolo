@@ -224,6 +224,7 @@
       resolveNightOutcomeAndCleanup
     } from "./game-state.js";
 
+    var NEW_NIGHT_PLAYER_ALERT = "L'assassino sta per uccidere, avete un minuto per attivare i vostri poteri prima che agisca";
     var firestoreDb = initFirestore();
 
     function readAccess() {
@@ -260,6 +261,7 @@
       ovalRoundCount: 0,
       firstNightDone: false,
       currentProgramSlot: 'ceremony',
+      nightAlertBanner: '',
       tvMode: 'idle',
       tvVideo: '',
       tvKillTarget: '',
@@ -288,8 +290,8 @@
 
     function getTimerDestinationLabel() {
       return state.firstNightDone
-        ? 'Tavolo Ovale (dopo la prima notte parte sempre la Tavolo Ovale)'
-        : 'Prima Notte (prima notte della partita)';
+        ? 'Primo / Prossimo Tavolo Ovale (dopo la conclusione della Prima Notte)'
+        : 'Prima Notte (prima notte della partita, senza Tavolo Ovale finché non viene conclusa)';
     }
 
     function buildRoomTimerPayload() {
@@ -352,6 +354,7 @@
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
       if (typeof data.firstNightDone === 'boolean') state.firstNightDone = data.firstNightDone;
       if (typeof data.currentProgramSlot === 'string') state.currentProgramSlot = data.currentProgramSlot;
+      if (typeof data.nightAlertBanner === 'string') state.nightAlertBanner = data.nightAlertBanner;
 
       if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
       if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
@@ -388,6 +391,7 @@
           ovalRoundCount: state.ovalRoundCount,
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
+          nightAlertBanner: state.nightAlertBanner,
           tvMode: state.tvMode,
           tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
@@ -426,6 +430,7 @@
           ovalRoundCount: state.ovalRoundCount,
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
+          nightAlertBanner: state.nightAlertBanner,
           tvMode: state.tvMode,
           tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
@@ -464,15 +469,19 @@
         nightTimerInterval = null;
       }
       state.nightOpen = false;
+      state.firstNightDone = true;
+      state.nightAlertBanner = '';
       state.ovalActive = true;
       state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
       state.currentProgramSlot = 'oval';
       state.banner = {
-        text: sourceLabel + ': parte la TAVOLO OVALE.',
+        text: sourceLabel + ': parte il TAVOLO OVALE.',
         type: 'success'
       };
       await pushRoomUpdate({
+        firstNightDone: true,
         nightOpen: false,
+        nightAlertBanner: '',
         ovalActive: true,
         ovalSessionActive: true,
         ovalTableOpen: true,
@@ -498,37 +507,51 @@
       state.nightKillCandidates = [];
       state.tvKillTarget = '';
       state.nightOpen = true;
+      state.ovalActive = false;
       state.nightCount = Number(state.nightCount || 0) + 1;
-      if (isFirstNight) {
+      if (!isFirstNight) {
         state.firstNightDone = true;
-        state.currentProgramSlot = 'first_night';
-      } else {
-        state.currentProgramSlot = 'night';
       }
+      state.currentProgramSlot = isFirstNight ? 'first_night' : 'night';
+      state.nightAlertBanner = isFirstNight ? '' : NEW_NIGHT_PLAYER_ALERT;
       state.tvMode = 'idle';
       state.tvVideo = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
+      if (!isFirstNight) {
+        state.masterChat = (state.masterChat || []).concat([{
+          id: 'night_alert_' + Date.now(),
+          fromMaster: true,
+          senderName: state.masterName || 'Master',
+          playerName: '',
+          text: NEW_NIGHT_PLAYER_ALERT,
+          createdAt: Date.now()
+        }]).slice(-150);
+      }
+
       state.banner = {
         text: sourceLabel + (isFirstNight
-          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Premi "Concludi Notte" quando hai risolto.')
-          : (' — NOTTE #' + state.nightCount + ' avviata. Bersagli pronti per il nuovo turno.')),
+          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Quando hai finito premi "Concludi Notte" (senza Tavolo Ovale), poi potrai impostare il timer per il primo Tavolo Ovale.')
+          : (' — NOTTE #' + state.nightCount + ' avviata. Messaggio inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')),
         type: 'info'
       };
 
       await pushRoomUpdate({
         firstNightDone: state.firstNightDone,
-        nightOpen: state.nightOpen,
+        nightOpen: true,
+        ovalActive: false,
         nightCount: state.nightCount,
         nightKillTarget: '',
         nightKillCandidates: [],
         tvKillTarget: '',
+        nightAlertBanner: state.nightAlertBanner,
+        masterChat: state.masterChat,
         currentProgramSlot: state.currentProgramSlot,
-        tvMode: state.tvMode,
+        tvMode: 'idle',
         tvVideo: '',
         tvAssassinTarget: '',
-        tvVideoPaused: state.tvVideoPaused,
+        tvVideoPaused: false,
         tvRevealTick: state.tvRevealTick,
         roomTimer: buildRoomTimerPayload()
       });
@@ -538,23 +561,54 @@
     async function concludeNightPhase() {
       var outcome = resolveNightOutcomeAndCleanup(state);
       state.nightOpen = false;
+      state.ovalActive = false;
       state.firstNightDone = true;
+      state.nightAlertBanner = '';
       state.currentProgramSlot = 'ceremony';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
-      if (outcome.savedByShield) {
+      var nextEliminated = (state.eliminatedPlayers || []).slice();
+      var nextPlayers = (state.players || []).slice();
+
+      if (outcome.victim && !outcome.savedByShield) {
+        var vKey = nameKeyOf(outcome.victim);
+        if (vKey && !nextEliminated.some(function (x) { return nameKeyOf(x) === vKey; })) {
+          nextEliminated.push(outcome.victim);
+        }
+        nextPlayers = nextPlayers.map(function (pl) {
+          if (pl && nameKeyOf(pl.name) === vKey) {
+            return Object.assign({}, pl, {
+              eliminated: true,
+              alive: false,
+              status: 'eliminated'
+            });
+          }
+          return pl;
+        });
+        state.eliminatedPlayers = nextEliminated;
+        state.players = nextPlayers;
+        state.tvMode = 'kill';
+        state.tvVideo = 'eliminazione.mp4';
+        state.tvKillTarget = outcome.victim;
+        state.banner = {
+          text: 'Notte conclusa (senza Tavolo Ovale): parte il video di eliminazione per ' + outcome.victim + ' e gli scudi temporanei sono stati rimossi. Ora puoi impostare il timer per il Tavolo Ovale.',
+          type: 'success'
+        };
+      } else if (outcome.savedByShield) {
         state.tvMode = 'no_kill';
         state.tvVideo = 'nessuna-vittima.mp4';
+        state.tvKillTarget = '';
         state.banner = {
-          text: 'Notte conclusa: ' + outcome.victim + ' si è salvato grazie allo scudo (' + outcome.shieldType + ')! Parte il video nessuna-vittima.mp4 e gli scudi temporanei sono stati rimossi.',
+          text: 'Notte conclusa: ' + outcome.victim + ' si è salvato grazie allo scudo (' + outcome.shieldType + ')! Parte nessuna-vittima.mp4 e gli scudi temporanei sono stati rimossi. Ora puoi impostare il timer per il Tavolo Ovale.',
           type: 'success'
         };
       } else {
         state.tvMode = 'idle';
         state.tvVideo = '';
+        state.tvKillTarget = '';
         state.banner = {
-          text: 'Notte conclusa: scudi temporanei rimossi e bersagli azzerati.' + (outcome.victim ? (' Bersaglio gestito: ' + outcome.victim + '.') : ' Ora puoi avviare una nuova Notte o il Tavolo Ovale.'),
+          text: 'Notte conclusa: scudi temporanei rimossi e bersagli azzerati. Ora puoi impostare il timer per il Tavolo Ovale.',
           type: 'success'
         };
       }
@@ -562,11 +616,15 @@
       await pushRoomUpdate({
         firstNightDone: true,
         nightOpen: false,
+        ovalActive: false,
+        nightAlertBanner: '',
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
         shieldedPlayers: state.shieldedPlayers,
         martyrShieldedPlayers: state.martyrShieldedPlayers,
         nightKillTarget: '',
         nightKillCandidates: [],
-        tvKillTarget: '',
+        tvKillTarget: state.tvKillTarget,
         tvVideo: state.tvVideo,
         tvAssassinTarget: '',
         currentProgramSlot: 'ceremony',
@@ -596,7 +654,7 @@
       state.nightTimerRunning = true;
       if (nightTimerInterval) clearInterval(nightTimerInterval);
       state.banner = {
-        text: 'Timer avviato (' + formatSecondsAsMmSs(secs) + '): allo scadere partirà ' + (state.firstNightDone ? 'la Tavolo Ovale.' : 'la Prima Notte.'),
+        text: 'Timer avviato (' + formatSecondsAsMmSs(secs) + '): allo scadere partirà ' + (state.firstNightDone ? 'il Tavolo Ovale.' : 'la Prima Notte.'),
         type: 'info'
       };
       await syncRoomTimerOnly();
@@ -735,6 +793,7 @@
       state.ovalRoundCount = 0;
       state.firstNightDone = false;
       state.currentProgramSlot = 'ceremony';
+      state.nightAlertBanner = '';
       state.nightTimerRunning = false;
       state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
@@ -870,7 +929,7 @@
               '</label>' +
               '<label class="toggle-label">' +
                 '<input type="checkbox" id="chk-first-night-done" ' + (state.firstNightDone ? 'checked' : '') + ' />' +
-                'Prima notte già svolta (se attivo, il timer fa partire Tavolo Ovale)' +
+                'Prima notte già conclusa (se attivo, il timer fa partire il Tavolo Ovale)' +
               '</label>' +
             '</div>' +
             '<div class="header-row">' +
