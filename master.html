@@ -262,7 +262,7 @@
       ovalActive: false,
       ovalRoundCount: 0,
       firstNightDone: false,
-      currentProgramSlot: 'ceremony', // 'ceremony' | 'interlude' | 'first_night' | 'oval' | 'night'
+      currentProgramSlot: 'ceremony',
       tvMode: 'idle',
       tvKillTarget: '',
       tvExileTarget: '',
@@ -519,38 +519,7 @@
       }
     }
 
-    window.toggleFirstNightFlag = async function (checked) {
-      state.firstNightDone = Boolean(checked);
-      await syncRoomTimerOnly();
-      render();
-    };
-
-    window.toggleNightTimerOption = async function (checked) {
-      state.nightTimerEnabled = Boolean(checked);
-      if (!state.nightTimerEnabled) {
-        state.nightTimerRunning = false;
-        state.nightTimerRemainingSeconds = 0;
-        if (nightTimerInterval) {
-          clearInterval(nightTimerInterval);
-          nightTimerInterval = null;
-        }
-      }
-      await syncRoomTimerOnly();
-      render();
-    };
-
-    window.setNightTimerMinutes = async function (val) {
-      var parsed = parseFloat(val);
-      if (isNaN(parsed) || parsed <= 0) parsed = 1;
-      state.nightTimerMinutesInput = Math.max(0.25, Math.min(60, parsed));
-      if (!state.nightTimerRunning) {
-        state.nightTimerRemainingSeconds = Math.round(state.nightTimerMinutesInput * 60);
-        await syncRoomTimerOnly();
-        render();
-      }
-    };
-
-    window.startNightCountdown = async function () {
+    async function startNightCountdown() {
       if (!state.nightTimerEnabled) {
         await handleTimerExpired();
         return;
@@ -575,9 +544,9 @@
           render();
         }
       }, 1000);
-    };
+    }
 
-    window.stopNightCountdown = async function () {
+    async function stopNightCountdown() {
       state.nightTimerRunning = false;
       state.nightTimerRemainingSeconds = 0;
       if (nightTimerInterval) {
@@ -586,9 +555,9 @@
       }
       await syncRoomTimerOnly();
       render();
-    };
+    }
 
-    window.playCeremonyIntroVideo = async function () {
+    async function playCeremonyIntroVideo() {
       state.currentProgramSlot = 'ceremony';
       state.tvMode = 'intro';
       state.tvVideoPaused = false;
@@ -604,9 +573,9 @@
         tvRevealTick: state.tvRevealTick
       });
       render();
-    };
+    }
 
-    window.setProgramSlot = async function (slot) {
+    async function setProgramSlot(slot) {
       state.currentProgramSlot = slot;
       if (slot === 'first_night') state.firstNightDone = true;
       if (slot === 'oval') {
@@ -622,9 +591,9 @@
         firstNightDone: state.firstNightDone
       });
       render();
-    };
+    }
 
-    window.triggerWinnerVideo = async function (winMode, label) {
+    async function triggerWinnerVideo(winMode, label) {
       state.tvMode = winMode;
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
@@ -638,9 +607,9 @@
         tvRevealTick: state.tvRevealTick
       });
       render();
-    };
+    }
 
-    window.masterToggleTvPause = async function () {
+    async function masterToggleTvPause() {
       state.tvVideoPaused = !state.tvVideoPaused;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       await pushRoomUpdate({
@@ -648,9 +617,9 @@
         tvRevealTick: state.tvRevealTick
       });
       render();
-    };
+    }
 
-    window.setTvStandby = async function () {
+    async function setTvStandby() {
       state.tvMode = 'idle';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
@@ -661,24 +630,9 @@
         tvRevealTick: state.tvRevealTick
       });
       render();
-    };
+    }
 
-    window.armRestartGame = function () {
-      state.resetArmed = true;
-      state.banner = {
-        text: 'Conferma richiesta: clicca "Conferma Reset Totale" per azzerare ruoli, missioni, punti, eliminazioni e chat della stanza.',
-        type: 'error'
-      };
-      render();
-    };
-
-    window.cancelRestartGame = function () {
-      state.resetArmed = false;
-      state.banner = null;
-      render();
-    };
-
-    window.restartGameFromScratch = async function () {
+    async function restartGameFromScratch() {
       state.resetArmed = false;
       state.players = (state.players || []).map(function (p) {
         return Object.assign({}, p, {
@@ -723,18 +677,7 @@
         roomTimer: buildRoomTimerPayload()
       });
       render();
-    };
-
-    window.openTvScreen = function () {
-      window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank');
-    };
-
-    window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
-    window.goToMasterMissions = function () { window.location.href = 'master-missioni.html'; };
-    window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
-    window.goToMasterUnified = function () { window.location.href = 'master-missioni-chat.html'; };
-    window.goToRolesPage = function () { window.location.href = 'ruoli.html'; };
-    window.goToAccessPage = function () { window.location.href = 'index.html'; };
+    }
 
     function escapeHtml(value) {
       return String(value == null ? '' : value)
@@ -758,7 +701,7 @@
                 '<h3 style="margin:4px 0 0;font-size:16px;">Giocatori e Ruoli</h3>' +
                 '<p class="subtext">Gestisci ' + state.players.length + ' giocatori (' + activeCount + ' attivi), ruoli e punti.</p>' +
               '</div>' +
-              '<button type="button" class="btn-gold" onclick="goToMasterRoles()">Apri Ruoli & Cerimonia</button>' +
+              '<button type="button" class="btn-gold" data-nav="master-ruoli.html">Apri Ruoli & Cerimonia</button>' +
             '</div>' +
             '<div class="nav-tile">' +
               '<div>' +
@@ -766,7 +709,7 @@
                 '<h3 style="margin:4px 0 0;font-size:16px;">Missioni</h3>' +
                 '<p class="subtext">Assegna missioni dal catalogo e convalida i completamenti dei giocatori.</p>' +
               '</div>' +
-              '<button type="button" class="btn-gold" onclick="goToMasterMissions()">Apri Missioni</button>' +
+              '<button type="button" class="btn-gold" data-nav="master-missioni.html">Apri Missioni</button>' +
             '</div>' +
             '<div class="nav-tile">' +
               '<div>' +
@@ -775,8 +718,8 @@
                 '<p class="subtext">Controlla missioni e chat insieme o apri la chat dedicata.</p>' +
               '</div>' +
               '<div class="btn-row">' +
-                '<button type="button" class="btn-indigo" onclick="goToMasterUnified()">Vista Unica</button>' +
-                '<button type="button" class="btn-ghost" onclick="goToMasterChat()">Chat</button>' +
+                '<button type="button" class="btn-indigo" data-nav="master-missioni-chat.html">Vista Unica</button>' +
+                '<button type="button" class="btn-ghost" data-nav="master-chat.html">Chat</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -812,7 +755,7 @@
               '<p class="subtext">Allo scadere del timer parte <strong>' + escapeHtml(getTimerDestinationLabel()) + '</strong>.</p>' +
             '</div>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="openTvScreen()">Apri Schermo TV</button>' +
+              '<button type="button" class="btn-gold" data-action="open-tv">Apri Schermo TV</button>' +
             '</div>' +
           '</div>' +
 
@@ -820,21 +763,21 @@
             '<strong>Scaletta del programma</strong>' +
             '<div class="scaletta-flow">' + pillsHtml + '</div>' +
             '<div class="btn-row" style="margin-top:10px;">' +
-              '<button type="button" class="btn-ghost" onclick="setProgramSlot(&#39;ceremony&#39;)">Segna: Cerimonia</button>' +
-              '<button type="button" class="btn-ghost" onclick="setProgramSlot(&#39;interlude&#39;)">Segna: Interludio</button>' +
-              '<button type="button" class="btn-emerald" onclick="setProgramSlot(&#39;oval&#39;)">Apri Tavolo Ovale</button>' +
-              '<button type="button" class="btn-ghost" onclick="setProgramSlot(&#39;night&#39;)">Segna: Notte</button>' +
+              '<button type="button" class="btn-ghost" data-slot="ceremony">Segna: Cerimonia</button>' +
+              '<button type="button" class="btn-ghost" data-slot="interlude">Segna: Interludio</button>' +
+              '<button type="button" class="btn-emerald" data-slot="oval">Apri Tavolo Ovale</button>' +
+              '<button type="button" class="btn-ghost" data-slot="night">Segna: Notte</button>' +
             '</div>' +
           '</div>' +
 
           '<div class="panel-box">' +
             '<div class="header-row">' +
               '<label class="toggle-label">' +
-                '<input type="checkbox" ' + (state.nightTimerEnabled ? 'checked' : '') + ' onchange="toggleNightTimerOption(this.checked)" />' +
+                '<input type="checkbox" id="chk-timer-enabled" ' + (state.nightTimerEnabled ? 'checked' : '') + ' />' +
                 'Usa timer (in minuti)' +
               '</label>' +
               '<label class="toggle-label">' +
-                '<input type="checkbox" ' + (state.firstNightDone ? 'checked' : '') + ' onchange="toggleFirstNightFlag(this.checked)" />' +
+                '<input type="checkbox" id="chk-first-night-done" ' + (state.firstNightDone ? 'checked' : '') + ' />' +
                 'Prima notte già svolta (se attivo, il timer fa partire Tavolo Ovale)' +
               '</label>' +
             '</div>' +
@@ -842,10 +785,10 @@
               '<div class="subtext" style="margin:0;">Prossimo avvio automatico a fine timer: <strong>' + escapeHtml(getTimerDestinationLabel()) + '</strong></div>' +
               '<div class="btn-row">' +
                 '<span class="timer-readout">' + formatSecondsAsMmSs(previewSeconds) + '</span>' +
-                '<input type="number" min="0.25" max="60" step="0.5" value="' + Number(state.nightTimerMinutesInput || 1) + '" onchange="setNightTimerMinutes(this.value)" title="Minuti" />' +
+                '<input type="number" id="inp-timer-minutes" min="0.25" max="60" step="0.5" value="' + Number(state.nightTimerMinutesInput || 1) + '" title="Minuti" />' +
                 '<span class="subtext" style="margin:0;">min</span>' +
-                '<button type="button" class="btn-gold" onclick="startNightCountdown()">Avvia Timer</button>' +
-                '<button type="button" class="btn-ghost" onclick="stopNightCountdown()">Ferma</button>' +
+                '<button type="button" class="btn-gold" data-action="start-timer">Avvia Timer</button>' +
+                '<button type="button" class="btn-ghost" data-action="stop-timer">Ferma</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -856,7 +799,7 @@
                 '<strong>Sezione Cerimonia</strong>' +
                 '<div class="subtext">Avvia il video di ingresso sulla TV durante l’apertura / cerimonia.</div>' +
               '</div>' +
-              '<button type="button" class="btn-gold" onclick="playCeremonyIntroVideo()">Avvia Video Ingresso</button>' +
+              '<button type="button" class="btn-gold" data-action="ceremony-intro">Avvia Video Ingresso</button>' +
             '</div>' +
           '</div>' +
         '</section>'
@@ -873,14 +816,14 @@
               '<p class="subtext">Seleziona la fazione o il ruolo vincente per far partire il relativo video sulla TV.</p>' +
             '</div>' +
             '<div class="btn-row">' +
-              '<button type="button" class="btn-ghost" onclick="masterToggleTvPause()">' + (state.tvVideoPaused ? 'Riprendi Video' : 'Pausa Video') + '</button>' +
-              '<button type="button" class="btn-ghost" onclick="setTvStandby()">Standby TV</button>' +
+              '<button type="button" class="btn-ghost" data-action="toggle-pause">' + (state.tvVideoPaused ? 'Riprendi Video' : 'Pausa Video') + '</button>' +
+              '<button type="button" class="btn-ghost" data-action="tv-standby">Standby TV</button>' +
             '</div>' +
           '</div>' +
           '<div class="btn-row" style="margin-top:14px;">' +
-            '<button type="button" class="btn-emerald" onclick="triggerWinnerVideo(&#39;win_fedeli&#39;, &#39;Fedeli&#39;)">Vittoria Fedeli</button>' +
-            '<button type="button" class="btn-crimson" onclick="triggerWinnerVideo(&#39;win_traditori&#39;, &#39;Traditori&#39;)">Vittoria Traditori</button>' +
-            '<button type="button" class="btn-indigo" onclick="triggerWinnerVideo(&#39;win_solitario&#39;, &#39;Cacciatore / Solitario&#39;)">Vittoria Cacciatore</button>' +
+            '<button type="button" class="btn-emerald" data-win="win_fedeli" data-win-label="Fedeli">Vittoria Fedeli</button>' +
+            '<button type="button" class="btn-crimson" data-win="win_traditori" data-win-label="Traditori">Vittoria Traditori</button>' +
+            '<button type="button" class="btn-indigo" data-win="win_solitario" data-win-label="Cacciatore / Solitario">Vittoria Cacciatore</button>' +
           '</div>' +
         '</section>'
       );
@@ -888,12 +831,106 @@
 
     function renderResetControls() {
       if (!state.resetArmed) {
-        return '<button type="button" class="btn-crimson" onclick="armRestartGame()">Ricomincia Partita da Zero</button>';
+        return '<button type="button" class="btn-crimson" data-action="arm-reset">Ricomincia Partita da Zero</button>';
       }
       return (
-        '<button type="button" class="btn-crimson" onclick="restartGameFromScratch()">Conferma Reset Totale</button>' +
-        '<button type="button" class="btn-ghost" onclick="cancelRestartGame()">Annulla</button>' +
+        '<button type="button" class="btn-crimson" data-action="confirm-reset">Conferma Reset Totale</button>' +
+        '<button type="button" class="btn-ghost" data-action="cancel-reset">Annulla</button>'
       );
+    }
+
+    function bindEvents(root) {
+      root.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          window.location.href = btn.getAttribute('data-nav');
+        });
+      });
+
+      root.querySelectorAll('[data-slot]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setProgramSlot(btn.getAttribute('data-slot'));
+        });
+      });
+
+      root.querySelectorAll('[data-win]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          triggerWinnerVideo(btn.getAttribute('data-win'), btn.getAttribute('data-win-label') || '');
+        });
+      });
+
+      var chkTimer = root.querySelector('#chk-timer-enabled');
+      if (chkTimer) {
+        chkTimer.addEventListener('change', async function () {
+          state.nightTimerEnabled = Boolean(chkTimer.checked);
+          if (!state.nightTimerEnabled) {
+            state.nightTimerRunning = false;
+            state.nightTimerRemainingSeconds = 0;
+            if (nightTimerInterval) {
+              clearInterval(nightTimerInterval);
+              nightTimerInterval = null;
+            }
+          }
+          await syncRoomTimerOnly();
+          render();
+        });
+      }
+
+      var chkFirst = root.querySelector('#chk-first-night-done');
+      if (chkFirst) {
+        chkFirst.addEventListener('change', async function () {
+          state.firstNightDone = Boolean(chkFirst.checked);
+          await syncRoomTimerOnly();
+          render();
+        });
+      }
+
+      var inpMin = root.querySelector('#inp-timer-minutes');
+      if (inpMin) {
+        inpMin.addEventListener('change', async function () {
+          var parsed = parseFloat(inpMin.value);
+          if (isNaN(parsed) || parsed <= 0) parsed = 1;
+          state.nightTimerMinutesInput = Math.max(0.25, Math.min(60, parsed));
+          if (!state.nightTimerRunning) {
+            state.nightTimerRemainingSeconds = Math.round(state.nightTimerMinutesInput * 60);
+            await syncRoomTimerOnly();
+            render();
+          }
+        });
+      }
+
+      var actBtn = root.querySelector('[data-action]');
+      root.querySelectorAll('[data-action]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var act = btn.getAttribute('data-action');
+          if (act === 'open-tv') {
+            window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank');
+          } else if (act === 'start-timer') {
+            await startNightCountdown();
+          } else if (act === 'stop-timer') {
+            await stopNightCountdown();
+          } else if (act === 'ceremony-intro') {
+            await playCeremonyIntroVideo();
+          } else if (act === 'toggle-pause') {
+            await masterToggleTvPause();
+          } else if (act === 'tv-standby') {
+            await setTvStandby();
+          } else if (act === 'arm-reset') {
+            state.resetArmed = true;
+            state.banner = {
+              text: 'Conferma richiesta: clicca "Conferma Reset Totale" per azzerare ruoli, missioni, punti, eliminazioni e chat della stanza.',
+              type: 'error'
+            };
+            render();
+          } else if (act === 'cancel-reset') {
+            state.resetArmed = false;
+            state.banner = null;
+            render();
+          } else if (act === 'confirm-reset') {
+            await restartGameFromScratch();
+          }
+        });
+      });
+      void actBtn;
     }
 
     function render() {
@@ -916,8 +953,8 @@
             '</div>' +
             '<div class="btn-row">' +
               renderResetControls() +
-              '<button type="button" class="btn-gold" onclick="goToRolesPage()">Compendio Ruoli</button>' +
-              '<button type="button" class="btn-ghost" onclick="goToAccessPage()">Cambia Stanza</button>' +
+              '<button type="button" class="btn-gold" data-nav="ruoli.html">Compendio Ruoli</button>' +
+              '<button type="button" class="btn-ghost" data-nav="index.html">Cambia Stanza</button>' +
             '</div>' +
           '</div>' +
         '</header>' +
@@ -925,6 +962,8 @@
         renderNavigationHub() +
         renderScheduleAndTimerSection() +
         renderVictorySection();
+
+      bindEvents(root);
     }
 
     try {
