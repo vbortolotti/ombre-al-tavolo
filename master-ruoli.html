@@ -279,6 +279,7 @@
       martyrShieldedPlayers: [],
       sabotagedPlayers: [],
       eliminatedPlayers: [],
+      attackedPlayers: [],
       allowDuplicateRoles: true,
       rolesConfirmed: false,
       catalog: FALLBACK_CATALOG.slice(),
@@ -313,6 +314,41 @@
     function getActivePlayers() {
       return (state.players || []).filter(function (p) {
         return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
+      });
+    }
+
+    function extractAttackedKeys(data) {
+      var keys = {};
+      var sources = [
+        data.attackedPlayers,
+        data.nightAttackedPlayers,
+        data.attackTargets,
+        data.nightAttackTargets,
+        data.blockedAttacks
+      ];
+      sources.forEach(function (src) {
+        if (!Array.isArray(src)) return;
+        src.forEach(function (entry) {
+          var rawName = typeof entry === 'string' ? entry : (entry && (entry.target || entry.targetName || entry.player || entry.name));
+          var k = nameKeyOf(rawName);
+          if (k) keys[k] = true;
+        });
+      });
+      var singleTargets = [data.nightKillTarget, data.tvKillTarget, data.chosenKillTarget, data.lastAttackTarget];
+      singleTargets.forEach(function (t) {
+        var k = nameKeyOf(t);
+        if (k) keys[k] = true;
+      });
+      return keys;
+    }
+
+    function consumeShieldsForAttackedPlayers(attackedKeys) {
+      if (!attackedKeys) return;
+      state.shieldedPlayers = (state.shieldedPlayers || []).filter(function (n) {
+        return !attackedKeys[nameKeyOf(n)];
+      });
+      state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) {
+        return !attackedKeys[nameKeyOf(n)];
       });
     }
 
@@ -430,6 +466,10 @@
       state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
       state.sabotagedPlayers = Array.isArray(data.sabotagedPlayers) ? data.sabotagedPlayers.slice() : [];
 
+      var attackedKeys = extractAttackedKeys(data);
+      state.attackedPlayers = Object.keys(attackedKeys);
+      consumeShieldsForAttackedPlayers(attackedKeys);
+
       state.eliminatedPlayers.forEach(function (elimName) {
         purgeEliminatedPlayerFromState(elimName);
       });
@@ -472,21 +512,12 @@
       saveLocal();
       var ref = getRoomRef();
       if (!ref) return;
+      var payload = Object.assign({
+        roomCode: state.roomCode,
+        updatedAt: Date.now()
+      }, extra || {});
       try {
-        await setDoc(ref, Object.assign({
-          roomCode: state.roomCode,
-          players: state.players,
-          playerSelfies: state.playerSelfies,
-          missionAssignments: state.missionAssignments,
-          playerPoints: state.playerPoints,
-          shieldedPlayers: state.shieldedPlayers,
-          martyrShieldedPlayers: state.martyrShieldedPlayers,
-          sabotagedPlayers: state.sabotagedPlayers,
-          eliminatedPlayers: state.eliminatedPlayers,
-          allowDuplicateRoles: state.allowDuplicateRoles,
-          rolesConfirmed: state.rolesConfirmed,
-          updatedAt: Date.now()
-        }, extra || {}), { merge: true });
+        await setDoc(ref, payload, { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
         state.syncStatus = 'Locale (controlla regole Firestore)';
@@ -542,7 +573,7 @@
       state.newPlayerName = '';
       if (inp) inp.value = '';
       state.banner = { text: 'Giocatore "' + clean + '" aggiunto alla stanza ' + state.roomCode + '.', type: 'success' };
-      await pushRoomUpdate();
+      await pushRoomUpdate({ players: state.players });
       render();
     };
 
@@ -550,11 +581,15 @@
       var k = nameKeyOf(playerName);
       state.players = state.players.filter(function (p) { return nameKeyOf(p.name) !== k; });
       state.eliminatedPlayers = state.eliminatedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.shieldedPlayers = state.shieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.martyrShieldedPlayers = state.martyrShieldedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
-      state.sabotagedPlayers = state.sabotagedPlayers.filter(function (n) { return nameKeyOf(n) !== k; });
+      purgeEliminatedPlayerFromState(playerName);
       state.banner = { text: 'Giocatore "' + playerName + '" rimosso dalla stanza.', type: 'info' };
-      await pushRoomUpdate();
+      await pushRoomUpdate({
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
+        shieldedPlayers: state.shieldedPlayers,
+        martyrShieldedPlayers: state.martyrShieldedPlayers,
+        sabotagedPlayers: state.sabotagedPlayers
+      });
       render();
     };
 
@@ -577,7 +612,12 @@
         text: 'Bozza aggiornata per ' + state.players[idx].name + ': premi "Conferma assegnazione" per renderla visibile ai giocatori.',
         type: 'info'
       };
-      await pushRoomUpdate({ rolesConfirmed: false });
+      await pushRoomUpdate({
+        players: state.players,
+        missionAssignments: state.missionAssignments,
+        playerPoints: state.playerPoints,
+        rolesConfirmed: false
+      });
       render();
     };
 
@@ -607,7 +647,12 @@
         text: 'Anteprima ruoli generata per ' + activeList.length + ' giocatori: controlla o modifica i ruoli e poi premi "Conferma assegnazione".',
         type: 'info'
       };
-      await pushRoomUpdate({ rolesConfirmed: false });
+      await pushRoomUpdate({
+        players: state.players,
+        missionAssignments: state.missionAssignments,
+        playerPoints: state.playerPoints,
+        rolesConfirmed: false
+      });
       render();
     };
 
@@ -644,7 +689,15 @@
           : ('Giocatore "' + state.players[idx].name + '" riportato in gioco.'),
         type: 'info'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate({
+        players: state.players,
+        eliminatedPlayers: state.eliminatedPlayers,
+        shieldedPlayers: state.shieldedPlayers,
+        martyrShieldedPlayers: state.martyrShieldedPlayers,
+        sabotagedPlayers: state.sabotagedPlayers,
+        missionAssignments: state.missionAssignments,
+        playerPoints: state.playerPoints
+      });
       render();
     };
 
@@ -654,7 +707,7 @@
       var cur = Number(state.playerPoints[k] || 0);
       state.playerPoints[k] = Math.max(0, cur + Number(delta || 0));
       state.banner = { text: 'Punti di ' + playerName + ' aggiornati a ' + state.playerPoints[k] + '.', type: 'info' };
-      await pushRoomUpdate();
+      await pushRoomUpdate({ playerPoints: state.playerPoints });
       render();
     };
 
@@ -766,7 +819,7 @@
               statusBadges.push('<span class="badge badge-Traditori">Eliminato</span>');
             }
             if ((state.shieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
-              statusBadges.push('<span class="badge badge-Fedeli">Scudo 1 Notte</span>');
+              statusBadges.push('<span class="badge badge-Fedeli">Scudo Guardia</span>');
             }
             if ((state.martyrShieldedPlayers || []).some(function (s) { return nameKeyOf(s) === k; })) {
               statusBadges.push('<span class="badge badge-Neutro">Scudo Martire</span>');
