@@ -54,9 +54,33 @@ export function hasMartyrShield(state, name) {
   return (state.martyrShieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
 }
 
-export function clearTemporaryShieldsOnNightEnd(state) {
+export function resolveNightOutcomeAndCleanup(state) {
+  var victim = String(state.nightKillTarget || '').trim();
+  var victimKey = nameKeyOf(victim);
+  var savedByShield = false;
+  var shieldType = '';
+
+  if (victimKey) {
+    if (hasTemporaryShield(state, victim)) {
+      savedByShield = true;
+      shieldType = 'temporaneo';
+    } else if (hasMartyrShield(state, victim)) {
+      savedByShield = true;
+      shieldType = 'persistente';
+      state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) {
+        return nameKeyOf(n) !== victimKey;
+      });
+    }
+  }
+
   state.shieldedPlayers = [];
   state.nightKillTarget = '';
   state.nightKillCandidates = [];
   state.tvKillTarget = '';
+
+  return {
+    victim: victim,
+    savedByShield: savedByShield,
+    shieldType: shieldType
+  };
 }
