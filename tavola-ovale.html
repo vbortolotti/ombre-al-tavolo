@@ -85,7 +85,6 @@
     .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
     .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
     .btn-crimson { background: var(--crimson); color: #fff; border: none; padding: 9px 14px; font-size: 12px; font-weight: 700; }
-    .btn-indigo { background: var(--indigo); color: #fff; border: none; padding: 9px 14px; font-size: 12px; }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; font-size: 12px; }
 
     .badge {
@@ -99,7 +98,6 @@
 
     .badge-Gold { background: rgba(229, 184, 92, 0.16); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
     .badge-Emerald { background: rgba(62, 201, 140, 0.16); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-    .badge-Crimson { background: rgba(224, 82, 96, 0.16); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
     .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
 
     .candidate-list {
@@ -272,7 +270,7 @@
         if (raw) stored = JSON.parse(raw);
       } catch (_e) {}
 
-      var roomCode = String(params.get('room') || stored.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1';
+      var roomCode = String(params.get('room') || params.get('stanza') || stored.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1';
       var playerName = String(params.get('player') || stored.playerName || 'Giocatore').trim() || 'Giocatore';
       var isMasterView = params.get('master') === '1' || String(stored.role || '').toLowerCase() === 'master';
 
@@ -287,7 +285,11 @@
       isMasterView: ctx.isMasterView,
       syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
+      playerSelfies: {},
       eliminatedPlayers: [],
+      shieldedPlayers: [],
+      martyrShieldedPlayers: [],
+      sabotagedPlayers: [],
       mediatorBoosted: false,
       ovalActive: true,
       ovalRoundCount: 0,
@@ -311,14 +313,24 @@
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
 
+    function isValidPhotoSrc(val) {
+      var s = String(val || '').trim();
+      return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s) || /^https?:\/\//i.test(s) || /^\.?\//i.test(s);
+    }
+
     function findPlayerByName(name) {
       var k = nameKey(name);
       return (state.players || []).find(function (pl) { return nameKey(pl && pl.name) === k; }) || null;
     }
 
     function getPlayerPhoto(name) {
+      var k = nameKey(name);
+      if (k && state.playerSelfies && isValidPhotoSrc(state.playerSelfies[k])) {
+        return state.playerSelfies[k];
+      }
       var p = findPlayerByName(name);
-      return (p && (p.selfie || p.photo || p.avatar || p.image)) || '';
+      var raw = p && (p.selfie || p.selfieDataUrl || p.photo || p.avatar || p.image);
+      return isValidPhotoSrc(raw) ? raw : '';
     }
 
     function isEliminated(name) {
@@ -334,7 +346,7 @@
     }
 
     function redirectNonMasterWhenOvalClosed() {
-      if (state.isMasterView || state.closingOpen || state.ovalActive !== false) return false;
+      if (state.isMasterView || state.closingOpen || state.closingInProgress || state.ovalActive !== false) return false;
       if (!redirectingToPlayer) {
         redirectingToPlayer = true;
         window.location.replace(getPlayerDestinationUrl());
@@ -441,11 +453,24 @@
       }
     }
 
+    function stopExileVideo() {
+      var vid = document.getElementById('oval-exile-video');
+      if (!vid) return;
+      try {
+        vid.onended = null;
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
+      } catch (_e) {}
+    }
+
     function finishClosingSequenceAndExit() {
       clearClosingTimer();
+      stopExileVideo();
       state.closingOpen = false;
       state.closingInProgress = false;
       if (!state.isMasterView) {
+        redirectingToPlayer = true;
         window.location.replace(getPlayerDestinationUrl());
       } else {
         render();
@@ -502,18 +527,10 @@
       }
     }
 
-    async function triggerOvalCompletionWhenAllVoted() {
-      if (!state.ovalActive || state.closingInProgress || state.closingOpen) return;
-      if (!haveAllAliveVotersVoted()) return;
-
-      state.closingInProgress = true;
-      var tallies = computeVoteTallies();
-      var exiledName = getTopVotedCandidateName(tallies);
-      var votesList = buildVotesSummaryList(state.ovalVotes);
-      var tick = Date.now();
-
+    function buildExileStatePatch(exiledName, votesList, tick, incrementRound) {
+      var k = nameKey(exiledName);
       var updatedPlayers = (state.players || []).map(function (p) {
-        if (nameKey(p.name) === nameKey(exiledName)) {
+        if (nameKey(p.name) === k) {
           return Object.assign({}, p, {
             eliminated: true,
             alive: false,
@@ -524,50 +541,85 @@
       });
 
       var updatedEliminated = (state.eliminatedPlayers || []).slice();
-      if (exiledName && !updatedEliminated.some(function (x) { return nameKey(x) === nameKey(exiledName); })) {
+      if (exiledName && !updatedEliminated.some(function (x) { return nameKey(x) === k; })) {
         updatedEliminated.push(exiledName);
       }
 
-      var closingPayload = {
-        tick: tick,
-        votes: votesList,
-        exiledName: exiledName
-      };
+      var updatedShielded = (state.shieldedPlayers || []).filter(function (n) { return nameKey(n) !== k; });
+      var updatedMartyr = (state.martyrShieldedPlayers || []).filter(function (n) { return nameKey(n) !== k; });
+      var updatedSabotaged = (state.sabotagedPlayers || []).filter(function (n) { return nameKey(n) !== k; });
 
       state.players = updatedPlayers;
       state.eliminatedPlayers = updatedEliminated;
+      state.shieldedPlayers = updatedShielded;
+      state.martyrShieldedPlayers = updatedMartyr;
+      state.sabotagedPlayers = updatedSabotaged;
       state.ovalVotes = {};
       state.mediatorBoosted = false;
       state.ovalActive = false;
-      state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
+      if (incrementRound) {
+        state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
+      }
 
-      await syncState({
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
+      return {
+        players: updatedPlayers,
+        eliminatedPlayers: updatedEliminated,
+        shieldedPlayers: updatedShielded,
+        martyrShieldedPlayers: updatedMartyr,
+        sabotagedPlayers: updatedSabotaged,
         mediatorBoosted: false,
         ovalVotes: {},
         ovalActive: false,
         ovalRoundCount: state.ovalRoundCount,
-        ovalClosing: closingPayload
-      });
+        tvMode: 'exile',
+        tvExileTarget: exiledName,
+        tvRevealTick: tick,
+        tvVideoPaused: false,
+        ovalClosing: {
+          tick: tick,
+          votes: votesList,
+          exiledName: exiledName
+        }
+      };
+    }
 
+    async function triggerOvalCompletionWhenAllVoted() {
+      if (!state.ovalActive || state.closingInProgress || state.closingOpen) return;
+      if (!haveAllAliveVotersVoted()) return;
+
+      state.closingInProgress = true;
+      var tallies = computeVoteTallies();
+      var exiledName = getTopVotedCandidateName(tallies);
+      var votesList = buildVotesSummaryList(state.ovalVotes);
+      var tick = Date.now();
+
+      var patch = buildExileStatePatch(exiledName, votesList, tick, true);
+      await syncState(patch);
       runClosingSequence(votesList, exiledName, tick);
     }
 
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
+      if (data.playerSelfies && typeof data.playerSelfies === 'object') {
+        state.playerSelfies = Object.assign({}, data.playerSelfies);
+      }
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
+      if (Array.isArray(data.shieldedPlayers)) state.shieldedPlayers = data.shieldedPlayers.slice();
+      if (Array.isArray(data.martyrShieldedPlayers)) state.martyrShieldedPlayers = data.martyrShieldedPlayers.slice();
+      if (Array.isArray(data.sabotagedPlayers)) state.sabotagedPlayers = data.sabotagedPlayers.slice();
       if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
       if (typeof data.cycleCount === 'number') state.cycleCount = Math.max(1, Number(data.cycleCount));
-      if (data.ovalVotes && typeof data.ovalVotes === 'object') {
+      if (data.ovalVotes && typeof data.ovalVotes === 'object' && !Array.isArray(data.ovalVotes)) {
         state.ovalVotes = Object.assign({}, data.ovalVotes);
       }
 
       try {
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign({}, data, { roomCode: state.roomCode })));
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign(cur, data, { roomCode: state.roomCode })));
       } catch (_e) {}
 
       if (data.ovalClosing && typeof data.ovalClosing === 'object') {
@@ -578,31 +630,35 @@
         }
       }
 
-      if (!state.closingOpen) {
+      if (!state.closingOpen && !state.closingInProgress) {
         redirectNonMasterWhenOvalClosed();
       }
     }
 
-    async function syncState(extra) {
+    async function syncState(patch) {
       var payload = Object.assign({
         roomCode: state.roomCode,
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        mediatorBoosted: state.mediatorBoosted,
-        ovalActive: state.ovalActive,
-        ovalRoundCount: state.ovalRoundCount,
-        ovalVotes: state.ovalVotes,
-        cycleCount: state.cycleCount,
         updatedAt: Date.now()
-      }, extra || {});
-      try { localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(payload)); } catch (_e) {}
+      }, patch || {});
+
+      try {
+        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
+        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
+        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(Object.assign(cur, payload)));
+      } catch (_e) {}
+
       var ref = getRoomRef();
       if (!ref) return;
-      try { await setDoc(ref, payload, { merge: true }); } catch (_e) {}
+      try {
+        await setDoc(ref, payload, { merge: true });
+        state.syncStatus = 'Cloud Firestore attivo';
+      } catch (_e) {
+        state.syncStatus = 'Locale (controlla regole Firestore)';
+      }
     }
 
     window.castOvalVote = async function (targetName) {
-      if (state.isMasterView || !state.ovalActive || state.closingOpen) return;
+      if (state.isMasterView || !state.ovalActive || state.closingOpen || state.closingInProgress) return;
       if (isEliminated(state.playerName)) return;
       var vk = nameKey(state.playerName);
       var tk = nameKey(targetName);
@@ -618,35 +674,13 @@
     };
 
     window.exileTopVotedCandidate = async function (candidateName) {
-      if (!state.isMasterView || !candidateName) return;
-      var k = nameKey(candidateName);
-      var idx = state.players.findIndex(function (p) { return nameKey(p.name) === k; });
-      if (idx !== -1) {
-        state.players[idx].eliminated = true;
-        state.players[idx].alive = false;
-        state.players[idx].status = 'eliminated';
-      }
-      if (!state.eliminatedPlayers.some(function (n) { return nameKey(n) === k; })) {
-        state.eliminatedPlayers.push(candidateName);
-      }
+      if (!state.isMasterView || !candidateName || state.closingInProgress) return;
+      state.closingInProgress = true;
       var votesList = buildVotesSummaryList(state.ovalVotes);
       var tick = Date.now();
-      state.ovalVotes = {};
-      state.mediatorBoosted = false;
-      state.ovalActive = false;
+      var patch = buildExileStatePatch(candidateName, votesList, tick, true);
       state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
-      await syncState({
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        mediatorBoosted: false,
-        ovalVotes: {},
-        ovalActive: false,
-        ovalClosing: {
-          tick: tick,
-          votes: votesList,
-          exiledName: candidateName
-        }
-      });
+      await syncState(patch);
       runClosingSequence(votesList, candidateName, tick);
     };
 
@@ -760,7 +794,6 @@
       }
 
       var aliveVoters = getAliveVoters();
-      var tallies = computeVoteTallies();
       var myKey = nameKey(state.playerName);
       var myVoteTarget = (state.ovalVotes || {})[myKey] || '';
       var iAmEliminated = !state.isMasterView && isEliminated(state.playerName);
@@ -800,8 +833,6 @@
             );
           }).join('')
         : '<p class="subtext">Nessun giocatore attivo disponibile per il voto.</p>';
-
-      void tallies;
 
       root.innerHTML =
         renderClosingOverlay() +
