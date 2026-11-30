@@ -106,10 +106,10 @@
       white-space: nowrap;
     }
 
-    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
     .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
     .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
     .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
 
     .banner {
       border-radius: 12px;
@@ -567,19 +567,23 @@
       saveLocal();
       var ref = getRoomRef();
       if (!ref) return;
+      var payload = Object.assign({
+        roomCode: state.roomCode,
+        updatedAt: Date.now()
+      }, extra || {});
       try {
-        await setDoc(ref, Object.assign({
-          roomCode: state.roomCode,
-          players: state.players,
-          missionAssignments: state.missionAssignments,
-          playerPoints: state.playerPoints,
-          eliminatedPlayers: state.eliminatedPlayers,
-          updatedAt: Date.now()
-        }, extra || {}), { merge: true });
+        await setDoc(ref, payload, { merge: true });
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
         state.syncStatus = 'Locale (controlla regole Firestore)';
       }
+    }
+
+    function missionPatch() {
+      return {
+        missionAssignments: state.missionAssignments,
+        playerPoints: state.playerPoints
+      };
     }
 
     window.selectPlayerForMissions = function (playerName) {
@@ -602,7 +606,7 @@
         text: 'Estratti i numeri [' + extractedNums + '] (' + faction + ') per ' + pObj.name + '.',
         type: 'success'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate(missionPatch());
       render();
     };
 
@@ -625,7 +629,7 @@
         text: 'Numeri di missione estratti e assegnati a ' + activeList.length + ' giocatori attivi.',
         type: 'success'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate(missionPatch());
       render();
     };
 
@@ -663,7 +667,7 @@
         text: 'Assegnata missione #' + cat.number + ' a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').',
         type: 'success'
       };
-      await pushRoomUpdate();
+      await pushRoomUpdate(missionPatch());
       render();
     };
 
@@ -702,7 +706,7 @@
       }
 
       state.missionAssignments[k] = list;
-      await pushRoomUpdate();
+      await pushRoomUpdate(missionPatch());
       render();
     };
 
@@ -868,4 +872,3 @@
   </script>
 </body>
 </html>
-```[cite: 6]
