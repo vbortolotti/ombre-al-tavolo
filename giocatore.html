@@ -316,6 +316,8 @@
       ingresso: { file: VIDEO_DIR + 'ingresso.mp4', title: 'Ingresso al Tavolo' },
       kill: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
       eliminazione: { file: VIDEO_DIR + 'eliminazione.mp4', title: 'Eliminazione Notturna' },
+      no_kill: { file: VIDEO_DIR + 'nessuna-vittima.mp4', title: 'Nessuna Vittima nella Notte' },
+      'nessuna-vittima': { file: VIDEO_DIR + 'nessuna-vittima.mp4', title: 'Nessuna Vittima nella Notte' },
       exile: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
       esilio: { file: VIDEO_DIR + 'esilio.mp4', title: 'Esilio al Tavolo Ovale' },
       win_fedeli: { file: VIDEO_DIR + 'vittoria-leali.mp4', title: 'Vittoria dei Fedeli' },
@@ -376,6 +378,7 @@
       mediatorBoosted: false,
       ovalActive: false,
       ovalRoundCount: 0,
+      nightAlertBanner: '',
       tvMode: 'idle',
       tvVideoSrc: '',
       tvTitle: '',
@@ -571,6 +574,7 @@
       if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
+      if (typeof data.nightAlertBanner === 'string') state.nightAlertBanner = data.nightAlertBanner;
 
       var tvObj = (data.tv && typeof data.tv === 'object') ? data.tv : data;
       var rawMode = String(tvObj.tvMode || tvObj.mode || tvObj.tvClip || tvObj.clip || (tvObj.tvActive === false ? 'idle' : '') || '').trim();
@@ -922,6 +926,10 @@
         return !m.playerName || nameKey(m.playerName) === k || nameKey(m.senderName) === k;
       });
 
+      var nightAlertHtml = (!elim && state.nightAlertBanner)
+        ? ('<div class="alert-box"><span class="eyebrow eyebrow-crimson">Allerta Notturna</span><p style="margin:4px 0 0;font-weight:700;color:#fff;">' + esc(state.nightAlertBanner) + '</p></div>')
+        : '';
+
       var missionsSectionHtml = '';
       if (!elim) {
         if (isMartyr) {
@@ -990,6 +998,7 @@
               '<button type="button" class="btn-ghost" onclick="goToAccess()">Esci</button>' +
             '</div>' +
           '</div>' +
+          nightAlertHtml +
           (elim ? '' : renderTimerBar()) +
         '</header>' +
         (elim
