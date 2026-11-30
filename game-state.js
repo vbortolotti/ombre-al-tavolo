@@ -36,7 +36,7 @@ export function nameKeyOf(name) {
 
 export function isPlayerEliminatedInState(state, name) {
   var k = nameKeyOf(name);
-  if (!k) return false;
+  if (!k || !state) return false;
   if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
   var p = (state.players || []).find(function (pl) { return nameKeyOf(pl && pl.name) === k; });
   return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
@@ -44,17 +44,18 @@ export function isPlayerEliminatedInState(state, name) {
 
 export function hasTemporaryShield(state, name) {
   var k = nameKeyOf(name);
-  if (!k) return false;
+  if (!k || !state) return false;
   return (state.shieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
 }
 
 export function hasMartyrShield(state, name) {
   var k = nameKeyOf(name);
-  if (!k) return false;
+  if (!k || !state) return false;
   return (state.martyrShieldedPlayers || []).some(function (n) { return nameKeyOf(n) === k; });
 }
 
 export function clearTemporaryShieldsOnNightEnd(state) {
+  if (!state) return;
   state.shieldedPlayers = [];
   state.nightKillTarget = '';
   state.nightKillCandidates = [];
@@ -62,10 +63,24 @@ export function clearTemporaryShieldsOnNightEnd(state) {
 }
 
 export function resolveNightOutcomeAndCleanup(state) {
+  if (!state) {
+    return { victim: '', savedByShield: false, shieldType: '' };
+  }
+
   var candidates = Array.isArray(state.nightKillCandidates) ? state.nightKillCandidates : [];
-  var fallbackCandidate = candidates.find(function (c) { return String(c || '').trim(); }) || '';
-  var victim = String(state.nightKillTarget || fallbackCandidate || '').trim();
+  var fallbackCandidate = candidates.map(function (c) {
+    return String(c || '').trim();
+  }).find(function (c) {
+    return Boolean(c);
+  }) || '';
+
+  var rawVictim = String(state.nightKillTarget || fallbackCandidate || '').trim();
+  var matchedPlayer = (state.players || []).find(function (p) {
+    return p && nameKeyOf(p.name) === nameKeyOf(rawVictim);
+  });
+  var victim = matchedPlayer ? String(matchedPlayer.name).trim() : rawVictim;
   var victimKey = nameKeyOf(victim);
+
   var savedByShield = false;
   var shieldType = '';
 
