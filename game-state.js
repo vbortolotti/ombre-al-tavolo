@@ -62,7 +62,9 @@ export function clearTemporaryShieldsOnNightEnd(state) {
 }
 
 export function resolveNightOutcomeAndCleanup(state) {
-  var victim = String(state.nightKillTarget || '').trim();
+  var candidates = Array.isArray(state.nightKillCandidates) ? state.nightKillCandidates : [];
+  var fallbackCandidate = candidates.find(function (c) { return String(c || '').trim(); }) || '';
+  var victim = String(state.nightKillTarget || fallbackCandidate || '').trim();
   var victimKey = nameKeyOf(victim);
   var savedByShield = false;
   var shieldType = '';
