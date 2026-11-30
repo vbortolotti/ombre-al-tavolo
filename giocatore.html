@@ -375,6 +375,7 @@
       nightKillTarget: '',
       mediatorBoosted: false,
       ovalActive: false,
+      ovalRoundCount: 0,
       tvMode: 'idle',
       tvVideoSrc: '',
       tvTitle: '',
@@ -428,6 +429,24 @@
 
     function nameKey(n) { return String(n || '').trim().toLowerCase(); }
     function getRoomRef() { return firestoreDb ? doc(firestoreDb, 'stanze', state.roomCode) : null; }
+
+    function isSecretTraitorRole(rk) {
+      var k = String(rk || '').trim().toLowerCase();
+      return k === 'traditore_segreto' || k === 'secret_traitor' || k.indexOf('segreto') !== -1;
+    }
+
+    function formatTraitorSender(msg) {
+      if (!msg) return 'Traditore';
+      if (msg.isSecretTraitor || isSecretTraitorRole(msg.senderRole || msg.roleKey)) {
+        return 'Traditore Segreto';
+      }
+      var rawName = String(msg.senderName || '').trim();
+      var p = (state.players || []).find(function (pl) { return nameKey(pl.name) === nameKey(rawName); });
+      if (p && isSecretTraitorRole(p.assignedRoleKey || p.roleKey || p.role)) {
+        return 'Traditore Segreto';
+      }
+      return rawName || 'Traditore';
+    }
 
     function isRepeatableMission(m) {
       if (!m || typeof m !== 'object') return false;
@@ -494,7 +513,7 @@
       return (state.players || []).filter(function (p) {
         if (!p || !p.name || nameKey(p.name) === myK) return false;
         var rk = p.assignedRoleKey;
-        if (!rk || !ROLE_INFO[rk] || rk === 'traditore_segreto') return false;
+        if (!rk || !ROLE_INFO[rk] || isSecretTraitorRole(rk)) return false;
         return ROLE_INFO[rk].faction === 'Traditori';
       });
     }
@@ -551,6 +570,7 @@
       if (typeof data.nightKillTarget === 'string') state.nightKillTarget = data.nightKillTarget;
       if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
+      if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
 
       var tvObj = (data.tv && typeof data.tv === 'object') ? data.tv : data;
       var rawMode = String(tvObj.tvMode || tvObj.mode || tvObj.tvClip || tvObj.clip || (tvObj.tvActive === false ? 'idle' : '') || '').trim();
@@ -603,8 +623,14 @@
       if (isEliminated()) {
         clearEliminatedActiveState();
       } else if (state.ovalActive && window.location.pathname.indexOf('tavola-ovale.html') === -1) {
-        window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
-        return;
+        var ovalGuardKey = 'ombre_oval_redirect_' + state.roomCode + '_' + state.ovalRoundCount;
+        try {
+          if (!sessionStorage.getItem(ovalGuardKey)) {
+            sessionStorage.setItem(ovalGuardKey, '1');
+            window.location.replace('tavola-ovale.html?room=' + encodeURIComponent(state.roomCode) + '&player=' + encodeURIComponent(state.playerName));
+            return;
+          }
+        } catch (_e) {}
       }
 
       ensureTimerTicker();
@@ -695,11 +721,14 @@
       var txt = String((inp ? inp.value : traitorChatDraft) || '').trim();
       if (!txt) return;
       var rk = getMyRoleKey();
-      var roleLabel = rk && ROLE_INFO[rk] ? ROLE_INFO[rk].name : 'Traditore';
+      var secret = isSecretTraitorRole(rk);
+      var senderLabel = secret ? 'Traditore Segreto' : state.playerName;
+      var roleLabel = secret ? 'Traditore Segreto' : (rk && ROLE_INFO[rk] ? ROLE_INFO[rk].name : 'Traditore');
       state.traitorChat = (state.traitorChat || []).concat([{
         id: 'tc_' + Date.now(),
-        senderName: state.playerName,
+        senderName: senderLabel,
         senderRole: roleLabel,
+        isSecretTraitor: secret,
         text: txt,
         createdAt: Date.now()
       }]).slice(-150);
@@ -814,9 +843,11 @@
 
       var tMsgsHtml = (state.traitorChat || []).length
         ? (state.traitorChat || []).slice().reverse().map(function (m) {
+            var senderLabel = formatTraitorSender(m);
+            var roleLabel = (senderLabel === 'Traditore Segreto') ? 'Traditore Segreto' : (m.senderRole || 'Traditori');
             return (
               '<div class="msg-card msg-card-traitor">' +
-                '<div class="msg-head"><strong>' + esc(m.senderName || 'Traditore') + '</strong><span>' + esc(m.senderRole || 'Traditori') + '</span></div>' +
+                '<div class="msg-head"><strong>' + esc(senderLabel) + '</strong><span>' + esc(roleLabel) + '</span></div>' +
                 '<p class="msg-body">' + esc(m.text) + '</p>' +
               '</div>'
             );
