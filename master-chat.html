@@ -217,6 +217,28 @@
       });
     }
 
+    function isSecretTraitorRole(roleVal) {
+      var k = String(roleVal || '').trim().toLowerCase();
+      return k === 'secret_traitor' || k === 'traditore_segreto' || k === 'traditore segreto' || k.indexOf('segreto') !== -1;
+    }
+
+    function formatTraitorSenderName(msg) {
+      if (!msg) return 'Traditore';
+      if (msg.isSecretTraitor || isSecretTraitorRole(msg.senderRole || msg.roleKey)) {
+        return 'Traditore Segreto';
+      }
+      var rawName = String(msg.senderName || msg.author || msg.name || '').trim();
+      var k = nameKeyOf(rawName);
+      if (k && Array.isArray(state.players)) {
+        var found = state.players.find(function (pl) { return nameKeyOf(pl.name) === k; });
+        var role = found && (found.assignedRoleKey || found.roleKey || found.role || found.ruolo || '');
+        if (found && (found.isSecretTraitor === true || isSecretTraitorRole(role))) {
+          return 'Traditore Segreto';
+        }
+      }
+      return rawName || 'Traditore';
+    }
+
     function applyRoomSnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) {
@@ -417,9 +439,11 @@
       var tMsgs = state.traitorChat || [];
       var tMsgsHtml = tMsgs.length
         ? tMsgs.slice().reverse().map(function (m) {
+            var displaySender = formatTraitorSenderName(m);
+            var displayRole = (displaySender === 'Traditore Segreto') ? 'Traditore Segreto' : (m.senderRole || 'Traditori');
             return (
               '<div class="msg-card msg-card-traitor">' +
-                '<div class="msg-head"><strong>' + escapeHtml(m.senderName || 'Traditore') + '</strong><span>' + escapeHtml(m.senderRole || 'Traditori') + '</span></div>' +
+                '<div class="msg-head"><strong>' + escapeHtml(displaySender) + '</strong><span>' + escapeHtml(displayRole) + '</span></div>' +
                 '<p class="msg-body">' + escapeHtml(m.text) + '</p>' +
               '</div>'
             );
