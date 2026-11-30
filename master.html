@@ -277,11 +277,9 @@
       nightKillCandidates: [],
       ovalActive: false,
       ovalRoundCount: 0,
-      ovalOpenTick: 0,
       firstNightDone: false,
       currentProgramSlot: 'ceremony',
       tvMode: 'idle',
-      tvVideo: '',
       tvKillTarget: '',
       tvExileTarget: '',
       tvVideoPaused: false,
@@ -298,7 +296,6 @@
     };
 
     var nightTimerInterval = null;
-    var isWritingLocal = false;
 
     function formatSecondsAsMmSs(totalSec) {
       var clamped = Math.max(0, Math.floor(Number(totalSec || 0)));
@@ -378,18 +375,14 @@
 
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
-      if (typeof data.ovalOpenTick === 'number') state.ovalOpenTick = Number(data.ovalOpenTick);
       if (typeof data.firstNightDone === 'boolean') state.firstNightDone = data.firstNightDone;
       if (typeof data.currentProgramSlot === 'string') state.currentProgramSlot = data.currentProgramSlot;
 
       if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
-      if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
       if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget.trim();
       if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget.trim();
       if (typeof data.tvVideoPaused === 'boolean') state.tvVideoPaused = data.tvVideoPaused;
-      if (typeof data.tvRevealTick === 'number' && !isWritingLocal) {
-        state.tvRevealTick = Math.max(Number(state.tvRevealTick || 0), Number(data.tvRevealTick));
-      }
+      if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
 
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
       if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
@@ -415,11 +408,9 @@
           playerPoints: state.playerPoints,
           ovalActive: state.ovalActive,
           ovalRoundCount: state.ovalRoundCount,
-          ovalOpenTick: state.ovalOpenTick,
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
           tvMode: state.tvMode,
-          tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
           tvExileTarget: state.tvExileTarget,
           tvVideoPaused: state.tvVideoPaused,
@@ -434,14 +425,10 @@
     }
 
     async function pushRoomUpdate(extra) {
-      isWritingLocal = true;
       if (extra && extra.roomTimer) state.roomTimer = extra.roomTimer;
       saveLocal();
       var ref = getRoomRef();
-      if (!ref) {
-        isWritingLocal = false;
-        return;
-      }
+      if (!ref) return;
       try {
         await setDoc(ref, Object.assign({
           roomCode: state.roomCode,
@@ -456,11 +443,9 @@
           playerPoints: state.playerPoints,
           ovalActive: state.ovalActive,
           ovalRoundCount: state.ovalRoundCount,
-          ovalOpenTick: state.ovalOpenTick,
           firstNightDone: state.firstNightDone,
           currentProgramSlot: state.currentProgramSlot,
           tvMode: state.tvMode,
-          tvVideo: state.tvVideo,
           tvKillTarget: state.tvKillTarget,
           tvExileTarget: state.tvExileTarget,
           tvVideoPaused: state.tvVideoPaused,
@@ -473,8 +458,6 @@
         state.syncStatus = 'Cloud Firestore attivo';
       } catch (_e) {
         state.syncStatus = 'Locale (controlla regole Firestore)';
-      } finally {
-        setTimeout(function () { isWritingLocal = false; }, 250);
       }
     }
 
@@ -500,10 +483,9 @@
       }
       state.ovalActive = true;
       state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
-      state.ovalOpenTick = Number(state.ovalOpenTick || 0) + 1;
       state.currentProgramSlot = 'oval';
       state.banner = {
-        text: sourceLabel + ': aperta la TAVOLO OVALE.',
+        text: sourceLabel + ': parte la TAVOLO OVALE.',
         type: 'success'
       };
       await pushRoomUpdate({
@@ -512,7 +494,6 @@
         ovalTableOpen: true,
         ovalRedirectUrl: 'tavola-ovale.html',
         ovalRoundCount: state.ovalRoundCount,
-        ovalOpenTick: state.ovalOpenTick,
         currentProgramSlot: state.currentProgramSlot,
         roomTimer: buildRoomTimerPayload()
       });
@@ -529,20 +510,18 @@
       state.firstNightDone = true;
       state.currentProgramSlot = 'first_night';
       state.tvMode = 'kill';
-      state.tvVideo = state.nightKillTarget ? 'video/eliminazione.mp4' : 'video/nessuna-vittima.mp4';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
         text: fromManualClick
-          ? 'Avviata la PRIMA NOTTE sulla TV. Dal prossimo timer partirà la Tavolo Ovale.'
-          : 'Timer terminato: parte la PRIMA NOTTE. Dal prossimo timer partirà sempre la Tavolo Ovale.',
+          ? 'Avviata la PRIMA NOTTE e il video di uccisione sulla TV. Dal prossimo timer partirà la Tavolo Ovale.'
+          : 'Timer terminato: parte la PRIMA NOTTE e il video di uccisione. Dal prossimo timer partirà sempre la Tavolo Ovale.',
         type: 'info'
       };
       await pushRoomUpdate({
         firstNightDone: true,
         currentProgramSlot: state.currentProgramSlot,
         tvMode: state.tvMode,
-        tvVideo: state.tvVideo,
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick,
         roomTimer: buildRoomTimerPayload()
@@ -599,7 +578,6 @@
     async function playCeremonyIntroVideo() {
       state.currentProgramSlot = 'ceremony';
       state.tvMode = 'intro';
-      state.tvVideo = 'video/ingresso.mp4';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
@@ -609,7 +587,6 @@
       await pushRoomUpdate({
         currentProgramSlot: state.currentProgramSlot,
         tvMode: state.tvMode,
-        tvVideo: state.tvVideo,
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -637,9 +614,8 @@
       render();
     }
 
-    async function triggerWinnerVideo(winMode, videoSrc, label) {
+    async function triggerWinnerVideo(winMode, label) {
       state.tvMode = winMode;
-      state.tvVideo = videoSrc;
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
@@ -648,7 +624,6 @@
       };
       await pushRoomUpdate({
         tvMode: state.tvMode,
-        tvVideo: state.tvVideo,
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -657,21 +632,21 @@
 
     async function masterToggleTvPause() {
       state.tvVideoPaused = !state.tvVideoPaused;
+      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       await pushRoomUpdate({
-        tvVideoPaused: state.tvVideoPaused
+        tvVideoPaused: state.tvVideoPaused,
+        tvRevealTick: state.tvRevealTick
       });
       render();
     }
 
     async function setTvStandby() {
       state.tvMode = 'idle';
-      state.tvVideo = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = { text: 'Schermo TV rimesso in standby.', type: 'info' };
       await pushRoomUpdate({
         tvMode: state.tvMode,
-        tvVideo: state.tvVideo,
         tvVideoPaused: state.tvVideoPaused,
         tvRevealTick: state.tvRevealTick
       });
@@ -698,7 +673,6 @@
       state.nightKillCandidates = [];
       state.ovalActive = false;
       state.ovalRoundCount = 0;
-      state.ovalOpenTick = Number(state.ovalOpenTick || 0) + 1;
       state.firstNightDone = false;
       state.currentProgramSlot = 'ceremony';
       state.nightTimerRunning = false;
@@ -708,7 +682,6 @@
         nightTimerInterval = null;
       }
       state.tvMode = 'idle';
-      state.tvVideo = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.masterChat = [];
@@ -792,7 +765,7 @@
         var activeClass = state.currentProgramSlot === s.key ? ' active' : '';
         var arrow = idx < slots.length - 1 ? '<span class="step-arrow">→</span>' : '<span class="step-arrow">→ (ciclo ripetuto)</span>';
         if (s.clickable) {
-          return '<button type="button" class="step-pill-btn' + activeClass + '" data-slot="first_night" title="Avvia Prima Notte">' + escapeHtml(s.label) + '</button>' + arrow;
+          return '<button type="button" class="step-pill-btn' + activeClass + '" data-slot="first_night" title="Avvia Prima Notte e video uccisione">' + escapeHtml(s.label) + '</button>' + arrow;
         }
         return '<span class="step-pill' + activeClass + '">' + escapeHtml(s.label) + '</span>' + arrow;
       }).join('');
@@ -811,12 +784,12 @@
           '</div>' +
 
           '<div class="scaletta-box">' +
-            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(clicca su <strong>Prima Notte</strong> per far partire la Prima Notte)</span>' +
+            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(clicca su <strong>Prima Notte</strong> per far partire Notte e video uccisione)</span>' +
             '<div class="scaletta-flow">' + pillsHtml + '</div>' +
             '<div class="btn-row" style="margin-top:10px;">' +
               '<button type="button" class="btn-ghost" data-slot="ceremony">Segna: Cerimonia</button>' +
               '<button type="button" class="btn-ghost" data-slot="interlude">Segna: Interludio</button>' +
-              '<button type="button" class="btn-crimson" data-slot="first_night">Prima Notte</button>' +
+              '<button type="button" class="btn-crimson" data-slot="first_night">Prima Notte + Video</button>' +
               '<button type="button" class="btn-emerald" data-slot="oval">Apri Tavolo Ovale</button>' +
               '<button type="button" class="btn-ghost" data-slot="night">Segna: Notte</button>' +
             '</div>' +
@@ -873,9 +846,9 @@
             '</div>' +
           '</div>' +
           '<div class="btn-row" style="margin-top:14px;">' +
-            '<button type="button" class="btn-emerald" data-win="win_fedeli" data-win-video="video/vittoria-leali.mp4" data-win-label="Fedeli">Vittoria Fedeli</button>' +
-            '<button type="button" class="btn-crimson" data-win="win_traditori" data-win-video="video/vittoria-traditori.mp4" data-win-label="Traditori">Vittoria Traditori</button>' +
-            '<button type="button" class="btn-indigo" data-win="win_solitario" data-win-video="video/vittoria-solitario.mp4" data-win-label="Cacciatore / Solitario">Vittoria Cacciatore</button>' +
+            '<button type="button" class="btn-emerald" data-win="win_fedeli" data-win-label="Fedeli">Vittoria Fedeli</button>' +
+            '<button type="button" class="btn-crimson" data-win="win_traditori" data-win-label="Traditori">Vittoria Traditori</button>' +
+            '<button type="button" class="btn-indigo" data-win="win_solitario" data-win-label="Cacciatore / Solitario">Vittoria Cacciatore</button>' +
           '</div>' +
         '</section>'
       );
@@ -887,7 +860,7 @@
       }
       return (
         '<button type="button" class="btn-crimson" data-action="confirm-reset">Conferma Reset Totale</button>' +
-        '<button type="button" class="btn-ghost" data-action="cancel-reset">Annulla</button>' +
+        '<button type="button" class="btn-ghost" data-action="cancel-reset">Annulla</button>'
       );
     }
 
@@ -906,11 +879,7 @@
 
       root.querySelectorAll('[data-win]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          triggerWinnerVideo(
-            btn.getAttribute('data-win'),
-            btn.getAttribute('data-win-video') || '',
-            btn.getAttribute('data-win-label') || ''
-          );
+          triggerWinnerVideo(btn.getAttribute('data-win'), btn.getAttribute('data-win-label') || '');
         });
       });
 
