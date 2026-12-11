@@ -1,48 +1,25 @@
 // night-resolver.js
-(function (global) {
-  'use strict';
+import { resolveNightOutcomeAndCleanup } from "./game-state.js";
 
-  /**
-   * Risolve l'esito della notte (attacchi, protezioni/scudi, eliminazioni).
-   * Ritorna un oggetto normalizzato per NightEngine.
-   */
-  async function resolveNightOutcome(context = {}) {
-    const { nightNumber = 1, assassinTargetId = null, state = {} } = context;
+/**
+ * Risolve l'esito della notte e rimuove gli scudi temporanei tramite game-state.js.
+ */
+export function resolveNightWithEngine(roomState, context = {}) {
+  const outcome = resolveNightOutcomeAndCleanup(roomState);
+  const victimName = String(outcome?.victim || '').trim();
+  const savedByShield = Boolean(outcome?.savedByShield);
+  const eliminated = Boolean(victimName && !savedByShield);
 
-    // Qui integri la tua logica esistente di controllo attacco / scudi / ruoli:
-    // - Se c'è un bersaglio eliminato -> hasVictim: true, victimId: ...
-    // - Se protetto da scudo o nessun bersaglio -> hasVictim: false, victimId: null
-    const victimId = assassinTargetId || null;
-    const hasVictim = Boolean(victimId);
-
-    return {
-      nightNumber,
-      hasVictim,
-      victimId,
-      eliminatedPlayerId: victimId,
-      videoSrc: hasVictim ? 'video/eliminazione.mp4' : 'video/nessuna-vittima.mp4',
-      details: {
-        fromState: Boolean(state)
-      }
-    };
-  }
-
-  /**
-   * Rimuove esclusivamente gli scudi temporanei (es. scudo valido solo per 1 notte).
-   * Non rimuove scudi persistenti (es. scudo del Martire finché non assorbe un colpo).
-   */
-  async function clearTemporaryShields(context = {}) {
-    const { nightNumber = 1 } = context;
-
-    // Qui aggiorni lo stato giocatori/stanza azzerando solo temporaryShield / nightShield
-    return {
-      cleared: true,
-      nightNumber
-    };
-  }
-
-  global.NightResolver = {
-    resolveNightOutcome,
-    clearTemporaryShields
+  return {
+    nightNumber: context.nightNumber ?? roomState?.nightCount ?? 1,
+    hasVictim: eliminated,
+    victimId: eliminated ? victimName : '',
+    victimName: victimName,
+    savedByShield,
+    shieldType: outcome?.shieldType || '',
+    videoSrc: eliminated ? 'video/eliminazione.mp4' : 'video/nessuna-vittima.mp4',
+    tvMode: eliminated ? 'kill' : 'no_kill',
+    tvKillTarget: eliminated ? victimName : '',
+    rawOutcome: outcome
   };
-})(typeof window !== 'undefined' ? window : globalThis);
+}
