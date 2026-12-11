@@ -1,4 +1,3 @@
-// night-resolver.js
 import { resolveNightOutcomeAndCleanup } from "./game-state.js";
 
 /**
