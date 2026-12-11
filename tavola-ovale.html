@@ -128,6 +128,7 @@
       escHtml,
       isValidPhotoSrc
     } from "./ombre-shared.js";
+    import { promoteSuccessorAssassinIfNeeded } from "./role-rules.js";
 
     const EXILE_VIDEO_SRC = 'video/esilio.mp4';
     const VOTE_REVEAL_DELAY_MS = 4500;
@@ -379,7 +380,7 @@
 
     function buildExileStatePatch(exiledName, votesList, tick, incrementRound) {
       const k = nameKey(exiledName);
-      const updatedPlayers = (state.players || []).map((p) => {
+      let updatedPlayers = (state.players || []).map((p) => {
         if (nameKey(p.name) === k) {
           return Object.assign({}, p, {
             eliminated: true,
@@ -395,6 +396,9 @@
         updatedEliminated.push(exiledName);
       }
 
+      const promo = promoteSuccessorAssassinIfNeeded(updatedPlayers, updatedEliminated);
+      updatedPlayers = promo.players;
+
       const updatedShielded = (state.shieldedPlayers || []).filter((n) => nameKey(n) !== k);
       const updatedMartyr = (state.martyrShieldedPlayers || []).filter((n) => nameKey(n) !== k);
       const updatedSabotaged = (state.sabotagedPlayers || []).filter((n) => nameKey(n) !== k);
@@ -409,6 +413,13 @@
       state.ovalActive = false;
       if (incrementRound) {
         state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
+      }
+
+      if (promo.promotedPlayer) {
+        state.banner = {
+          text: `${exiledName} esiliato: ${promo.promotedPlayer.name} è ora il nuovo Assassino.`,
+          type: 'info'
+        };
       }
 
       const hasVotes = Array.isArray(votesList) && votesList.length > 0;
@@ -431,7 +442,8 @@
         ovalClosing: {
           tick,
           votes: votesList,
-          exiledName
+          exiledName,
+          promotedAssassin: promo.promotedPlayer ? promo.promotedPlayer.name : ''
         }
       };
     }
@@ -504,7 +516,9 @@
       const votesList = buildVotesSummaryList(state.ovalVotes);
       const tick = Date.now();
       const patch = buildExileStatePatch(candidateName, votesList, tick, true);
-      state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
+      if (!state.banner) {
+        state.banner = { text: candidateName + ' è stato esiliato dal Tavolo Ovale.', type: 'info' };
+      }
       await syncState(patch);
       runClosingSequence(votesList, candidateName, tick);
     };
