@@ -4,512 +4,252 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ombre al Tavolo — Regia Master</title>
+  <link rel="stylesheet" href="ombre-theme.css" />
   <style>
-    :root {
-      --bg: #0c0e14;
-      --surface: #151924;
-      --surface-2: #1d2230;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --gold: #e5b85c;
-      --crimson: #e05260;
-      --emerald: #3ec98c;
-      --indigo: #7c8cff;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    .app-wrap {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .card-indigo { border-color: rgba(124, 140, 255, 0.4); }
-    .card-gold { border-color: rgba(229, 184, 92, 0.42); }
-
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: block;
-    }
-
-    .eyebrow-indigo { color: var(--indigo); }
-    .eyebrow-crimson { color: var(--crimson); }
-
-    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
-    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
-    .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button, select, input[type="number"] {
-      font-family: inherit;
-      border-radius: 10px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { opacity: 0.92; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    input[type="number"] {
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
       background: var(--bg);
       color: #ffffff;
       border: 1px solid var(--border);
       padding: 10px 12px;
       font-size: 13px;
-      width: 96px;
     }
 
-    .toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-crimson { background: var(--crimson); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
-
-    .banner {
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-
-    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
-    .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
-    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
-
-    .night-alert-box {
-      background: rgba(224, 82, 96, 0.16);
-      border: 1px solid rgba(224, 82, 96, 0.5);
-      border-radius: 12px;
-      padding: 12px 16px;
-      color: #ffffff;
-    }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-
-    .panel-box {
+    .status-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
 
-    .scaletta-box {
-      background: rgba(124, 140, 255, 0.08);
-      border: 1px solid rgba(124, 140, 255, 0.28);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-top: 12px;
-      font-size: 13px;
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--gold);
     }
 
-    .scaletta-flow {
-      display: flex;
-      flex-wrap: wrap;
+    .timer-display.running { color: var(--emerald); }
+
+    .target-pill {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 8px;
-    }
-
-    .step-pill {
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .step-pill-btn {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
       background: rgba(224, 82, 96, 0.16);
-      border: 1px solid rgba(224, 82, 96, 0.55);
       color: #fca5a5;
-    }
-
-    .step-pill-btn.active {
-      background: var(--crimson);
-      border-color: var(--crimson);
-      color: #ffffff;
-    }
-
-    .step-pill.active {
-      background: rgba(229, 184, 92, 0.18);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .step-arrow { color: var(--muted); font-weight: 700; }
-
-    .timer-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .nav-tile {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      border: 1px solid rgba(224, 82, 96, 0.45);
     }
   </style>
 </head>
 <body>
-  <div id="master-console-app" class="app-wrap"></div>
+  <div id="master-root" class="app-wrap"></div>
 
+  <script src="night-engine.js"></script>
   <script type="module">
-    import { getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      ACCESS_KEY,
-      ROOM_PREFIX,
       initFirestore,
-      getRoomDocRef,
-      nameKeyOf,
-      isPlayerEliminatedInState,
-      resolveNightOutcomeAndCleanup
-    } from "./game-state.js";
+      readSessionContext,
+      readLocalRoom,
+      saveRoomPatch,
+      subscribeRoom,
+      nameKey,
+      escHtml
+    } from "./ombre-shared.js";
+    import { resolveNightWithEngine } from "./night-resolver.js";
 
-    var NEW_NIGHT_PLAYER_ALERT = "L'assassino sta per uccidere, avete un minuto per attivare i vostri poteri prima che agisca";
-    var firestoreDb = initFirestore();
+    const NEW_NIGHT_PLAYER_ALERT = '🌙 È calata La Notte: chiudete gli occhi e attendete le istruzioni del Master.';
 
-    function readAccess() {
-      try {
-        var raw = localStorage.getItem(ACCESS_KEY);
-        if (!raw) return { roomCode: 'TAVOLO1', playerName: 'Master' };
-        var parsed = JSON.parse(raw);
-        return {
-          roomCode: String(parsed.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
-          playerName: String(parsed.playerName || 'Master').trim() || 'Master'
-        };
-      } catch (_e) {
-        return { roomCode: 'TAVOLO1', playerName: 'Master' };
-      }
-    }
+    const db = initFirestore();
+    const ctx = readSessionContext('Master');
 
-    var access = readAccess();
-    var state = {
-      roomCode: access.roomCode,
-      masterName: access.playerName,
-      syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
+    const state = {
+      roomCode: ctx.roomCode,
+      masterName: ctx.playerName,
+      syncStatus: db ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
       eliminatedPlayers: [],
-      missionAssignments: {},
-      playerPoints: {},
       shieldedPlayers: [],
       martyrShieldedPlayers: [],
       sabotagedPlayers: [],
+      nightOpen: false,
+      firstNightDone: false,
+      nightCount: 0,
       nightKillTarget: '',
       nightKillCandidates: [],
-      nightOpen: false,
-      nightCount: 0,
       ovalActive: false,
       ovalRoundCount: 0,
-      firstNightDone: false,
-      currentProgramSlot: 'ceremony',
-      nightAlertBanner: '',
       tvMode: 'idle',
       tvVideo: '',
       tvKillTarget: '',
       tvExileTarget: '',
       tvVideoPaused: false,
       tvRevealTick: 0,
+      timerRunning: false,
+      timerEndAt: 0,
+      timerRemainingSec: 0,
+      timerLabel: 'Discussione al Tavolo',
+      timerInputMinutes: 5,
       masterChat: [],
-      traitorChat: [],
-      nightTimerEnabled: true,
-      nightTimerMinutesInput: 1,
-      nightTimerRemainingSeconds: 0,
-      nightTimerRunning: false,
-      roomTimer: null,
-      resetArmed: false,
       banner: null
     };
 
-    var nightTimerInterval = null;
+    let timerTickInterval = null;
 
-    function formatSecondsAsMmSs(totalSec) {
-      var clamped = Math.max(0, Math.floor(Number(totalSec || 0)));
-      var mins = Math.floor(clamped / 60);
-      var secs = clamped % 60;
-      return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-    }
-
-    function getTimerDestinationLabel() {
-      return state.firstNightDone
-        ? 'Primo / Prossimo Tavolo Ovale (dopo la conclusione della Prima Notte)'
-        : 'Prima Notte (prima notte della partita, senza Tavolo Ovale finché non viene conclusa)';
-    }
+    const nightEngine = window.NightEngine.createNightEngine({
+      initialNightNumber: 1,
+      roundTableCompleted: true,
+      onRoundTableRequired: async ({ nightNumber, triggerSource }) => {
+        await openOvalTable(
+          triggerSource === 'timer'
+            ? `Timer scaduto (Notte ${nightNumber})`
+            : `Tavolo Ovale obbligatorio prima della Notte ${nightNumber}`
+        );
+      },
+      onAssassinActivation: () => {},
+      onResolveNight: async (context) => resolveNightWithEngine(state, context),
+      onRemoveTemporaryShields: () => {
+        state.shieldedPlayers = Array.isArray(state.shieldedPlayers) ? state.shieldedPlayers : [];
+      },
+      onPlayVideo: async (payload) => {
+        state.tvMode = payload.tvMode;
+        state.tvVideo = payload.videoSrc;
+        state.tvKillTarget = payload.tvKillTarget;
+        state.tvVideoPaused = false;
+        state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
+      }
+    });
 
     function buildRoomTimerPayload() {
-      var remaining = Math.max(0, Math.floor(Number(state.nightTimerRemainingSeconds || 0)));
-      var running = Boolean(state.nightTimerRunning && remaining > 0);
-      var payload = {
-        timerRunning: running,
-        timerEndAt: running ? (Date.now() + remaining * 1000) : 0,
-        timerRemainingSec: remaining,
-        timerLabel: state.nightTimerEnabled
-          ? (state.firstNightDone ? 'Timer verso Tavolo Ovale' : 'Timer verso Prima Notte')
-          : 'Timer disattivato',
-        updatedAt: Date.now()
+      return {
+        timerRunning: Boolean(state.timerRunning),
+        timerEndAt: Number(state.timerEndAt || 0),
+        timerRemainingSec: Number(state.timerRemainingSec || 0),
+        timerLabel: String(state.timerLabel || '').trim()
       };
-      state.roomTimer = payload;
-      return payload;
-    }
-
-    function getRoomRef() {
-      return getRoomDocRef(firestoreDb, state.roomCode);
-    }
-
-    function isMasterAccountName(n) {
-      var k = nameKeyOf(n);
-      return !k || k === 'master' || k === nameKeyOf(state.masterName);
-    }
-
-    function isPlayerEliminated(name) {
-      return isPlayerEliminatedInState(state, name);
-    }
-
-    function getActivePlayers() {
-      return (state.players || []).filter(function (p) {
-        return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
-      });
-    }
-
-    function applyRoomSnapshot(data) {
-      if (!data || typeof data !== 'object') return;
-
-      if (Array.isArray(data.players)) {
-        state.players = data.players.filter(function (p) {
-          return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
-        });
-      }
-
-      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
-      state.shieldedPlayers = Array.isArray(data.shieldedPlayers) ? data.shieldedPlayers.slice() : [];
-      state.martyrShieldedPlayers = Array.isArray(data.martyrShieldedPlayers) ? data.martyrShieldedPlayers.slice() : [];
-      state.sabotagedPlayers = Array.isArray(data.sabotagedPlayers) ? data.sabotagedPlayers.slice() : [];
-
-      if (typeof data.nightKillTarget === 'string') state.nightKillTarget = data.nightKillTarget.trim();
-      if (Array.isArray(data.nightKillCandidates)) state.nightKillCandidates = data.nightKillCandidates.slice();
-      if (typeof data.nightOpen === 'boolean') state.nightOpen = data.nightOpen;
-      if (typeof data.nightCount === 'number') state.nightCount = Number(data.nightCount);
-      if (data.missionAssignments && typeof data.missionAssignments === 'object') state.missionAssignments = Object.assign({}, data.missionAssignments);
-      if (data.playerPoints && typeof data.playerPoints === 'object') state.playerPoints = Object.assign({}, data.playerPoints);
-
-      if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
-      if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
-      if (typeof data.firstNightDone === 'boolean') state.firstNightDone = data.firstNightDone;
-      if (typeof data.currentProgramSlot === 'string') state.currentProgramSlot = data.currentProgramSlot;
-      if (typeof data.nightAlertBanner === 'string') state.nightAlertBanner = data.nightAlertBanner;
-
-      if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
-      if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
-      if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget.trim();
-      if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget.trim();
-      if (typeof data.tvVideoPaused === 'boolean') state.tvVideoPaused = data.tvVideoPaused;
-      if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
-
-      if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
-      if (Array.isArray(data.traitorChat)) state.traitorChat = data.traitorChat.slice();
-      if (data.roomTimer && typeof data.roomTimer === 'object') state.roomTimer = Object.assign({}, data.roomTimer);
-
-      saveLocal();
-    }
-
-    function saveLocal() {
-      try {
-        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
-        Object.assign(cur, {
-          roomCode: state.roomCode,
-          players: state.players,
-          eliminatedPlayers: state.eliminatedPlayers,
-          missionAssignments: state.missionAssignments,
-          playerPoints: state.playerPoints,
-          shieldedPlayers: state.shieldedPlayers,
-          martyrShieldedPlayers: state.martyrShieldedPlayers,
-          sabotagedPlayers: state.sabotagedPlayers,
-          nightKillTarget: state.nightKillTarget,
-          nightKillCandidates: state.nightKillCandidates,
-          nightOpen: state.nightOpen,
-          nightCount: state.nightCount,
-          ovalActive: state.ovalActive,
-          ovalRoundCount: state.ovalRoundCount,
-          firstNightDone: state.firstNightDone,
-          currentProgramSlot: state.currentProgramSlot,
-          nightAlertBanner: state.nightAlertBanner,
-          tvMode: state.tvMode,
-          tvVideo: state.tvVideo,
-          tvKillTarget: state.tvKillTarget,
-          tvExileTarget: state.tvExileTarget,
-          tvVideoPaused: state.tvVideoPaused,
-          tvRevealTick: state.tvRevealTick,
-          masterChat: state.masterChat,
-          traitorChat: state.traitorChat,
-          roomTimer: state.roomTimer,
-          updatedAt: Date.now()
-        });
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
-      } catch (_e) {}
     }
 
     async function pushRoomUpdate(extra) {
-      if (extra && extra.roomTimer) state.roomTimer = extra.roomTimer;
-      saveLocal();
-      var ref = getRoomRef();
-      if (!ref) return;
-      try {
-        await setDoc(ref, Object.assign({
-          roomCode: state.roomCode,
-          players: state.players,
-          eliminatedPlayers: state.eliminatedPlayers,
-          missionAssignments: state.missionAssignments,
-          playerPoints: state.playerPoints,
-          shieldedPlayers: state.shieldedPlayers,
-          martyrShieldedPlayers: state.martyrShieldedPlayers,
-          sabotagedPlayers: state.sabotagedPlayers,
-          nightKillTarget: state.nightKillTarget,
-          nightKillCandidates: state.nightKillCandidates,
-          nightOpen: state.nightOpen,
-          nightCount: state.nightCount,
-          ovalActive: state.ovalActive,
-          ovalRoundCount: state.ovalRoundCount,
-          firstNightDone: state.firstNightDone,
-          currentProgramSlot: state.currentProgramSlot,
-          nightAlertBanner: state.nightAlertBanner,
-          tvMode: state.tvMode,
-          tvVideo: state.tvVideo,
-          tvKillTarget: state.tvKillTarget,
-          tvExileTarget: state.tvExileTarget,
-          tvVideoPaused: state.tvVideoPaused,
-          tvRevealTick: state.tvRevealTick,
-          masterChat: state.masterChat,
-          traitorChat: state.traitorChat,
-          roomTimer: state.roomTimer || buildRoomTimerPayload(),
-          updatedAt: Date.now()
-        }, extra || {}), { merge: true });
-        state.syncStatus = 'Cloud Firestore attivo';
-      } catch (_e) {
-        state.syncStatus = 'Locale (controlla regole Firestore)';
-      }
+      const res = await saveRoomPatch(db, state.roomCode, extra);
+      state.syncStatus = res.status;
     }
 
-    async function syncRoomTimerOnly() {
-      var payload = buildRoomTimerPayload();
-      saveLocal();
-      var ref = getRoomRef();
-      if (!ref) return;
-      try {
-        await setDoc(ref, { roomTimer: payload, updatedAt: Date.now() }, { merge: true });
-        state.syncStatus = 'Cloud Firestore attivo';
-      } catch (_e) {
-        state.syncStatus = 'Locale (controlla regole Firestore)';
+    function getDisplayTimerSeconds() {
+      if (state.timerRunning && state.timerEndAt > 0) {
+        const diff = Math.ceil((state.timerEndAt - Date.now()) / 1000);
+        return diff > 0 ? diff : 0;
       }
+      return Math.max(0, Math.floor(Number(state.timerRemainingSec || 0)));
     }
 
-    async function triggerOvalFromTimerOrAction(sourceLabel) {
-      state.nightTimerRunning = false;
-      state.nightTimerRemainingSeconds = 0;
-      if (nightTimerInterval) {
-        clearInterval(nightTimerInterval);
-        nightTimerInterval = null;
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m < 10 ? '0' + m : m}:${r < 10 ? '0' + r : r}`;
+    }
+
+    function ensureTimerLoop() {
+      if (timerTickInterval) {
+        clearInterval(timerTickInterval);
+        timerTickInterval = null;
       }
-      state.nightOpen = false;
-      state.firstNightDone = true;
-      state.nightAlertBanner = '';
+      if (!state.timerRunning) return;
+      timerTickInterval = setInterval(async () => {
+        const left = getDisplayTimerSeconds();
+        if (left <= 0) {
+          state.timerRunning = false;
+          state.timerEndAt = 0;
+          state.timerRemainingSec = 0;
+          clearInterval(timerTickInterval);
+          timerTickInterval = null;
+          await pushRoomUpdate({ roomTimer: buildRoomTimerPayload() });
+        }
+        render();
+      }, 1000);
+    }
+
+    window.setTimerMinutes = function (val) {
+      state.timerInputMinutes = Math.max(1, Math.min(60, Number(val || 5)));
+    };
+
+    window.setTimerLabelInput = function (val) {
+      state.timerLabel = String(val || '').trim();
+    };
+
+    window.startRoomTimer = async function () {
+      const seconds = state.timerRemainingSec > 0
+        ? state.timerRemainingSec
+        : Math.max(10, Number(state.timerInputMinutes || 5) * 60);
+      state.timerRunning = true;
+      state.timerEndAt = Date.now() + seconds * 1000;
+      state.timerRemainingSec = seconds;
+      ensureTimerLoop();
+      await pushRoomUpdate({ roomTimer: buildRoomTimerPayload() });
+      render();
+    };
+
+    window.pauseRoomTimer = async function () {
+      state.timerRemainingSec = getDisplayTimerSeconds();
+      state.timerRunning = false;
+      state.timerEndAt = 0;
+      ensureTimerLoop();
+      await pushRoomUpdate({ roomTimer: buildRoomTimerPayload() });
+      render();
+    };
+
+    window.resetRoomTimer = async function () {
+      state.timerRunning = false;
+      state.timerEndAt = 0;
+      state.timerRemainingSec = Math.max(1, Number(state.timerInputMinutes || 5)) * 60;
+      ensureTimerLoop();
+      await pushRoomUpdate({ roomTimer: buildRoomTimerPayload() });
+      render();
+    };
+
+    async function openOvalTable(reasonText) {
       state.ovalActive = true;
-      state.ovalRoundCount = Number(state.ovalRoundCount || 0) + 1;
-      state.currentProgramSlot = 'oval';
+      state.nightOpen = false;
+      state.tvMode = 'idle';
+      state.tvVideo = '';
+      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
       state.banner = {
-        text: sourceLabel + ': parte la TAVOLO OVALE.',
-        type: 'success'
+        text: `${reasonText || 'Tavolo Ovale aperto'}: i giocatori possono esprimere il voto.`,
+        type: 'info'
       };
       await pushRoomUpdate({
-        firstNightDone: true,
-        nightOpen: false,
-        nightAlertBanner: '',
         ovalActive: true,
-        ovalSessionActive: true,
-        ovalTableOpen: true,
-        ovalRedirectUrl: 'tavola-ovale.html',
-        ovalRoundCount: state.ovalRoundCount,
-        ovalVotes: {},
-        ovalClosing: null,
-        currentProgramSlot: state.currentProgramSlot,
-        roomTimer: buildRoomTimerPayload()
+        nightOpen: false,
+        tvMode: 'idle',
+        tvVideo: '',
+        tvRevealTick: state.tvRevealTick
       });
       render();
     }
 
-    async function startNightPhase(isFirstNight, sourceLabel) {
-      state.nightTimerRunning = false;
-      state.nightTimerRemainingSeconds = 0;
-      if (nightTimerInterval) {
-        clearInterval(nightTimerInterval);
-        nightTimerInterval = null;
+    window.triggerOvalTable = async function () {
+      await openOvalTable('Tavolo Ovale avviato dal Master');
+    };
+
+    window.startNightPhase = async function (isFirstNight) {
+      const nextNightNumber = isFirstNight ? 1 : Math.max(2, Number(state.nightCount || 0) + 1);
+      nightEngine.setNightNumber(nextNightNumber);
+
+      if (nextNightNumber === 1 || Number(state.ovalRoundCount || 0) >= nextNightNumber - 1) {
+        nightEngine.markRoundTableCompleted(true);
+      } else {
+        nightEngine.markRoundTableCompleted(false);
+      }
+
+      const startResult = await nightEngine.startNight('master_button', { nightNumber: nextNightNumber });
+      if (startResult && startResult.blockedByRoundTable) {
+        return;
       }
 
       state.nightKillTarget = '';
@@ -517,12 +257,8 @@
       state.tvKillTarget = '';
       state.nightOpen = true;
       state.ovalActive = false;
-      state.nightCount = Number(state.nightCount || 0) + 1;
-      if (!isFirstNight) {
-        state.firstNightDone = true;
-      }
-      state.currentProgramSlot = isFirstNight ? 'first_night' : 'night';
-      state.nightAlertBanner = NEW_NIGHT_PLAYER_ALERT;
+      state.nightCount = nextNightNumber;
+      if (!isFirstNight) state.firstNightDone = true;
       state.tvMode = 'idle';
       state.tvVideo = '';
       state.tvVideoPaused = false;
@@ -538,9 +274,9 @@
       }]).slice(-150);
 
       state.banner = {
-        text: sourceLabel + (isFirstNight
-          ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + '). Avviso inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')
-          : (' — NOTTE #' + state.nightCount + ' avviata. Avviso inviato a tutti: "' + NEW_NIGHT_PLAYER_ALERT + '".')),
+        text: isFirstNight
+          ? `PRIMA NOTTE avviata (Notte #${state.nightCount}, Assassino attivo).`
+          : `NOTTE #${state.nightCount} avviata.`,
         type: 'info'
       };
 
@@ -552,42 +288,36 @@
         nightKillTarget: '',
         nightKillCandidates: [],
         tvKillTarget: '',
-        nightAlertBanner: state.nightAlertBanner,
+        nightAlertBanner: NEW_NIGHT_PLAYER_ALERT,
         masterChat: state.masterChat,
-        currentProgramSlot: state.currentProgramSlot,
         tvMode: 'idle',
         tvVideo: '',
-        tvAssassinTarget: '',
         tvVideoPaused: false,
         tvRevealTick: state.tvRevealTick,
         roomTimer: buildRoomTimerPayload()
       });
       render();
-    }
+    };
 
-    async function concludeNightPhase() {
+    window.concludeNightPhase = async function () {
       try {
-        var outcome = resolveNightOutcomeAndCleanup(state);
-        var victimName = String(outcome.victim || '').trim();
-        var vKey = nameKeyOf(victimName);
+        const res = await nightEngine.resolveNightAndPlayVideo();
+        const raw = res.rawOutcome || {};
+        const victimName = String(raw.victim || '').trim();
+        const vKey = nameKey(victimName);
 
         state.nightOpen = false;
         state.ovalActive = false;
         state.firstNightDone = true;
-        state.nightAlertBanner = '';
-        state.currentProgramSlot = 'ceremony';
-        state.tvVideoPaused = false;
-        state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
 
-        if (victimName && !outcome.savedByShield) {
-          var nextEliminated = (state.eliminatedPlayers || []).slice();
-          if (vKey && !nextEliminated.some(function (x) { return nameKeyOf(x) === vKey; })) {
+        if (res.hasVictim && victimName) {
+          const nextEliminated = (state.eliminatedPlayers || []).slice();
+          if (vKey && !nextEliminated.some((x) => nameKey(x) === vKey)) {
             nextEliminated.push(victimName);
           }
-
           state.eliminatedPlayers = nextEliminated;
-          state.players = (state.players || []).map(function (pl) {
-            if (pl && nameKeyOf(pl.name) === vKey) {
+          state.players = (state.players || []).map((pl) => {
+            if (pl && nameKey(pl.name) === vKey) {
               return Object.assign({}, pl, {
                 eliminated: true,
                 alive: false,
@@ -596,33 +326,23 @@
             }
             return pl;
           });
-
-          state.tvMode = 'kill';
-          state.tvVideo = 'video/eliminazione.mp4';
-          state.tvKillTarget = victimName;
           state.banner = {
-            text: 'Notte conclusa: eliminato ' + victimName + '. Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            text: `Notte conclusa: eliminato ${victimName}. Scudi temporanei rimossi e video avviato.`,
             type: 'success'
           };
-        } else if (outcome.savedByShield) {
-          state.tvMode = 'no_kill';
-          state.tvVideo = 'video/nessuna-vittima.mp4';
-          state.tvKillTarget = '';
+        } else if (raw.savedByShield) {
           state.banner = {
-            text: 'Notte conclusa: ' + (victimName || 'il bersaglio') + ' si è salvato grazie allo scudo (' + outcome.shieldType + '). Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            text: `Notte conclusa: ${victimName || 'il bersaglio'} salvato da scudo (${raw.shieldType}). Video avviato.`,
             type: 'success'
           };
         } else {
-          state.tvMode = 'no_kill';
-          state.tvVideo = 'video/nessuna-vittima.mp4';
-          state.tvKillTarget = '';
           state.banner = {
-            text: 'Notte conclusa: nessuna vittima nella notte. Scudi temporanei rimossi; ora puoi impostare il timer per il Tavolo Ovale.',
+            text: 'Notte conclusa: nessuna vittima. Scudi temporanei rimossi e video avviato.',
             type: 'success'
           };
         }
 
-        var timerPayload = buildRoomTimerPayload();
+        nightEngine.completeNight();
 
         await pushRoomUpdate({
           firstNightDone: true,
@@ -637,533 +357,207 @@
           nightKillCandidates: [],
           tvKillTarget: state.tvKillTarget,
           tvVideo: state.tvVideo,
-          currentProgramSlot: state.currentProgramSlot,
           tvMode: state.tvMode,
           tvVideoPaused: state.tvVideoPaused,
           tvRevealTick: state.tvRevealTick,
-          roomTimer: timerPayload
+          roomTimer: buildRoomTimerPayload()
         });
-
         render();
       } catch (err) {
         state.banner = {
-          text: 'Errore durante la conclusione della notte: ' + (err && err.message ? err.message : 'errore sconosciuto'),
+          text: 'Errore durante la conclusione della notte: ' + (err?.message || 'errore sconosciuto'),
           type: 'error'
         };
         render();
       }
-    }
+    };
 
-    async function handleTimerExpired() {
-      if (!state.firstNightDone) {
-        await startNightPhase(true, 'Timer scaduto');
-      } else {
-        await triggerOvalFromTimerOrAction('Timer scaduto');
-      }
-    }
-
-    async function startNightCountdown() {
-      if (!state.nightTimerEnabled) {
-        await handleTimerExpired();
-        return;
-      }
-      var mins = Math.max(0.25, Math.min(60, Number(state.nightTimerMinutesInput || 1)));
-      var secs = Math.max(5, Math.round(mins * 60));
-      state.nightTimerRemainingSeconds = secs;
-      state.nightTimerRunning = true;
-      if (nightTimerInterval) clearInterval(nightTimerInterval);
-      state.banner = {
-        text: 'Timer avviato (' + formatSecondsAsMmSs(secs) + '): allo scadere partirà ' + (state.firstNightDone ? 'il Tavolo Ovale.' : 'la Prima Notte.'),
-        type: 'info'
-      };
-      await syncRoomTimerOnly();
-      render();
-      nightTimerInterval = setInterval(async function () {
-        if (!state.nightTimerRunning) return;
-        state.nightTimerRemainingSeconds -= 1;
-        if (state.nightTimerRemainingSeconds <= 0) {
-          await handleTimerExpired();
-        } else {
-          render();
-        }
-      }, 1000);
-    }
-
-    async function stopNightCountdown() {
-      state.nightTimerRunning = false;
-      state.nightTimerRemainingSeconds = 0;
-      if (nightTimerInterval) {
-        clearInterval(nightTimerInterval);
-        nightTimerInterval = null;
-      }
-      await syncRoomTimerOnly();
-      render();
-    }
-
-    async function playCeremonyIntroVideo() {
-      state.currentProgramSlot = 'ceremony';
+    window.playCeremonyIntroVideo = async function () {
       state.tvMode = 'intro';
-      state.tvVideo = 'ingresso.mp4';
+      state.tvVideo = 'video/ingresso.mp4';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-      state.banner = {
-        text: 'Video Ingresso avviato sulla TV nella sezione Cerimonia.',
-        type: 'success'
-      };
+      state.banner = { text: 'Video Ingresso + Sfilata avviato sulla TV.', type: 'info' };
       await pushRoomUpdate({
-        currentProgramSlot: state.currentProgramSlot,
-        tvMode: state.tvMode,
-        tvVideo: state.tvVideo,
-        tvVideoPaused: state.tvVideoPaused,
+        tvMode: 'intro',
+        tvVideo: 'video/ingresso.mp4',
+        tvVideoPaused: false,
         tvRevealTick: state.tvRevealTick
       });
       render();
-    }
+    };
 
-    async function setProgramSlot(slot) {
-      if (slot === 'first_night') {
-        await startNightPhase(true, 'Avvio manuale');
-        return;
-      }
-      if (slot === 'night') {
-        await startNightPhase(false, 'Avvio manuale');
-        return;
-      }
-      state.currentProgramSlot = slot;
-      if (slot === 'oval') {
-        await triggerOvalFromTimerOrAction('Apertura manuale');
-        return;
-      }
-      state.banner = {
-        text: 'Scaletta aggiornata su: ' + slot + '.',
-        type: 'info'
-      };
-      await pushRoomUpdate({
-        currentProgramSlot: state.currentProgramSlot,
-        firstNightDone: state.firstNightDone
-      });
-      render();
-    }
-
-    async function triggerWinnerVideo(winMode, label) {
-      state.tvMode = winMode;
+    window.playVictoryVideo = async function (mode, videoPath, label) {
+      state.tvMode = mode;
+      state.tvVideo = videoPath;
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-      state.banner = {
-        text: 'Vittoria proclamata: ' + label + ' — video avviato sulla TV.',
-        type: 'success'
-      };
+      state.banner = { text: `${label} avviato sulla TV.`, type: 'success' };
       await pushRoomUpdate({
-        tvMode: state.tvMode,
-        tvVideoPaused: state.tvVideoPaused,
+        tvMode: mode,
+        tvVideo: videoPath,
+        tvVideoPaused: false,
         tvRevealTick: state.tvRevealTick
       });
       render();
-    }
+    };
 
-    async function masterToggleTvPause() {
-      state.tvVideoPaused = !state.tvVideoPaused;
-      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-      await pushRoomUpdate({
-        tvVideoPaused: state.tvVideoPaused,
-        tvRevealTick: state.tvRevealTick
-      });
-      render();
-    }
-
-    async function setTvStandby() {
+    window.resetTvStandby = async function () {
       state.tvMode = 'idle';
       state.tvVideo = '';
       state.tvKillTarget = '';
       state.tvVideoPaused = false;
       state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-      state.banner = { text: 'Schermo TV rimesso in standby.', type: 'info' };
       await pushRoomUpdate({
-        tvMode: state.tvMode,
+        tvMode: 'idle',
+        tvVideo: '',
         tvKillTarget: '',
-        tvVideo: '',
-        tvVideoPaused: state.tvVideoPaused,
+        tvVideoPaused: false,
         tvRevealTick: state.tvRevealTick
       });
       render();
-    }
+    };
 
-    async function restartGameFromScratch() {
-      state.resetArmed = false;
-      state.players = (state.players || []).map(function (p) {
-        return Object.assign({}, p, {
-          assignedRoleKey: null,
-          eliminated: false,
-          alive: true,
-          status: 'alive'
-        });
-      });
-      state.missionAssignments = {};
-      state.playerPoints = {};
-      state.shieldedPlayers = [];
-      state.martyrShieldedPlayers = [];
-      state.sabotagedPlayers = [];
-      state.eliminatedPlayers = [];
-      state.nightKillTarget = '';
-      state.nightKillCandidates = [];
-      state.nightOpen = false;
-      state.nightCount = 0;
-      state.ovalActive = false;
-      state.ovalRoundCount = 0;
-      state.firstNightDone = false;
-      state.currentProgramSlot = 'ceremony';
-      state.nightAlertBanner = '';
-      state.nightTimerRunning = false;
-      state.nightTimerRemainingSeconds = 0;
-      if (nightTimerInterval) {
-        clearInterval(nightTimerInterval);
-        nightTimerInterval = null;
+    function applySnapshot(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.players)) state.players = data.players;
+      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
+      if (Array.isArray(data.shieldedPlayers)) state.shieldedPlayers = data.shieldedPlayers.slice();
+      if (Array.isArray(data.martyrShieldedPlayers)) state.martyrShieldedPlayers = data.martyrShieldedPlayers.slice();
+      if (Array.isArray(data.sabotagedPlayers)) state.sabotagedPlayers = data.sabotagedPlayers.slice();
+      if (typeof data.nightOpen === 'boolean') state.nightOpen = data.nightOpen;
+      if (typeof data.firstNightDone === 'boolean') state.firstNightDone = data.firstNightDone;
+      if (typeof data.nightCount === 'number') {
+        state.nightCount = Number(data.nightCount);
+        if (state.nightCount >= 1) nightEngine.setNightNumber(state.nightCount);
       }
-      state.tvMode = 'idle';
-      state.tvVideo = '';
-      state.tvKillTarget = '';
-      state.tvExileTarget = '';
-      state.tvVideoPaused = false;
-      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-      state.masterChat = [];
-      state.traitorChat = [];
+      if (typeof data.nightKillTarget === 'string') state.nightKillTarget = data.nightKillTarget;
+      if (Array.isArray(data.nightKillCandidates)) state.nightKillCandidates = data.nightKillCandidates.slice();
+      if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
+      if (typeof data.ovalRoundCount === 'number') state.ovalRoundCount = Number(data.ovalRoundCount);
+      if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
+      if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
+      if (typeof data.tvKillTarget === 'string') state.tvKillTarget = data.tvKillTarget;
+      if (typeof data.tvExileTarget === 'string') state.tvExileTarget = data.tvExileTarget;
+      if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
+      if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat;
 
-      state.banner = {
-        text: 'Partita ricominciata da zero.',
-        type: 'success'
-      };
-
-      await pushRoomUpdate({
-        ovalSessionActive: false,
-        ovalTableOpen: false,
-        ovalClosing: null,
-        tvVideo: '',
-        tvAssassinTarget: '',
-        roomTimer: buildRoomTimerPayload()
-      });
-      render();
-    }
-
-    function escapeHtml(value) {
-      return String(value == null ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function renderNavigationHub() {
-      var activeCount = getActivePlayers().length;
-      return (
-        '<section class="card">' +
-          '<span class="eyebrow">Sezioni Separate della Console</span>' +
-          '<h2>Moduli di Gestione</h2>' +
-          '<div class="grid-3" style="margin-top:12px;">' +
-            '<div class="nav-tile">' +
-              '<div>' +
-                '<span class="eyebrow">Cerimonia & Identità</span>' +
-                '<h3 style="margin:4px 0 0;font-size:16px;">Giocatori e Ruoli</h3>' +
-                '<p class="subtext">Gestisci ' + state.players.length + ' giocatori (' + activeCount + ' attivi), ruoli e punti.</p>' +
-              '</div>' +
-              '<button type="button" class="btn-gold" data-nav="master-ruoli.html">Apri Ruoli & Cerimonia</button>' +
-            '</div>' +
-            '<div class="nav-tile">' +
-              '<div>' +
-                '<span class="eyebrow">Catalogo & Convalide</span>' +
-                '<h3 style="margin:4px 0 0;font-size:16px;">Missioni</h3>' +
-                '<p class="subtext">Assegna missioni dal catalogo e convalida i completamenti dei giocatori.</p>' +
-              '</div>' +
-              '<button type="button" class="btn-gold" data-nav="master-missioni.html">Apri Missioni</button>' +
-            '</div>' +
-            '<div class="nav-tile">' +
-              '<div>' +
-                '<span class="eyebrow">Vista Unificata & Chat</span>' +
-                '<h3 style="margin:4px 0 0;font-size:16px;">Missioni + Chat (' + state.masterChat.length + ')</h3>' +
-                '<p class="subtext">Controlla missioni e chat insieme o apri la chat dedicata.</p>' +
-              '</div>' +
-              '<div class="btn-row">' +
-                '<button type="button" class="btn-indigo" data-nav="master-missioni-chat.html">Vista Unica</button>' +
-                '<button type="button" class="btn-ghost" data-nav="master-chat.html">Chat</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderScheduleAndTimerSection() {
-      var previewSeconds = state.nightTimerRunning
-        ? state.nightTimerRemainingSeconds
-        : Math.round(Number(state.nightTimerMinutesInput || 1) * 60);
-
-      var slots = [
-        { key: 'ceremony', label: 'Cerimonia', clickable: false },
-        { key: 'interlude', label: 'Interludio videoludico', clickable: false },
-        { key: 'first_night', label: 'Prima Notte', clickable: true },
-        { key: 'oval', label: 'Tavolo Ovale', clickable: false },
-        { key: 'night', label: 'Notte', clickable: true }
-      ];
-
-      var pillsHtml = slots.map(function (s, idx) {
-        var activeClass = state.currentProgramSlot === s.key ? ' active' : '';
-        var arrow = idx < slots.length - 1 ? '<span class="step-arrow">→</span>' : '<span class="step-arrow">→ (ciclo ripetuto)</span>';
-        if (s.clickable) {
-          return '<button type="button" class="step-pill-btn' + activeClass + '" data-slot="' + s.key + '">' + escapeHtml(s.label) + '</button>' + arrow;
-        }
-        return '<span class="step-pill' + activeClass + '">' + escapeHtml(s.label) + '</span>' + arrow;
-      }).join('');
-
-      return (
-        '<section class="card card-indigo">' +
-          '<div class="header-row">' +
-            '<div>' +
-              '<span class="eyebrow eyebrow-indigo">Scaletta & Timer</span>' +
-              '<h2>Programma della Serata e Timer</h2>' +
-              '<p class="subtext">Notte in corso: <strong>' + (state.nightOpen ? ('SÌ (Notte #' + state.nightCount + ')') : 'NO') + '</strong> · Scudi temporanei attivi: <strong>' + (state.shieldedPlayers || []).length + '</strong> · Allo scadere del timer parte <strong>' + escapeHtml(getTimerDestinationLabel()) + '</strong>.</p>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" data-action="open-tv">Apri Schermo TV</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="scaletta-box">' +
-            '<strong>Scaletta del programma</strong> <span class="subtext" style="margin:0;">(usa i pulsanti per aprire o concludere la Notte e rimuovere gli scudi temporanei)</span>' +
-            '<div class="scaletta-flow">' + pillsHtml + '</div>' +
-            '<div class="btn-row" style="margin-top:10px;">' +
-              '<button type="button" class="btn-ghost" data-slot="ceremony">Segna: Cerimonia</button>' +
-              '<button type="button" class="btn-ghost" data-slot="interlude">Segna: Interludio</button>' +
-              '<button type="button" class="btn-crimson" data-slot="first_night">Prima Notte</button>' +
-              '<button type="button" class="btn-indigo" data-slot="night">Avvia Nuova Notte</button>' +
-              '<button type="button" class="btn-gold" data-action="conclude-night">Concludi Notte</button>' +
-              '<button type="button" class="btn-emerald" data-slot="oval">Apri Tavolo Ovale</button>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="panel-box">' +
-            '<div class="header-row">' +
-              '<label class="toggle-label">' +
-                '<input type="checkbox" id="chk-timer-enabled" ' + (state.nightTimerEnabled ? 'checked' : '') + ' />' +
-                'Usa timer (in minuti)' +
-              '</label>' +
-              '<label class="toggle-label">' +
-                '<input type="checkbox" id="chk-first-night-done" ' + (state.firstNightDone ? 'checked' : '') + ' />' +
-                'Prima notte già conclusa (se attivo, il timer fa partire il Tavolo Ovale)' +
-              '</label>' +
-            '</div>' +
-            '<div class="header-row">' +
-              '<div class="subtext" style="margin:0;">Prossimo avvio automatico a fine timer: <strong>' + escapeHtml(getTimerDestinationLabel()) + '</strong></div>' +
-              '<div class="btn-row">' +
-                '<span class="timer-readout">' + formatSecondsAsMmSs(previewSeconds) + '</span>' +
-                '<input type="number" id="inp-timer-minutes" min="0.25" max="60" step="0.5" value="' + Number(state.nightTimerMinutesInput || 1) + '" title="Minuti" />' +
-                '<span class="subtext" style="margin:0;">min</span>' +
-                '<button type="button" class="btn-gold" data-action="start-timer">Avvia Timer</button>' +
-                '<button type="button" class="btn-ghost" data-action="stop-timer">Ferma</button>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-
-          '<div class="panel-box">' +
-            '<div class="header-row">' +
-              '<div>' +
-                '<strong>Sezione Cerimonia</strong>' +
-                '<div class="subtext">Avvia il video di ingresso sulla TV durante l’apertura / cerimonia.</div>' +
-              '</div>' +
-              '<button type="button" class="btn-gold" data-action="ceremony-intro">Avvia Video Ingresso</button>' +
-            '</div>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderVictorySection() {
-      return (
-        '<section class="card card-gold">' +
-          '<div class="header-row">' +
-            '<div>' +
-              '<span class="eyebrow">Esito Finale</span>' +
-              '<h2>Chi Ha Vinto</h2>' +
-              '<p class="subtext">Seleziona la fazione o il ruolo vincente per far partire il relativo video sulla TV.</p>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-ghost" data-action="toggle-pause">' + (state.tvVideoPaused ? 'Riprendi Video' : 'Pausa Video') + '</button>' +
-              '<button type="button" class="btn-ghost" data-action="tv-standby">Standby TV</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="btn-row" style="margin-top:14px;">' +
-            '<button type="button" class="btn-emerald" data-win="win_fedeli" data-win-label="Fedeli">Vittoria Fedeli</button>' +
-            '<button type="button" class="btn-crimson" data-win="win_traditori" data-win-label="Traditori">Vittoria Traditori</button>' +
-            '<button type="button" class="btn-indigo" data-win="win_solitario" data-win-label="Cacciatore / Solitario">Vittoria Cacciatore</button>' +
-          '</div>' +
-        '</section>'
-      );
-    }
-
-    function renderResetControls() {
-      if (!state.resetArmed) {
-        return '<button type="button" class="btn-crimson" data-action="arm-reset">Ricomincia Partita da Zero</button>';
+      if (data.roomTimer && typeof data.roomTimer === 'object') {
+        state.timerRunning = Boolean(data.roomTimer.timerRunning);
+        state.timerEndAt = Number(data.roomTimer.timerEndAt || 0);
+        state.timerRemainingSec = Number(data.roomTimer.timerRemainingSec || 0);
+        if (data.roomTimer.timerLabel) state.timerLabel = String(data.roomTimer.timerLabel);
+        ensureTimerLoop();
       }
-      return (
-        '<button type="button" class="btn-crimson" data-action="confirm-reset">Conferma Reset Totale</button>' +
-        '<button type="button" class="btn-ghost" data-action="cancel-reset">Annulla</button>'
-      );
-    }
-
-    function bindEvents(root) {
-      root.querySelectorAll('[data-nav]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          window.location.href = btn.getAttribute('data-nav');
-        });
-      });
-
-      root.querySelectorAll('[data-slot]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          setProgramSlot(btn.getAttribute('data-slot'));
-        });
-      });
-
-      root.querySelectorAll('[data-win]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          triggerWinnerVideo(btn.getAttribute('data-win'), btn.getAttribute('data-win-label') || '');
-        });
-      });
-
-      var chkTimer = root.querySelector('#chk-timer-enabled');
-      if (chkTimer) {
-        chkTimer.addEventListener('change', async function () {
-          state.nightTimerEnabled = Boolean(chkTimer.checked);
-          if (!state.nightTimerEnabled) {
-            state.nightTimerRunning = false;
-            state.nightTimerRemainingSeconds = 0;
-            if (nightTimerInterval) {
-              clearInterval(nightTimerInterval);
-              nightTimerInterval = null;
-            }
-          }
-          await syncRoomTimerOnly();
-          render();
-        });
-      }
-
-      var chkFirst = root.querySelector('#chk-first-night-done');
-      if (chkFirst) {
-        chkFirst.addEventListener('change', async function () {
-          state.firstNightDone = Boolean(chkFirst.checked);
-          await syncRoomTimerOnly();
-          render();
-        });
-      }
-
-      var inpMin = root.querySelector('#inp-timer-minutes');
-      if (inpMin) {
-        inpMin.addEventListener('change', async function () {
-          var parsed = parseFloat(inpMin.value);
-          if (isNaN(parsed) || parsed <= 0) parsed = 1;
-          state.nightTimerMinutesInput = Math.max(0.25, Math.min(60, parsed));
-          if (!state.nightTimerRunning) {
-            state.nightTimerRemainingSeconds = Math.round(state.nightTimerMinutesInput * 60);
-            await syncRoomTimerOnly();
-            render();
-          }
-        });
-      }
-
-      root.querySelectorAll('[data-action]').forEach(function (btn) {
-        btn.addEventListener('click', async function () {
-          var act = btn.getAttribute('data-action');
-          if (act === 'open-tv') {
-            window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank');
-          } else if (act === 'conclude-night') {
-            await concludeNightPhase();
-          } else if (act === 'start-timer') {
-            await startNightCountdown();
-          } else if (act === 'stop-timer') {
-            await stopNightCountdown();
-          } else if (act === 'ceremony-intro') {
-            await playCeremonyIntroVideo();
-          } else if (act === 'toggle-pause') {
-            await masterToggleTvPause();
-          } else if (act === 'tv-standby') {
-            await setTvStandby();
-          } else if (act === 'arm-reset') {
-            state.resetArmed = true;
-            state.banner = {
-              text: 'Conferma richiesta: clicca "Conferma Reset Totale" per azzerare ruoli, missioni, punti, eliminazioni e chat della stanza.',
-              type: 'error'
-            };
-            render();
-          } else if (act === 'cancel-reset') {
-            state.resetArmed = false;
-            state.banner = null;
-            render();
-          } else if (act === 'confirm-reset') {
-            await restartGameFromScratch();
-          }
-        });
-      });
     }
 
     function render() {
-      var root = document.getElementById('master-console-app');
+      const root = document.getElementById('master-root');
       if (!root) return;
 
-      var bannerHtml = state.banner
-        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
+      const aliveCount = (state.players || []).filter((p) => p && !p.eliminated && p.alive !== false).length;
+      const bannerHtml = state.banner
+        ? `<div class="banner banner-${state.banner.type}">${escHtml(state.banner.text)}</div>`
         : '';
 
-      var nightAlertHtml = state.nightAlertBanner
-        ? '<div class="night-alert-box"><span class="eyebrow eyebrow-crimson">Messaggio Inviato ai Giocatori</span><div style="font-weight:700;margin-top:4px;">' + escapeHtml(state.nightAlertBanner) + '</div></div>'
-        : '';
+      const nightTargetSummary = state.nightKillTarget
+        ? `<span class="target-pill">Bersaglio selezionato: ${escHtml(state.nightKillTarget)}</span>`
+        : (state.nightKillCandidates.length
+            ? `<span class="target-pill">Candidati in attesa: ${escHtml(state.nightKillCandidates.join(' / '))}</span>`
+            : '<span class="subtext">Nessun bersaglio ancora designato per questa notte.</span>');
 
-      var aliveCount = state.players.filter(function (p) { return !isPlayerEliminated(p.name); }).length;
+      root.innerHTML = `
+        <header class="card">
+          <div class="header-row">
+            <div>
+              <span class="eyebrow">Regia Principale Master · ${escHtml(state.syncStatus)}</span>
+              <h1>Ombre al Tavolo — Pannello di Regia</h1>
+              <p class="subtext">Stanza: <strong class="mono">${escHtml(state.roomCode)}</strong> · Giocatori attivi: <strong>${aliveCount}/${state.players.length}</strong> · Notte #${state.nightCount} · Tavoli Ovali svolti: ${state.ovalRoundCount}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-gold" onclick="location.href='master-ruoli.html'">Ruoli &amp; Cerimonia</button>
+              <button type="button" class="btn-ghost" onclick="location.href='master-missioni.html'">Missioni</button>
+              <button type="button" class="btn-ghost" onclick="location.href='master-chat.html'">Chat</button>
+              <button type="button" class="btn-ghost" onclick="window.open('tv.html?room=${encodeURIComponent(state.roomCode)}','_blank')">Apri Schermo TV</button>
+              <button type="button" class="btn-ghost" onclick="location.href='ruoli.html?master=1'">Regolamento</button>
+            </div>
+          </div>
+        </header>
 
-      root.innerHTML =
-        '<header class="card">' +
-          '<div class="header-row">' +
-            '<div>' +
-              '<span class="eyebrow">Console Regia Master · ' + escapeHtml(state.syncStatus) + '</span>' +
-              '<h1>Ombre al Tavolo — ' + escapeHtml(state.masterName) + '</h1>' +
-              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong> · Giocatori attivi: <strong>' + aliveCount + '</strong> / ' + state.players.length + '</p>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              renderResetControls() +
-              '<button type="button" class="btn-gold" data-nav="ruoli.html">Compendio Ruoli</button>' +
-              '<button type="button" class="btn-ghost" data-nav="index.html">Cambia Stanza</button>' +
-            '</div>' +
-          '</div>' +
-        '</header>' +
-        bannerHtml +
-        nightAlertHtml +
-        renderNavigationHub() +
-        renderScheduleAndTimerSection() +
-        renderVictorySection();
+        ${bannerHtml}
 
-      bindEvents(root);
+        <section class="grid-2">
+          <div class="card card-gold">
+            <span class="eyebrow">Fase Notturna</span>
+            <h2>Gestione de "La Notte"</h2>
+            <p class="subtext">Stato attuale: <strong style="color:${state.nightOpen ? 'var(--crimson)' : 'var(--emerald)'};">${state.nightOpen ? 'NOTTE IN CORSO' : 'GIORNO / ATTESA'}</strong></p>
+            <div style="margin:12px 0;">${nightTargetSummary}</div>
+            <div class="btn-row">
+              ${!state.firstNightDone
+                ? '<button type="button" class="btn-indigo" onclick="startNightPhase(true)">Avvia Prima Notte</button>'
+                : '<button type="button" class="btn-indigo" onclick="startNightPhase(false)">Avvia Nuova Notte</button>'}
+              <button type="button" class="btn-crimson" ${state.nightOpen ? '' : 'disabled'} onclick="concludeNightPhase()">Concludi Notte &amp; Risolvi</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">Discussione &amp; Voto</span>
+            <h2>Tavolo Ovale</h2>
+            <p class="subtext">Stato Tavolo Ovale: <strong style="color:${state.ovalActive ? 'var(--gold)' : 'var(--muted)'};">${state.ovalActive ? 'APERTO AI VOTI' : 'CHIUSO'}</strong></p>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn-gold" onclick="triggerOvalTable()">Apri Tavolo Ovale</button>
+              <button type="button" class="btn-ghost" onclick="location.href='tavola-ovale.html?room=${encodeURIComponent(state.roomCode)}&master=1'">Apri Vista Tavolo Ovale</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="header-row">
+            <div>
+              <span class="eyebrow">Timer Sincronizzato TV</span>
+              <h2>Cronometro di Fase</h2>
+            </div>
+            <div class="timer-display ${state.timerRunning ? 'running' : ''}">${formatClock(getDisplayTimerSeconds())}</div>
+          </div>
+          <div class="grid-3" style="margin-top:12px;">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Etichetta fase</label>
+              <input type="text" value="${escHtml(state.timerLabel)}" oninput="setTimerLabelInput(this.value)" placeholder="Es. Discussione al Tavolo" />
+            </div>
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Minuti</label>
+              <input type="number" min="1" max="60" value="${state.timerInputMinutes}" oninput="setTimerMinutes(this.value)" />
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-emerald" onclick="startRoomTimer()">Avvia</button>
+              <button type="button" class="btn-ghost" onclick="pauseRoomTimer()">Pausa</button>
+              <button type="button" class="btn-ghost" onclick="resetRoomTimer()">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <span class="eyebrow">Regia Video TV</span>
+          <h2>Clip Cerimonia e Verdetti Finali</h2>
+          <div class="btn-row" style="margin-top:12px;">
+            <button type="button" class="btn-gold" onclick="playCeremonyIntroVideo()">Video Ingresso + Sfilata</button>
+            <button type="button" class="btn-emerald" onclick="playVictoryVideo('win_fedeli','video/vittoria-leali.mp4','Vittoria Fedeli')">Vittoria Fedeli</button>
+            <button type="button" class="btn-crimson" onclick="playVictoryVideo('win_traditori','video/vittoria-traditori.mp4','Vittoria Traditori')">Vittoria Traditori</button>
+            <button type="button" class="btn-indigo" onclick="playVictoryVideo('win_solitario','video/vittoria-solitario.mp4','Vittoria Cacciatore')">Vittoria Solitaria</button>
+            <button type="button" class="btn-ghost" onclick="resetTvStandby()">Stand-by TV</button>
+          </div>
+        </section>
+      `;
     }
 
-    try {
-      var initialRaw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-      if (initialRaw) applyRoomSnapshot(JSON.parse(initialRaw));
-    } catch (_e) {}
-
+    const localData = readLocalRoom(state.roomCode);
+    if (localData) applySnapshot(localData);
     render();
 
-    var ref = getRoomRef();
-    if (ref) {
-      getDoc(ref).then(function (snap) {
-        if (snap.exists()) {
-          applyRoomSnapshot(snap.data() || {});
-          render();
-        }
-      }).catch(function () {});
-
-      onSnapshot(ref, function (snap) {
-        state.syncStatus = 'Cloud Firestore attivo';
-        if (!snap.exists()) return;
-        applyRoomSnapshot(snap.data() || {});
-        render();
-      });
-    }
+    subscribeRoom(db, state.roomCode, (data) => {
+      applySnapshot(data);
+      render();
+    });
   </script>
 </body>
 </html>
