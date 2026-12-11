@@ -3,872 +3,311 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ombre al Tavolo — Gestione Missioni</title>
+  <title>Ombre al Tavolo — Gestione Missioni e Punti</title>
+  <link rel="stylesheet" href="ombre-theme.css" />
   <style>
-    :root {
-      --bg: #0c0e14;
-      --surface: #151924;
-      --surface-2: #1d2230;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --gold: #e5b85c;
-      --crimson: #e05260;
-      --emerald: #3ec98c;
-      --indigo: #7c8cff;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    .app-wrap {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: block;
-    }
-
-    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #ffffff; }
-    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
-    .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--emerald); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button, select {
-      font-family: inherit;
-      border-radius: 10px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { opacity: 0.92; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    select {
+    .app-wrap { max-width: 1020px; }
+    select, input[type="text"], textarea {
       width: 100%;
       background: var(--bg);
-      color: #ffffff;
+      color: #fff;
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-size: 13px;
     }
-
-    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-emerald { background: var(--emerald); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-indigo { background: var(--indigo); color: #ffffff; border: none; padding: 9px 13px; font-size: 12px; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
-    .badge-Indigo { background: rgba(124, 140, 255, 0.16); color: var(--indigo); border-color: rgba(124, 140, 255, 0.35); }
-    .badge-Muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
-    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-
-    .banner {
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-
-    .banner-success { background: rgba(62, 201, 140, 0.14); border-color: rgba(62, 201, 140, 0.4); color: var(--emerald); }
-    .banner-error { background: rgba(224, 82, 96, 0.14); border-color: rgba(224, 82, 96, 0.4); color: var(--crimson); }
-    .banner-info { background: rgba(124, 140, 255, 0.14); border-color: rgba(124, 140, 255, 0.4); color: var(--indigo); }
-
-    .mission-box {
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .mission-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
-
-    .mission-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .mission-card.claimed { border-color: rgba(229, 184, 92, 0.55); }
+    .mission-card.approved { border-color: rgba(62, 201, 140, 0.5); }
   </style>
-
-  <script>
-    window.OMBRE_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDTTdNc3bTlrCWeYHWH_vYG7u9CpPPQ2Xk",
-      authDomain: "ombre-al-tavolo.firebaseapp.com",
-      projectId: "ombre-al-tavolo",
-      storageBucket: "ombre-al-tavolo.firebasestorage.app",
-      messagingSenderId: "97309042699",
-      appId: "1:97309042699:web:a457efd353f770f2a0bf0e",
-      measurementId: "G-BZ4K22W409"
-    };
-  </script>
 </head>
 <body>
   <div id="master-missions-app" class="app-wrap"></div>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      initFirestore,
+      readSessionContext,
+      readLocalRoom,
+      saveRoomPatch,
+      subscribeRoom,
+      nameKey,
+      escHtml,
+      isRepeatableMission,
+      loadMissionCatalog
+    } from "./ombre-shared.js";
 
-    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
-    var ROOM_PREFIX = 'ombre_stanza_sync_';
-    var MISSION_CATALOG_URL = 'catalogo_missioni_ombre_al_tavolo.json';
-
-    var ROLE_FACTIONS = {
-      assassino: 'Traditori',
-      sabotatore: 'Traditori',
-      traditore_segreto: 'Traditori',
-      investigatore: 'Fedeli',
-      guardia: 'Fedeli',
-      martire: 'Fedeli',
-      mediatore: 'Fedeli',
-      cacciatore: 'Neutro'
+    const ROLE_META = {
+      assassino: { name: 'Assassino', faction: 'Traditori' },
+      sabotatore: { name: 'Sabotatore', faction: 'Traditori' },
+      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori' },
+      investigatore: { name: 'Investigatore', faction: 'Fedeli' },
+      guardia: { name: 'Guardia', faction: 'Fedeli' },
+      martire: { name: 'Martire', faction: 'Fedeli' },
+      mediatore: { name: 'Mediatore', faction: 'Fedeli' },
+      cacciatore: { name: 'Cacciatore', faction: 'Neutro' }
     };
 
-    var FALLBACK_CATALOG = [
-      { number: 1, faction: 'Traditori', title: 'Contatto Discreto', type: 'Contatto', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
-      { number: 2, faction: 'Fedeli', title: 'Domanda Diretta', type: 'Verbale', repeatable: true, difficulty: 'easy', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' },
-      { number: 3, faction: 'Neutro', title: 'Replica Misurata', type: 'Risposta', repeatable: true, difficulty: 'normal', points: 1, desc: 'Compila catalogo_missioni_ombre_al_tavolo.json per caricare tutte le missioni.' }
-    ];
+    const db = initFirestore();
+    const ctx = readSessionContext('Master');
 
-    function initFirestore() {
-      try {
-        if (!window.OMBRE_FIREBASE_CONFIG || !window.OMBRE_FIREBASE_CONFIG.projectId) return null;
-        var app = getApps().length ? getApps()[0] : initializeApp(window.OMBRE_FIREBASE_CONFIG);
-        return getFirestore(app);
-      } catch (_e) { return null; }
-    }
-
-    var firestoreDb = initFirestore();
-
-    function readAccess() {
-      try {
-        var raw = localStorage.getItem(ACCESS_KEY);
-        if (!raw) return { roomCode: 'TAVOLO1', playerName: 'Master' };
-        var parsed = JSON.parse(raw);
-        return {
-          roomCode: String(parsed.roomCode || 'TAVOLO1').trim().toUpperCase() || 'TAVOLO1',
-          playerName: String(parsed.playerName || 'Master').trim() || 'Master'
-        };
-      } catch (_e) {
-        return { roomCode: 'TAVOLO1', playerName: 'Master' };
-      }
-    }
-
-    var access = readAccess();
-    var state = {
-      roomCode: access.roomCode,
-      masterName: access.playerName,
-      syncStatus: firestoreDb ? 'Cloud Firestore attivo' : 'Locale',
+    const state = {
+      roomCode: ctx.roomCode,
+      syncStatus: db ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
+      eliminatedPlayers: [],
       missionAssignments: {},
       playerPoints: {},
-      eliminatedPlayers: [],
-      catalog: normalizeCatalogItems(FALLBACK_CATALOG),
-      selectedPlayerForMissions: '',
-      missionRollSeed: 1,
+      catalog: [],
+      selectedPlayerKey: '',
+      customTitle: '',
+      customType: 'Verbale',
+      customDesc: '',
+      customRepeatable: false,
       banner: null
     };
 
-    function getRoomRef() {
-      if (!firestoreDb) return null;
-      return doc(firestoreDb, 'stanze', state.roomCode);
-    }
-
-    function nameKeyOf(n) {
-      return String(n || '').trim().toLowerCase();
-    }
-
-    function parseMissionNumber(item, fallbackIdx) {
-      var raw = item && (item.number !== undefined ? item.number : (item.num !== undefined ? item.num : item.codeNumber));
-      var n = Number(raw);
-      if (!isNaN(n) && isFinite(n) && n > 0) return Math.floor(n);
-      var match = String((item && (item.id || item.code)) || '').match(/(\d+)/);
-      if (match) {
-        var parsedMatch = Number(match[1]);
-        if (!isNaN(parsedMatch) && parsedMatch > 0) return Math.floor(parsedMatch);
-      }
-      return (fallbackIdx || 0) + 1;
-    }
-
-    function normalizeCatalogItems(rawList) {
-      var usedNumbers = {};
-      var nextAuto = 1;
-      return (rawList || []).map(function (item, idx) {
-        var candidate = parseMissionNumber(item, idx);
-        while (usedNumbers[candidate]) candidate = nextAuto++;
-        usedNumbers[candidate] = true;
-        if (candidate >= nextAuto) nextAuto = candidate + 1;
-
-        return {
-          number: candidate,
-          id: item.id || ('M-' + candidate),
-          faction: item.faction || 'Fedeli',
-          title: item.title || item.name || ('Missione #' + candidate),
-          type: item.type || 'Verbale',
-          repeatable: Boolean(item.repeatable),
-          difficulty: item.difficulty || item.level || '',
-          points: Number(item.points || 1),
-          desc: item.desc || item.description || ''
-        };
-      });
-    }
-
-    function getCatalogItemByNumber(num) {
-      var n = Number(num);
-      return state.catalog.find(function (c) { return Number(c.number) === n; }) || null;
-    }
-
-    function missionNumberKey(item) {
-      return 'num:' + String(parseMissionNumber(item, 0));
-    }
-
-    function hashString(str) {
-      var s = String(str || '');
-      var h = 2166136261;
-      for (var i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0);
-    }
-
-    function seededRandom(seedNum) {
-      var x = (seedNum >>> 0) || 1;
-      return function () {
-        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
-        return x / 4294967296;
-      };
-    }
-
-    function isMasterAccountName(n) {
-      var k = nameKeyOf(n);
-      return !k || k === 'master' || k === nameKeyOf(state.masterName);
-    }
-
-    function isPlayerEliminated(name) {
-      var k = nameKeyOf(name);
+    function isEliminated(name) {
+      const k = nameKey(name);
       if (!k) return false;
-      if ((state.eliminatedPlayers || []).some(function (x) { return nameKeyOf(x) === k; })) return true;
-      var p = (state.players || []).find(function (pl) { return nameKeyOf(pl.name) === k; });
+      if ((state.eliminatedPlayers || []).some((x) => nameKey(x) === k)) return true;
+      const p = (state.players || []).find((pl) => nameKey(pl && pl.name) === k);
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
     }
 
     function getActivePlayers() {
-      return (state.players || []).filter(function (p) {
-        return p && p.name && !isMasterAccountName(p.name) && !isPlayerEliminated(p.name);
-      });
+      return (state.players || []).filter((p) => p && p.name && p.isMaster !== true && nameKey(p.name) !== 'master' && !isEliminated(p.name));
     }
 
-    function getPlayerFaction(pObj) {
-      if (!pObj || !pObj.assignedRoleKey) return 'Fedeli';
-      return ROLE_FACTIONS[pObj.assignedRoleKey] || 'Fedeli';
-    }
+    function applyMissionApproval(playerKey, missionIdx) {
+      const list = Array.isArray(state.missionAssignments[playerKey]) ? state.missionAssignments[playerKey].slice() : [];
+      const item = list[missionIdx];
+      if (!item) return;
 
-    function shuffleArray(items, rng) {
-      var rand = typeof rng === 'function' ? rng : Math.random;
-      var arr = (items || []).slice();
-      for (var i = arr.length - 1; i > 0; i--) {
-        var j = Math.floor(rand() * (i + 1));
-        var tmp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = tmp;
-      }
-      return arr;
-    }
+      const ptsVal = Math.max(1, Number(item.points || 1));
+      const repeatable = isRepeatableMission(item);
 
-    function isSimpleRole(roleKey) {
-      var rk = String(roleKey || '').toLowerCase();
-      return rk === 'assassino' || rk === 'investigatore';
-    }
-
-    function isEasyMission(item) {
-      if (!item) return false;
-      var diff = String(item.difficulty || item.level || '').toLowerCase();
-      if (diff === 'easy' || diff === 'semplice' || diff === 'bassa' || diff === '1') return true;
-      var pts = Number(item.points);
-      if (!isNaN(pts) && pts <= 1 && !diff) return true;
-      return false;
-    }
-
-    function preferredTypeForFaction(faction) {
-      var f = String(faction || '').toLowerCase();
-      if (f === 'traditori') return 'contatto';
-      if (f === 'neutro') return 'risposta';
-      return 'verbale';
-    }
-
-    function matchesPreferredType(item, faction) {
-      var pref = preferredTypeForFaction(faction);
-      var t = String((item && item.type) || '').toLowerCase();
-      if (!t) return false;
-      if (pref === 'contatto') return t.indexOf('contatto') !== -1 || t.indexOf('contact') !== -1;
-      if (pref === 'risposta') return t.indexOf('risposta') !== -1 || t.indexOf('reazione') !== -1 || t.indexOf('response') !== -1;
-      return t.indexOf('verbale') !== -1 || t.indexOf('verbal') !== -1;
-    }
-
-    function missionScore(item, roleKey, faction, rng, usageMap) {
-      var rand = typeof rng === 'function' ? rng : Math.random;
-      var score = 0;
-      if (matchesPreferredType(item, faction)) score += 6;
-      if (isSimpleRole(roleKey)) score += isEasyMission(item) ? 5 : -2;
-      var mKey = missionNumberKey(item);
-      var usedCount = usageMap && mKey ? Number(usageMap[mKey] || 0) : 0;
-      score -= usedCount * 14;
-      score += rand() * 7;
-      return score;
-    }
-
-    function drawDistinctNumbersFromPool(pool, count, usedNumbersMap, rng) {
-      var pickedNumbers = [];
-      var candidates = shuffleArray(pool, rng);
-      for (var i = 0; i < candidates.length && pickedNumbers.length < count; i++) {
-        var num = parseMissionNumber(candidates[i], i);
-        if (usedNumbersMap[num]) continue;
-        usedNumbersMap[num] = true;
-        pickedNumbers.push(num);
-      }
-      return pickedNumbers;
-    }
-
-    function pickRandomMissionsForPlayer(pObj, usageMap, extraSalt) {
-      var roleKey = pObj && pObj.assignedRoleKey ? pObj.assignedRoleKey : null;
-      var faction = getPlayerFaction(pObj);
-      var playerSeed = hashString(nameKeyOf(pObj && pObj.name) + '|' + String(faction) + '|' + String(state.missionRollSeed) + '|' + String(extraSalt || 0));
-      var rng = seededRandom(playerSeed);
-
-      var factionPool = state.catalog.filter(function (item) {
-        return String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase();
-      });
-      var basePool = factionPool.length ? factionPool : state.catalog.slice();
-
-      var rankedPool = basePool.slice().sort(function (a, b) {
-        return missionScore(b, roleKey, faction, rng, usageMap) - missionScore(a, roleKey, faction, rng, usageMap);
-      });
-
-      var repeatablePool = rankedPool.filter(function (m) { return Boolean(m.repeatable); });
-      var nonRepeatablePool = rankedPool.filter(function (m) { return !Boolean(m.repeatable); });
-
-      var usedNumbersMap = {};
-      var drawnNumbers = [];
-
-      var repNums = drawDistinctNumbersFromPool(repeatablePool.slice(0, Math.max(4, repeatablePool.length)), 3, usedNumbersMap, rng);
-      if (repNums.length < 3) {
-        repNums = repNums.concat(drawDistinctNumbersFromPool(repeatablePool, 3 - repNums.length, usedNumbersMap, rng));
-      }
-      drawnNumbers = drawnNumbers.concat(repNums);
-
-      var nonRepNums = drawDistinctNumbersFromPool(nonRepeatablePool.slice(0, Math.max(3, nonRepeatablePool.length)), 2, usedNumbersMap, rng);
-      if (nonRepNums.length < 2) {
-        nonRepNums = nonRepNums.concat(drawDistinctNumbersFromPool(nonRepeatablePool, 2 - nonRepNums.length, usedNumbersMap, rng));
-      }
-      drawnNumbers = drawnNumbers.concat(nonRepNums);
-
-      if (drawnNumbers.length < 5) {
-        drawnNumbers = drawnNumbers.concat(drawDistinctNumbersFromPool(rankedPool, 5 - drawnNumbers.length, usedNumbersMap, rng));
-      }
-      if (drawnNumbers.length < 5) {
-        drawnNumbers = drawnNumbers.concat(drawDistinctNumbersFromPool(state.catalog, 5 - drawnNumbers.length, usedNumbersMap, rng));
-      }
-
-      var finalNumbers = shuffleArray(drawnNumbers.slice(0, 5), rng);
-      if (usageMap) {
-        finalNumbers.forEach(function (num) {
-          var mk = 'num:' + String(num);
-          usageMap[mk] = Number(usageMap[mk] || 0) + 1;
-        });
-      }
-
-      return finalNumbers.map(function (num, idx) {
-        var catItem = getCatalogItemByNumber(num) || state.catalog[idx % state.catalog.length] || {
-          number: num,
-          id: 'M-' + num,
-          title: 'Missione #' + num,
-          type: 'Verbale',
-          repeatable: false,
-          points: 1,
-          desc: ''
-        };
-        return {
-          slot: idx + 1,
-          number: catItem.number,
-          id: catItem.id,
-          title: catItem.title,
-          type: catItem.type || 'Verbale',
-          repeatable: Boolean(catItem.repeatable),
-          points: Number(catItem.points || 1),
-          desc: catItem.desc || '',
-          customAssigned: true,
-          approvedCount: 0,
-          playerClaimedDone: false,
+      if (repeatable) {
+        const nextCount = Number(item.approvedCount || 0) + 1;
+        list[missionIdx] = Object.assign({}, item, {
+          approvedCount: nextCount,
           masterApproved: false,
+          playerClaimedDone: false,
           done: false
-        };
-      });
-    }
-
-    function buildFactionUsageMap(excludePlayerKey) {
-      var usage = {};
-      Object.keys(state.missionAssignments || {}).forEach(function (pk) {
-        if (excludePlayerKey && pk === excludePlayerKey) return;
-        var arr = Array.isArray(state.missionAssignments[pk]) ? state.missionAssignments[pk] : [];
-        arr.forEach(function (m) {
-          var mk = missionNumberKey(m);
-          if (mk) usage[mk] = Number(usage[mk] || 0) + 1;
         });
-      });
-      return usage;
-    }
-
-    function buildFiveMissionsForFaction(faction, existingList, playerObj) {
-      var prev = Array.isArray(existingList) ? existingList : [];
-      var hasCustomList = prev.length >= 5 && prev.some(function (x) { return Boolean(x && x.customAssigned && (x.number || x.title)); });
-      if (!hasCustomList && playerObj) {
-        return pickRandomMissionsForPlayer(playerObj, buildFactionUsageMap(nameKeyOf(playerObj.name)), 11);
+        state.playerPoints[playerKey] = Number(state.playerPoints[playerKey] || 0) + ptsVal;
+      } else {
+        const alreadyApproved = Boolean(item.masterApproved);
+        list[missionIdx] = Object.assign({}, item, {
+          masterApproved: true,
+          playerClaimedDone: true,
+          done: true,
+          approvedCount: alreadyApproved ? Number(item.approvedCount || 1) : 1
+        });
+        if (!alreadyApproved) {
+          state.playerPoints[playerKey] = Number(state.playerPoints[playerKey] || 0) + ptsVal;
+        }
       }
 
-      var out = [];
-      for (var i = 0; i < 5; i++) {
-        var oldItem = prev[i] || {};
-        var num = parseMissionNumber(oldItem, i);
-        var catItem = getCatalogItemByNumber(num) || oldItem;
-        var isRep = oldItem.customAssigned ? Boolean(oldItem.repeatable) : Boolean(catItem.repeatable);
-        var approved = isRep ? false : Boolean(oldItem.masterApproved);
-        var claimed = Boolean(oldItem.playerClaimedDone !== undefined ? oldItem.playerClaimedDone : oldItem.done);
-        out.push({
-          slot: i + 1,
-          number: num,
-          id: catItem.id || oldItem.id || ('M-' + num),
-          title: catItem.title || oldItem.title || ('Missione #' + num),
-          type: catItem.type || oldItem.type || 'Verbale',
-          repeatable: isRep,
-          points: Number(catItem.points || oldItem.points || 1),
-          desc: catItem.desc || oldItem.desc || '',
-          customAssigned: Boolean(oldItem.customAssigned),
-          approvedCount: Number(oldItem.approvedCount || 0),
-          playerClaimedDone: claimed,
-          masterApproved: approved,
-          done: isRep ? claimed : (approved || claimed)
-        });
-      }
-      return out;
+      state.missionAssignments[playerKey] = list;
     }
 
-    function recomputePlayerPoints(key, list) {
-      var pts = 0;
-      (list || []).forEach(function (m) {
-        var cnt = Number(m.approvedCount || 0);
-        if (cnt > 0) pts += cnt * Number(m.points || 1);
-        else if (m.masterApproved) pts += Number(m.points || 1);
+    async function syncRoom() {
+      const res = await saveRoomPatch(db, state.roomCode, {
+        missionAssignments: state.missionAssignments,
+        playerPoints: state.playerPoints
       });
-      state.playerPoints[key] = pts;
+      state.syncStatus = res.status;
     }
 
-    function applyRoomSnapshot(data) {
+    function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
-      if (Array.isArray(data.players)) {
-        state.players = data.players.filter(function (p) {
-          return p && p.name && !isMasterAccountName(p.name) && p.isMaster !== true;
-        });
-      }
-      state.eliminatedPlayers = Array.isArray(data.eliminatedPlayers) ? data.eliminatedPlayers.slice() : [];
+      if (Array.isArray(data.players)) state.players = data.players;
+      if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
       if (data.missionAssignments && typeof data.missionAssignments === 'object') {
         state.missionAssignments = Object.assign({}, data.missionAssignments);
       }
       if (data.playerPoints && typeof data.playerPoints === 'object') {
         state.playerPoints = Object.assign({}, data.playerPoints);
       }
-
-      var activeList = getActivePlayers();
-      if (!state.selectedPlayerForMissions && activeList.length > 0) {
-        state.selectedPlayerForMissions = activeList[0].name;
-      }
-
-      saveLocal();
-    }
-
-    function saveLocal() {
-      try {
-        var raw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-        var cur = raw ? JSON.parse(raw) : { roomCode: state.roomCode };
-        cur.roomCode = state.roomCode;
-        cur.players = state.players;
-        cur.missionAssignments = state.missionAssignments;
-        cur.playerPoints = state.playerPoints;
-        cur.eliminatedPlayers = state.eliminatedPlayers;
-        cur.updatedAt = Date.now();
-        localStorage.setItem(ROOM_PREFIX + state.roomCode, JSON.stringify(cur));
-      } catch (_e) {}
-    }
-
-    async function pushRoomUpdate(extra) {
-      saveLocal();
-      var ref = getRoomRef();
-      if (!ref) return;
-      var payload = Object.assign({
-        roomCode: state.roomCode,
-        updatedAt: Date.now()
-      }, extra || {});
-      try {
-        await setDoc(ref, payload, { merge: true });
-        state.syncStatus = 'Cloud Firestore attivo';
-      } catch (_e) {
-        state.syncStatus = 'Locale (controlla regole Firestore)';
+      const active = getActivePlayers();
+      if (!state.selectedPlayerKey && active.length) {
+        state.selectedPlayerKey = nameKey(active[0].name);
       }
     }
 
-    function missionPatch() {
-      return {
-        missionAssignments: state.missionAssignments,
-        playerPoints: state.playerPoints
-      };
-    }
-
-    window.selectPlayerForMissions = function (playerName) {
-      state.selectedPlayerForMissions = String(playerName || '');
+    window.selectTargetPlayer = function (k) {
+      state.selectedPlayerKey = String(k || '');
       render();
     };
 
-    window.randomizeMissionsForPlayer = async function (playerName) {
-      state.missionRollSeed = Number(state.missionRollSeed || 1) + 1;
-      var k = nameKeyOf(playerName);
-      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
-      if (!pObj) return;
-      var faction = getPlayerFaction(pObj);
-      var usageMap = buildFactionUsageMap(k);
-      var randomList = pickRandomMissionsForPlayer(pObj, usageMap, state.missionRollSeed);
-      var extractedNums = randomList.map(function (m) { return '#' + m.number; }).join(', ');
-      state.missionAssignments[k] = randomList;
-      recomputePlayerPoints(k, randomList);
-      state.banner = {
-        text: 'Estratti i numeri [' + extractedNums + '] (' + faction + ') per ' + pObj.name + '.',
-        type: 'success'
-      };
-      await pushRoomUpdate(missionPatch());
+    window.approvePlayerMission = async function (pKey, idx) {
+      applyMissionApproval(pKey, Number(idx));
+      state.banner = { text: 'Missione convalidata e punti aggiornati.', type: 'success' };
+      await syncRoom();
       render();
     };
 
-    window.randomizeMissionsForAllActive = async function () {
-      state.missionRollSeed = Number(state.missionRollSeed || 1) + 1;
-      var activeList = shuffleArray(getActivePlayers());
-      if (!activeList.length) {
-        state.banner = { text: 'Nessun giocatore attivo a cui assegnare missioni.', type: 'info' };
+    window.assignCustomMission = async function () {
+      const k = state.selectedPlayerKey;
+      if (!k || !state.customTitle.trim()) {
+        state.banner = { text: 'Seleziona un giocatore e inserisci il titolo della missione.', type: 'error' };
         render();
         return;
       }
-      var globalUsage = {};
-      activeList.forEach(function (pObj, idx) {
-        var k = nameKeyOf(pObj.name);
-        var randomList = pickRandomMissionsForPlayer(pObj, globalUsage, idx + 1);
-        state.missionAssignments[k] = randomList;
-        recomputePlayerPoints(k, randomList);
-      });
-      state.banner = {
-        text: 'Numeri di missione estratti e assegnati a ' + activeList.length + ' giocatori attivi.',
-        type: 'success'
-      };
-      await pushRoomUpdate(missionPatch());
-      render();
-    };
-
-    window.assignCatalogMissionByNumber = async function (playerName, slotIdx, missionNumberVal) {
-      var k = nameKeyOf(playerName);
-      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
-      var faction = getPlayerFaction(pObj);
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], pObj);
-      var cat = getCatalogItemByNumber(missionNumberVal);
-
-      if (!cat || !list[slotIdx]) {
-        state.banner = { text: 'Missione non valida o slot non disponibile.', type: 'error' };
-        render();
-        return;
-      }
-
-      list[slotIdx] = Object.assign({}, list[slotIdx], {
-        number: cat.number,
-        id: cat.id,
-        title: cat.title,
-        type: cat.type || 'Verbale',
-        repeatable: Boolean(cat.repeatable),
-        points: Number(cat.points || 1),
-        desc: cat.desc || '',
+      const list = Array.isArray(state.missionAssignments[k]) ? state.missionAssignments[k].slice() : [];
+      const newMission = {
+        id: 'CUST-' + Date.now(),
+        title: state.customTitle.trim(),
+        type: state.customType || 'Verbale',
+        desc: state.customDesc.trim(),
+        repeatable: Boolean(state.customRepeatable),
+        points: 1,
         customAssigned: true,
-        approvedCount: 0,
         playerClaimedDone: false,
         masterApproved: false,
-        done: false
-      });
-
-      state.missionAssignments[k] = list;
-      recomputePlayerPoints(k, list);
-      state.banner = {
-        text: 'Assegnata missione #' + cat.number + ' a ' + (pObj ? pObj.name : playerName) + ' (Slot ' + (slotIdx + 1) + ').',
-        type: 'success'
+        done: false,
+        approvedCount: 0
       };
-      await pushRoomUpdate(missionPatch());
-      render();
-    };
-
-    window.toggleApproveMission = async function (playerName, slotIdx) {
-      var k = nameKeyOf(playerName);
-      var pObj = state.players.find(function (p) { return nameKeyOf(p.name) === k; });
-      var faction = getPlayerFaction(pObj);
-      var list = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], pObj);
-      var item = list[slotIdx];
-      if (!item) return;
-
-      var ptsVal = Number(item.points || 1);
-      if (item.repeatable) {
-        item.approvedCount = Number(item.approvedCount || 0) + 1;
-        item.masterApproved = false;
-        item.playerClaimedDone = false;
-        item.done = false;
-        recomputePlayerPoints(k, list);
-        state.banner = {
-          text: 'Missione ripetibile #' + item.number + ' "' + item.title + '" convalidata per ' + (pObj ? pObj.name : playerName) + ' (+' + ptsVal + ' pt): torna aperta.',
-          type: 'success'
-        };
-      } else {
-        var nextApproved = !item.masterApproved;
-        item.masterApproved = nextApproved;
-        item.approvedCount = nextApproved ? 1 : 0;
-        if (nextApproved) item.playerClaimedDone = false;
-        item.done = Boolean(item.masterApproved || item.playerClaimedDone);
-        recomputePlayerPoints(k, list);
-        state.banner = {
-          text: item.masterApproved
-            ? ('Missione #' + item.number + ' "' + item.title + '" confermata per ' + (pObj ? pObj.name : playerName) + ' (+' + ptsVal + ' pt).')
-            : ('Conferma rimossa per #' + item.number + ' "' + item.title + '".'),
-          type: 'success'
-        };
-      }
-
+      if (list.length >= 5) list[0] = Object.assign({}, newMission, { slot: 1 });
+      else list.push(Object.assign({}, newMission, { slot: list.length + 1 }));
       state.missionAssignments[k] = list;
-      await pushRoomUpdate(missionPatch());
+      state.customTitle = '';
+      state.customDesc = '';
+      state.customRepeatable = false;
+      state.banner = { text: 'Missione assegnata al giocatore.', type: 'success' };
+      await syncRoom();
       render();
     };
-
-    window.goToMasterHome = function () { window.location.href = 'master.html'; };
-    window.goToMasterRoles = function () { window.location.href = 'master-ruoli.html'; };
-    window.goToMasterChat = function () { window.location.href = 'master-chat.html'; };
-
-    function escapeHtml(value) {
-      return String(value == null ? '' : value)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function escapeJsSingle(value) {
-      return escapeHtml(value).replace(/\\/g, '\\\\').replace(/'/g, '&#39;');
-    }
-
-    function renderMissionsManagerSection() {
-      var activePlayersList = getActivePlayers();
-      var selectedPlayer = activePlayersList.find(function (p) {
-        return nameKeyOf(p.name) === nameKeyOf(state.selectedPlayerForMissions);
-      }) || activePlayersList[0] || null;
-
-      var playerOpts = activePlayersList.map(function (p) {
-        var sel = selectedPlayer && nameKeyOf(p.name) === nameKeyOf(selectedPlayer.name) ? ' selected' : '';
-        return '<option value="' + escapeHtml(p.name) + '"' + sel + '>' + escapeHtml(p.name) + '</option>';
-      }).join('');
-
-      var bodyHtml = '';
-      if (!selectedPlayer) {
-        bodyHtml = '<p class="subtext" style="margin-top:10px;">Nessun giocatore attivo disponibile.</p>';
-      } else {
-        var k = nameKeyOf(selectedPlayer.name);
-        var faction = getPlayerFaction(selectedPlayer);
-        var missions = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || [], selectedPlayer);
-        var safePName = escapeJsSingle(selectedPlayer.name);
-
-        var itemsHtml = missions.map(function (m, idx) {
-          var numOpts = state.catalog.map(function (c) {
-            var sel = Number(c.number) === Number(m.number) ? ' selected' : '';
-            return '<option value="' + Number(c.number) + '"' + sel + '>#' + Number(c.number) + ' · [' + escapeHtml(c.faction) + '] ' + escapeHtml(c.title) + '</option>';
-          }).join('');
-
-          var claimedBadge = m.playerClaimedDone
-            ? '<span class="badge badge-Neutro">Segnalata dal Giocatore</span>'
-            : '<span class="badge badge-Muted">Non segnalata</span>';
-          var approvedBadge = m.repeatable
-            ? ('<span class="badge badge-Indigo">Convalidata ' + Number(m.approvedCount || 0) + 'x · Torna Aperta</span>')
-            : (m.masterApproved
-                ? '<span class="badge badge-Fedeli">Confermata ✓</span>'
-                : '<span class="badge badge-Muted">Da confermare</span>');
-
-          return (
-            '<div class="mission-item">' +
-              '<div style="flex:1;min-width:240px;">' +
-                '<div style="font-size:14px;font-weight:700;color:#fff;">' + m.slot + '. <span class="mono">#' + Number(m.number) + '</span> ' + escapeHtml(m.title) + ' <span class="subtext">(' + escapeHtml(m.type) + (m.repeatable ? ' · Ripetibile' : ' · Unica') + ')</span></div>' +
-                '<div class="subtext">' + escapeHtml(m.desc) + '</div>' +
-                '<div class="btn-row" style="margin-top:6px;">' + claimedBadge + approvedBadge + '</div>' +
-              '</div>' +
-              '<div class="btn-row">' +
-                '<select style="width:auto;max-width:270px;" onchange="assignCatalogMissionByNumber(&#39;' + safePName + '&#39;, ' + idx + ', this.value)">' + numOpts + '</select>' +
-                '<button type="button" class="' + (!m.repeatable && m.masterApproved ? 'btn-emerald' : 'btn-gold') + '" onclick="toggleApproveMission(&#39;' + safePName + '&#39;, ' + idx + ')">' + (!m.repeatable && m.masterApproved ? 'Confermata ✓' : 'Conferma (+1 Pt)') + '</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        bodyHtml =
-          '<div class="mission-box">' +
-            '<div class="header-row">' +
-              '<div><strong>Missioni di ' + escapeHtml(selectedPlayer.name) + '</strong> <span class="subtext">(' + escapeHtml(faction) + ' · Catalogo: ' + state.catalog.length + ' missioni numerate)</span></div>' +
-              '<div class="btn-row">' +
-                '<span class="badge badge-Indigo">Punti Confermati: ' + Number(state.playerPoints[k] || 0) + '</span>' +
-                '<button type="button" class="btn-indigo" onclick="randomizeMissionsForPlayer(&#39;' + safePName + '&#39;)">Estrai Numeri per ' + escapeHtml(selectedPlayer.name) + '</button>' +
-              '</div>' +
-            '</div>' +
-            itemsHtml +
-          '</div>';
-      }
-
-      return (
-        '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Estrazione per Numero · Catalogo JSON</span><h2>Assegnazione e Approvazione Missioni</h2></div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="randomizeMissionsForAllActive()">Estrai Numeri per Tutti</button>' +
-              (activePlayersList.length
-                ? '<select style="width:auto;min-width:210px;" onchange="selectPlayerForMissions(this.value)">' + playerOpts + '</select>'
-                : '') +
-            '</div>' +
-          '</div>' +
-          bodyHtml +
-        '</section>'
-      );
-    }
 
     function render() {
-      var root = document.getElementById('master-missions-app');
+      const root = document.getElementById('master-missions-app');
       if (!root) return;
+      const active = getActivePlayers();
+      if (!state.selectedPlayerKey && active.length) state.selectedPlayerKey = nameKey(active[0].name);
 
-      var bannerHtml = state.banner
-        ? '<div class="banner banner-' + state.banner.type + '">' + escapeHtml(state.banner.text) + '</div>'
-        : '';
+      const currentPlayer = active.find((p) => nameKey(p.name) === state.selectedPlayerKey) || active[0] || null;
+      const curKey = currentPlayer ? nameKey(currentPlayer.name) : '';
+      const missions = curKey ? (state.missionAssignments[curKey] || []) : [];
+      const curRole = currentPlayer && ROLE_META[currentPlayer.assignedRoleKey] ? ROLE_META[currentPlayer.assignedRoleKey] : null;
+      const curPoints = curKey ? Number(state.playerPoints[curKey] || 0) : 0;
 
-      root.innerHTML =
-        '<header class="card">' +
-          '<div class="header-row">' +
-            '<div>' +
-              '<span class="eyebrow">Modulo Missioni · ' + escapeHtml(state.syncStatus) + '</span>' +
-              '<h1>Assegnazione e Convalida Missioni</h1>' +
-              '<p class="subtext">Stanza: <strong>' + escapeHtml(state.roomCode) + '</strong> · ID Sync: <strong class="mono">SYNC-' + escapeHtml(state.roomCode) + '</strong></p>' +
-            '</div>' +
-            '<div class="btn-row">' +
-              '<button type="button" class="btn-gold" onclick="goToMasterHome()">← Regia Principale</button>' +
-              '<button type="button" class="btn-ghost" onclick="goToMasterRoles()">Ruoli & Cerimonia</button>' +
-              '<button type="button" class="btn-ghost" onclick="goToMasterChat()">Chat</button>' +
-            '</div>' +
-          '</div>' +
-        '</header>' +
-        bannerHtml +
-        renderMissionsManagerSection();
+      const tabsHtml = active.map((p) => {
+        const pk = nameKey(p.name);
+        const cls = pk === curKey ? 'btn-gold' : 'btn-ghost';
+        const pts = Number(state.playerPoints[pk] || 0);
+        return `<button type="button" class="${cls}" onclick="selectTargetPlayer('${escHtml(pk)}')">${escHtml(p.name)} (${pts} pt)</button>`;
+      }).join('');
+
+      const missionsHtml = missions.length
+        ? missions.map((m, idx) => {
+            const rep = isRepeatableMission(m);
+            const claimed = Boolean(m.playerClaimedDone || m.done);
+            const approved = Boolean(m.masterApproved);
+            const count = Number(m.approvedCount || 0);
+            const cls = approved ? 'approved' : (claimed ? 'claimed' : '');
+            return `
+              <div class="mission-card ${cls}">
+                <div class="header-row">
+                  <div>
+                    <strong>${escHtml(m.title)}</strong>
+                    <span class="badge badge-Muted" style="margin-left:6px;">${escHtml(m.type || 'Missione')}</span>
+                    ${rep ? '<span class="badge badge-Neutro" style="margin-left:4px;">Ripetibile</span>' : ''}
+                    ${count > 0 ? `<span class="badge badge-Fedeli" style="margin-left:4px;">Completata ${count}x</span>` : ''}
+                  </div>
+                  <button type="button" class="btn-emerald" onclick="approvePlayerMission('${escHtml(curKey)}', ${idx})">Convalida (+${Number(m.points || 1)} pt)</button>
+                </div>
+                ${m.desc ? `<p class="subtext" style="margin-top:6px;">${escHtml(m.desc)}</p>` : ''}
+                <p class="subtext" style="margin-top:4px;">Stato: <strong>${claimed ? 'Segnalata dal giocatore' : (approved ? 'Convalidata' : 'In corso')}</strong></p>
+              </div>
+            `;
+          }).join('')
+        : '<p class="subtext">Nessuna missione assegnata a questo giocatore.</p>';
+
+      root.innerHTML = `
+        <header class="card">
+          <div class="header-row">
+            <div>
+              <span class="eyebrow">Missioni &amp; Punti · ${escHtml(state.syncStatus)}</span>
+              <h1>Gestione Missioni e Punti</h1>
+              <p class="subtext">Stanza: <strong class="mono">${escHtml(state.roomCode)}</strong> · Catalogo caricato: <strong>${state.catalog.length}</strong> missioni</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-gold" onclick="location.href='master.html'">← Regia Principale</button>
+              <button type="button" class="btn-ghost" onclick="location.href='master-ruoli.html'">Ruoli</button>
+              <button type="button" class="btn-ghost" onclick="location.href='master-chat.html'">Chat</button>
+            </div>
+          </div>
+        </header>
+
+        ${state.banner ? `<div class="banner banner-${state.banner.type}">${escHtml(state.banner.text)}</div>` : ''}
+
+        <section class="card">
+          <span class="eyebrow">Giocatori Attivi</span>
+          <h2>Seleziona Giocatore</h2>
+          <div class="btn-row" style="margin-top:12px;">${tabsHtml || '<span class="subtext">Nessun giocatore attivo.</span>'}</div>
+        </section>
+
+        ${currentPlayer ? `
+          <section class="card card-gold">
+            <div class="header-row">
+              <div>
+                <span class="eyebrow">Scheda Missioni</span>
+                <h2>${escHtml(currentPlayer.name)} —${curPoints} pt</h2>
+              </div>
+              ${curRole ? `<span class="badge badge-${curRole.faction}">${escHtml(curRole.name)} · ${escHtml(curRole.faction)}</span>` : ''}
+            </div>
+            ${missionsHtml}
+          </section>
+
+          <section class="card">
+            <span class="eyebrow">Assegnazione Diretta</span>
+            <h2>Assegna Missione Personalizzata</h2>
+            <div class="grid-2" style="margin-top:12px;">
+              <div>
+                <label class="subtext" style="display:block;margin-bottom:4px;">Titolo</label>
+                <input type="text" value="${escHtml(state.customTitle)}" oninput="state.customTitle = this.value" placeholder="Es. Fai ripetere una frase" />
+              </div>
+              <div>
+                <label class="subtext" style="display:block;margin-bottom:4px;">Tipologia</label>
+                <input type="text" value="${escHtml(state.customType)}" oninput="state.customType = this.value" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="subtext" style="display:block;margin-bottom:4px;">Descrizione</label>
+              <textarea rows="2" oninput="state.customDesc = this.value" placeholder="Dettaglio missione...">${escHtml(state.customDesc)}</textarea>
+            </div>
+            <div class="header-row" style="margin-top:12px;">
+              <label class="subtext" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${state.customRepeatable ? 'checked' : ''} onchange="state.customRepeatable = this.checked" />
+                Missione ripetibile (si riapre dopo ogni convalida)
+              </label>
+              <button type="button" class="btn-gold" onclick="assignCustomMission()">Assegna Missione</button>
+            </div>
+          </section>
+        ` : ''}
+      `;
     }
 
-    async function loadMissionCatalog() {
-      try {
-        var res = await fetch(MISSION_CATALOG_URL, { cache: 'no-store' });
-        if (!res.ok) return;
-        var json = await res.json();
-        var list = Array.isArray(json) ? json : (Array.isArray(json.missions) ? json.missions : []);
-        if (list.length > 0) {
-          state.catalog = normalizeCatalogItems(list);
-          render();
-        }
-      } catch (_e) {}
-    }
-
-    try {
-      var initialRaw = localStorage.getItem(ROOM_PREFIX + state.roomCode);
-      if (initialRaw) {
-        applyRoomSnapshot(JSON.parse(initialRaw));
-      }
-    } catch (_e) {}
-
+    const localData = readLocalRoom(state.roomCode);
+    if (localData) applySnapshot(localData);
     render();
-    loadMissionCatalog();
 
-    var ref = getRoomRef();
-    if (ref) {
-      getDoc(ref).then(function (snap) {
-        if (snap.exists()) {
-          applyRoomSnapshot(snap.data() || {});
-          render();
-        }
-      }).catch(function () {});
+    loadMissionCatalog().then((list) => {
+      state.catalog = list;
+      render();
+    });
 
-      onSnapshot(ref, function (snap) {
-        state.syncStatus = 'Cloud Firestore attivo';
-        if (!snap.exists()) return;
-        applyRoomSnapshot(snap.data() || {});
-        render();
-      });
-    }
+    subscribeRoom(db, state.roomCode, (data) => {
+      applySnapshot(data);
+      render();
+    });
   </script>
 </body>
 </html>
