@@ -1,181 +1,137 @@
-<script src="night-engine.js"></script>
-<script type="module">
-  import { resolveNightWithEngine } from "./night-resolver.js";
-  // ... mantieni i tuoi import esistenti da firebase-firestore.js e game-state.js ...
+(function (global) {
+  'use strict';
 
-  var nightEngine = window.NightEngine.createNightEngine({
-    initialNightNumber: 1,
-    roundTableCompleted: true,
-    onRoundTableRequired: async function ({ nightNumber, triggerSource }) {
-      await triggerOvalFromTimerOrAction(triggerSource === 'timer' ? 'Timer scaduto (Notte ' + nightNumber + ')' : 'Avvio Notte ' + nightNumber);
-    },
-    onAssassinActivation: function ({ nightNumber }) {
-      state.nightAlertBanner = NEW_NIGHT_PLAYER_ALERT;
-    },
-    onResolveNight: async function (ctx) {
-      return resolveNightWithEngine(state, ctx);
-    },
-    onRemoveTemporaryShields: function () {
-      // resolveNightOutcomeAndCleanup ha già svuotato gli scudi temporanei su state
-      state.shieldedPlayers = Array.isArray(state.shieldedPlayers) ? state.shieldedPlayers : [];
-    },
-    onPlayVideo: async function (payload) {
-      state.tvMode = payload.tvMode;
-      state.tvVideo = payload.videoSrc;
-      state.tvKillTarget = payload.tvKillTarget;
-      state.tvVideoPaused = false;
-      state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-    }
-  });
+  function createNightEngine(options = {}) {
+    let nightNumber = Number(options.initialNightNumber || 1);
+    let roundTableCompleted = options.roundTableCompleted !== undefined ? Boolean(options.roundTableCompleted) : true;
+    let nightActive = false;
 
-  async function startNightPhase(isFirstNight, sourceLabel) {
-    state.nightTimerRunning = false;
-    state.nightTimerRemainingSeconds = 0;
-    if (nightTimerInterval) {
-      clearInterval(nightTimerInterval);
-      nightTimerInterval = null;
-    }
-
-    var nextNightNumber = isFirstNight ? 1 : Math.max(2, Number(state.nightCount || 0) + 1);
-    nightEngine.setNightNumber(nextNightNumber);
-    if (nextNightNumber >= 2 && state.ovalRoundCount > 0) {
-      nightEngine.markRoundTableCompleted(true);
-    }
-
-    var startResult = await nightEngine.startNight(sourceLabel === 'Timer scaduto' ? 'timer' : 'master_button', {
-      nightNumber: nextNightNumber
-    });
-    if (startResult && startResult.blockedByRoundTable) {
-      return;
-    }
-
-    state.nightKillTarget = '';
-    state.nightKillCandidates = [];
-    state.tvKillTarget = '';
-    state.nightOpen = true;
-    state.ovalActive = false;
-    state.nightCount = nextNightNumber;
-    if (!isFirstNight) {
-      state.firstNightDone = true;
-    }
-    state.currentProgramSlot = isFirstNight ? 'first_night' : 'night';
-    state.nightAlertBanner = NEW_NIGHT_PLAYER_ALERT;
-    state.tvMode = 'idle';
-    state.tvVideo = '';
-    state.tvVideoPaused = false;
-    state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
-
-    state.masterChat = (state.masterChat || []).concat([{
-      id: 'night_alert_' + Date.now(),
-      fromMaster: true,
-      senderName: state.masterName || 'Master',
-      playerName: '',
-      text: NEW_NIGHT_PLAYER_ALERT,
-      createdAt: Date.now()
-    }]).slice(-150);
-
-    state.banner = {
-      text: sourceLabel + (isFirstNight
-        ? (' — PRIMA NOTTE avviata (Notte #' + state.nightCount + ', Assassino attivo).')
-        : (' — NOTTE #' + state.nightCount + ' avviata.')),
-      type: 'info'
+    const callbacks = {
+      onRoundTableRequired: typeof options.onRoundTableRequired === 'function' ? options.onRoundTableRequired : async () => {},
+      onAssassinActivation: typeof options.onAssassinActivation === 'function' ? options.onAssassinActivation : () => {},
+      onResolveNight: typeof options.onResolveNight === 'function' ? options.onResolveNight : async () => ({}),
+      onRemoveTemporaryShields: typeof options.onRemoveTemporaryShields === 'function' ? options.onRemoveTemporaryShields : () => {},
+      onPlayVideo: typeof options.onPlayVideo === 'function' ? options.onPlayVideo : async () => {}
     };
 
-    await pushRoomUpdate({
-      firstNightDone: state.firstNightDone,
-      nightOpen: true,
-      ovalActive: false,
-      nightCount: state.nightCount,
-      nightKillTarget: '',
-      nightKillCandidates: [],
-      tvKillTarget: '',
-      nightAlertBanner: state.nightAlertBanner,
-      masterChat: state.masterChat,
-      currentProgramSlot: state.currentProgramSlot,
-      tvMode: 'idle',
-      tvVideo: '',
-      tvAssassinTarget: '',
-      tvVideoPaused: false,
-      tvRevealTick: state.tvRevealTick,
-      roomTimer: buildRoomTimerPayload()
-    });
-    render();
-  }
+    function setNightNumber(num) {
+      const parsed = Number(num);
+      if (!Number.isNaN(parsed) && parsed >= 1) {
+        nightNumber = parsed;
+      }
+      return nightNumber;
+    }
 
-  async function concludeNightPhase() {
-    try {
-      var res = await nightEngine.resolveNightAndPlayVideo();
-      var raw = res.rawOutcome || {};
-      var victimName = String(raw.victim || '').trim();
-      var vKey = nameKeyOf(victimName);
+    function getNightNumber() {
+      return nightNumber;
+    }
 
-      state.nightOpen = false;
-      state.ovalActive = false;
-      state.firstNightDone = true;
-      state.nightAlertBanner = '';
-      state.currentProgramSlot = 'ceremony';
+    function markRoundTableCompleted(completed = true) {
+      roundTableCompleted = Boolean(completed);
+      return roundTableCompleted;
+    }
 
-      if (res.hasVictim && victimName) {
-        var nextEliminated = (state.eliminatedPlayers || []).slice();
-        if (vKey && !nextEliminated.some(function (x) { return nameKeyOf(x) === vKey; })) {
-          nextEliminated.push(victimName);
-        }
-        state.eliminatedPlayers = nextEliminated;
-        state.players = (state.players || []).map(function (pl) {
-          if (pl && nameKeyOf(pl.name) === vKey) {
-            return Object.assign({}, pl, {
-              eliminated: true,
-              alive: false,
-              status: 'eliminated'
-            });
-          }
-          return pl;
+    function isRoundTableCompleted() {
+      return roundTableCompleted;
+    }
+
+    async function startNight(triggerSource = 'master_button', extraContext = {}) {
+      const targetNight = extraContext && extraContext.nightNumber ? setNightNumber(extraContext.nightNumber) : nightNumber;
+
+      if (targetNight >= 2 && !roundTableCompleted) {
+        await callbacks.onRoundTableRequired({
+          nightNumber: targetNight,
+          triggerSource,
+          context: extraContext
         });
-        state.banner = {
-          text: 'Notte conclusa: eliminato ' + victimName + '. Scudi temporanei rimossi e video avviato.',
-          type: 'success'
-        };
-      } else if (raw.savedByShield) {
-        state.banner = {
-          text: 'Notte conclusa: ' + (victimName || 'il bersaglio') + ' salvato da scudo (' + raw.shieldType + '). Scudi temporanei rimossi e video avviato.',
-          type: 'success'
-        };
-      } else {
-        state.banner = {
-          text: 'Notte conclusa: nessuna vittima. Scudi temporanei rimossi e video avviato.',
-          type: 'success'
+        return {
+          ok: false,
+          blockedByRoundTable: true,
+          nightNumber: targetNight
         };
       }
 
-      nightEngine.completeNight();
-
-      await pushRoomUpdate({
-        firstNightDone: true,
-        nightOpen: false,
-        ovalActive: false,
-        nightAlertBanner: '',
-        players: state.players,
-        eliminatedPlayers: state.eliminatedPlayers,
-        shieldedPlayers: state.shieldedPlayers,
-        martyrShieldedPlayers: state.martyrShieldedPlayers,
-        nightKillTarget: '',
-        nightKillCandidates: [],
-        tvKillTarget: state.tvKillTarget,
-        tvVideo: state.tvVideo,
-        currentProgramSlot: state.currentProgramSlot,
-        tvMode: state.tvMode,
-        tvVideoPaused: state.tvVideoPaused,
-        tvRevealTick: state.tvRevealTick,
-        roomTimer: buildRoomTimerPayload()
+      nightActive = true;
+      await callbacks.onAssassinActivation({
+        nightNumber: targetNight,
+        triggerSource,
+        context: extraContext
       });
 
-      render();
-    } catch (err) {
-      state.banner = {
-        text: 'Errore durante la conclusione della notte: ' + (err && err.message ? err.message : 'errore sconosciuto'),
-        type: 'error'
+      return {
+        ok: true,
+        blockedByRoundTable: false,
+        nightNumber: targetNight,
+        nightActive: true
       };
-      render();
     }
+
+    async function resolveNightAndPlayVideo(extraContext = {}) {
+      const outcome = await callbacks.onResolveNight({
+        nightNumber,
+        context: extraContext
+      });
+
+      callbacks.onRemoveTemporaryShields({
+        nightNumber,
+        outcome
+      });
+
+      const hasVictim = Boolean(outcome && outcome.hasVictim);
+      const tvMode = outcome && outcome.tvMode ? outcome.tvMode : (hasVictim ? 'kill' : 'no_kill');
+      const videoSrc = outcome && outcome.videoSrc
+        ? outcome.videoSrc
+        : (hasVictim ? 'video/eliminazione.mp4' : 'video/nessuna-vittima.mp4');
+      const tvKillTarget = outcome && outcome.tvKillTarget
+        ? String(outcome.tvKillTarget)
+        : (hasVictim ? String(outcome.victimName || outcome.victimId || '') : '');
+
+      await callbacks.onPlayVideo({
+        nightNumber,
+        tvMode,
+        videoSrc,
+        tvKillTarget,
+        outcome
+      });
+
+      return Object.assign({}, outcome || {}, {
+        nightNumber,
+        hasVictim,
+        tvMode,
+        videoSrc,
+        tvKillTarget
+      });
+    }
+
+    function completeNight() {
+      nightActive = false;
+      roundTableCompleted = false;
+      return {
+        nightActive: false,
+        roundTableCompleted: false,
+        nightNumber
+      };
+    }
+
+    return {
+      setNightNumber,
+      getNightNumber,
+      markRoundTableCompleted,
+      isRoundTableCompleted,
+      startNight,
+      resolveNightAndPlayVideo,
+      completeNight,
+      isNightActive: () => nightActive
+    };
   }
-</script>
+
+  const api = { createNightEngine };
+
+  if (typeof global !== 'undefined') {
+    global.NightEngine = api;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
