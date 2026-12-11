@@ -4,29 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ombre al Tavolo — Regia TV</title>
+  <link rel="stylesheet" href="ombre-theme.css" />
   <style>
-    :root {
-      --bg: #07080d;
-      --surface: #121622;
-      --surface-2: #1a2030;
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --gold: #e5b85c;
-      --crimson: #e05260;
-      --emerald: #3ec98c;
-      --indigo: #7c8cff;
-    }
-
-    * { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 15%, #1d1626 0%, var(--bg) 68%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 15%, #1d1626 0%, #07080d 68%);
       display: flex;
       flex-direction: column;
     }
@@ -49,19 +30,6 @@
       gap: 12px;
     }
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: var(--emerald);
-    }
-
     .tv-timer-pill {
       display: inline-flex;
       align-items: center;
@@ -82,9 +50,7 @@
       color: var(--gold);
     }
 
-    .tv-timer-clock.is-running {
-      color: var(--emerald);
-    }
+    .tv-timer-clock.is-running { color: var(--emerald); }
 
     .tv-stage {
       flex: 1;
@@ -112,11 +78,7 @@
       color: #fff;
     }
 
-    .idle-sub {
-      font-size: 16px;
-      color: var(--muted);
-      margin: 0;
-    }
+    .idle-sub { font-size: 16px; color: var(--muted); margin: 0; }
 
     .vote-card {
       max-width: 580px;
@@ -151,17 +113,8 @@
       color: var(--gold);
     }
 
-    .selfie-frame.crimson-frame {
-      border-color: var(--crimson);
-      color: #fca5a5;
-    }
-
-    .selfie-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .selfie-frame.crimson-frame { border-color: var(--crimson); color: #fca5a5; }
+    .selfie-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .voter-sub {
       font-size: 11px;
@@ -171,12 +124,7 @@
       color: var(--muted);
     }
 
-    .voter-label {
-      font-size: 28px;
-      font-weight: 900;
-      color: #fff;
-      margin: 4px 0 14px;
-    }
+    .voter-label { font-size: 28px; font-weight: 900; color: #fff; margin: 4px 0 14px; }
 
     .voted-under-box {
       margin-top: 8px;
@@ -194,12 +142,7 @@
       color: #fca5a5;
     }
 
-    .voted-under-name {
-      font-size: 36px;
-      font-weight: 900;
-      color: #fff;
-      margin-top: 4px;
-    }
+    .voted-under-name { font-size: 36px; font-weight: 900; color: #fff; margin-top: 4px; }
 
     .media-box {
       max-width: 920px;
@@ -226,12 +169,7 @@
       border: 1px solid var(--border);
     }
 
-    video {
-      width: 100%;
-      max-height: 460px;
-      display: block;
-      background: #000;
-    }
+    video { width: 100%; max-height: 460px; display: block; background: #000; }
 
     .overlay-badges {
       position: absolute;
@@ -255,17 +193,8 @@
       border: 2px solid var(--gold);
     }
 
-    .face-chip.crimson-border {
-      border-color: var(--crimson);
-    }
-
-    .face-chip img {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
+    .face-chip.crimson-border { border-color: var(--crimson); }
+    .face-chip img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; display: block; }
 
     .face-chip-initial {
       width: 48px;
@@ -289,16 +218,8 @@
       text-align: left;
     }
 
-    .face-chip.crimson-border .face-chip-role {
-      color: #fca5a5;
-    }
-
-    .face-chip-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #fff;
-      text-align: left;
-    }
+    .face-chip.crimson-border .face-chip-role { color: #fca5a5; }
+    .face-chip-name { font-size: 14px; font-weight: 800; color: #fff; text-align: left; }
 
     .parade-strip {
       margin-top: 18px;
@@ -326,11 +247,7 @@
       transition: all 0.3s ease;
     }
 
-    .parade-card.active {
-      opacity: 1;
-      transform: scale(1.05);
-      border-color: var(--gold);
-    }
+    .parade-card.active { opacity: 1; transform: scale(1.05); border-color: var(--gold); }
 
     .parade-avatar {
       width: 84px;
@@ -347,49 +264,14 @@
       color: var(--gold);
     }
 
-    .parade-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .parade-name {
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(229, 184, 92, 0.16);
-      color: var(--gold);
-      border: 1px solid rgba(229, 184, 92, 0.35);
-    }
+    .parade-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .parade-name { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   </style>
-
-  <script>
-    window.OMBRE_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDTTdNc3bTlrCWeYHWH_vYG7u9CpPPQ2Xk",
-      authDomain: "ombre-al-tavolo.firebaseapp.com",
-      projectId: "ombre-al-tavolo",
-      storageBucket: "ombre-al-tavolo.firebasestorage.app",
-      messagingSenderId: "97309042699",
-      appId: "1:97309042699:web:a457efd353f770f2a0bf0e",
-      measurementId: "G-BZ4K22W409"
-    };
-  </script>
 </head>
 <body>
   <header class="tv-topbar">
     <div>
-      <span class="eyebrow">Ombre al Tavolo · Regia TV</span>
+      <span class="eyebrow" style="display:inline;">Ombre al Tavolo · Regia TV</span>
       <span style="margin-left:10px;font-size:13px;color:var(--muted);">Stanza: <strong class="mono" id="tv-room-code">TAVOLO1</strong></span>
     </div>
     <div class="topbar-right">
@@ -397,25 +279,24 @@
         <span id="tv-timer-label">Timer</span>
         <span class="tv-timer-clock" id="tv-timer-clock">00:00</span>
       </div>
-      <span class="badge" id="tv-mode-badge">Stand-by</span>
+      <span class="badge badge-Neutro" id="tv-mode-badge">Stand-by</span>
     </div>
   </header>
 
   <main class="tv-stage" id="tv-stage"></main>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      initFirestore,
+      readSessionContext,
+      readLocalRoom,
+      subscribeRoom,
+      nameKey,
+      escHtml,
+      isValidPhotoSrc
+    } from "./ombre-shared.js";
 
-    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
-    var ROOM_PREFIX = 'ombre_stanza_sync_';
-
-    var VIDEO_SOURCES = {
+    const VIDEO_SOURCES = {
       intro: 'video/ingresso.mp4',
       kill: 'video/eliminazione.mp4',
       no_kill: 'video/nessuna-vittima.mp4',
@@ -425,42 +306,20 @@
       win_solitario: 'video/vittoria-solitario.mp4'
     };
 
-    var VICTORY_LABELS = {
+    const VICTORY_LABELS = {
       win_fedeli: { title: 'Vittoria dei Fedeli', subtitle: 'La verità ha trionfato al tavolo.' },
       win_traditori: { title: 'Vittoria dei Traditori', subtitle: 'Le ombre hanno avvolto il tavolo fino alla fine.' },
       win_solitario: { title: 'Vittoria Solitaria', subtitle: 'Il destino solitario ha prevalso su tutti.' }
     };
 
-    function readRoomCode() {
-      var params = new URLSearchParams(window.location.search);
-      if (params.get('stanza')) return String(params.get('stanza')).trim().toUpperCase();
-      if (params.get('room')) return String(params.get('room')).trim().toUpperCase();
-      try {
-        var raw = localStorage.getItem(ACCESS_KEY);
-        if (raw) {
-          var p = JSON.parse(raw);
-          if (p && p.roomCode) return String(p.roomCode).trim().toUpperCase();
-        }
-      } catch (_e) {}
-      return 'TAVOLO1';
-    }
-
-    function initDb() {
-      try {
-        if (!window.OMBRE_FIREBASE_CONFIG || !window.OMBRE_FIREBASE_CONFIG.projectId) return null;
-        var app = getApps().length ? getApps()[0] : initializeApp(window.OMBRE_FIREBASE_CONFIG);
-        return getFirestore(app);
-      } catch (_e) {
-        return null;
-      }
-    }
-
-    var db = initDb();
-    var roomCode = readRoomCode();
+    const db = initFirestore();
+    const ctx = readSessionContext('TV');
+    const roomCode = ctx.roomCode;
     document.getElementById('tv-room-code').textContent = roomCode;
 
-    var tvState = {
+    const tvState = {
       tvMode: 'idle',
+      tvVideo: '',
       revealedVoteIndex: 0,
       ovalVotes: [],
       playerSelfies: {},
@@ -477,38 +336,38 @@
       timerLabel: ''
     };
 
-    var paradeTimer = null;
-    var exileTimer = null;
-    var clockInterval = null;
-    var lastRenderedKey = '';
-    var lastVideoSrc = '';
+    let paradeTimer = null;
+    let exileTimer = null;
+    let clockInterval = null;
+    let lastRenderedKey = '';
+    let lastVideoSrc = '';
 
     function getCurrentTimerSeconds() {
-      var endAt = Number(tvState.timerEndAt || 0);
+      const endAt = Number(tvState.timerEndAt || 0);
       if (tvState.timerRunning && endAt > 0) {
-        var diff = Math.ceil((endAt - Date.now()) / 1000);
+        const diff = Math.ceil((endAt - Date.now()) / 1000);
         return diff > 0 ? diff : 0;
       }
-      var rem = Number(tvState.timerRemainingSec || 0);
+      const rem = Number(tvState.timerRemainingSec || 0);
       return rem > 0 ? Math.floor(rem) : 0;
     }
 
     function formatClock(totalSec) {
-      var sec = Math.max(0, Math.floor(Number(totalSec || 0)));
-      var mins = Math.floor(sec / 60);
-      var rem = sec % 60;
+      const sec = Math.max(0, Math.floor(Number(totalSec || 0)));
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
       return (mins < 10 ? '0' + mins : String(mins)) + ':' + (rem < 10 ? '0' + rem : String(rem));
     }
 
     function renderTopbarTimer() {
-      var pill = document.getElementById('tv-timer-pill');
-      var lbl = document.getElementById('tv-timer-label');
-      var clk = document.getElementById('tv-timer-clock');
+      const pill = document.getElementById('tv-timer-pill');
+      const lbl = document.getElementById('tv-timer-label');
+      const clk = document.getElementById('tv-timer-clock');
       if (!pill || !lbl || !clk) return;
 
-      var sec = getCurrentTimerSeconds();
-      var active = Boolean(tvState.timerRunning && sec > 0);
-      var show = Boolean(active || sec > 0 || tvState.timerLabel);
+      const sec = getCurrentTimerSeconds();
+      const active = Boolean(tvState.timerRunning && sec > 0);
+      const show = Boolean(active || sec > 0 || tvState.timerLabel);
 
       pill.style.display = show ? 'inline-flex' : 'none';
       lbl.textContent = tvState.timerLabel || 'Timer';
@@ -516,8 +375,8 @@
       clk.classList.toggle('is-running', active);
 
       if (active && !clockInterval) {
-        clockInterval = setInterval(function () {
-          var s = getCurrentTimerSeconds();
+        clockInterval = setInterval(() => {
+          const s = getCurrentTimerSeconds();
           clk.textContent = formatClock(s);
           if (s <= 0) {
             tvState.timerRunning = false;
@@ -533,61 +392,52 @@
     }
 
     function clearStageTimers() {
-      if (paradeTimer) {
-        clearInterval(paradeTimer);
-        paradeTimer = null;
-      }
-      if (exileTimer) {
-        clearTimeout(exileTimer);
-        exileTimer = null;
-      }
+      if (paradeTimer) { clearInterval(paradeTimer); paradeTimer = null; }
+      if (exileTimer) { clearTimeout(exileTimer); exileTimer = null; }
     }
 
-    function escapeHtml(v) {
-      return String(v == null ? '' : v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function isValidPhotoSrc(v) {
-      var s = String(v || '').trim();
-      return /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s) || /^https?:\/\//i.test(s) || /^\.?\//i.test(s);
+    function findPlayerDisplayName(keyOrName) {
+      const k = nameKey(keyOrName);
+      if (!k) return '';
+      const found = (tvState.players || []).find((p) => nameKey(p && p.name) === k);
+      return found ? String(found.name) : String(keyOrName || '');
     }
 
     function findSelfieByName(name) {
-      var k = String(name || '').trim().toLowerCase();
+      const k = nameKey(name);
       if (!k) return '';
       if (tvState.playerSelfies && isValidPhotoSrc(tvState.playerSelfies[k])) {
         return tvState.playerSelfies[k];
       }
-      var found = (tvState.players || []).find(function (p) {
-        return String(p.name || '').trim().toLowerCase() === k;
-      });
-      var raw = found && (found.selfie || found.selfieDataUrl || found.photo || found.avatar || found.image);
+      const found = (tvState.players || []).find((p) => nameKey(p && p.name) === k);
+      const raw = found && (found.selfie || found.selfieDataUrl || found.photo || found.avatar || found.image);
       return isValidPhotoSrc(raw) ? raw : '';
     }
 
     function normalizeVotesArray(rawVotes, closingObj) {
       if (Array.isArray(rawVotes) && rawVotes.length > 0) {
-        return rawVotes.map(function (v) {
-          return {
-            voterName: String((v && (v.voterName || v.voter)) || 'Giocatore'),
-            targetName: String((v && (v.targetName || v.target)) || '—'),
-            voterSelfie: isValidPhotoSrc(v && (v.voterSelfie || v.voterPhoto)) ? (v.voterSelfie || v.voterPhoto) : ''
-          };
-        });
+        return rawVotes.map((v) => ({
+          voterName: findPlayerDisplayName((v && (v.voterName || v.voter)) || 'Giocatore'),
+          targetName: findPlayerDisplayName((v && (v.targetName || v.target)) || '—'),
+          voterSelfie: isValidPhotoSrc(v && (v.voterSelfie || v.voterPhoto)) ? (v.voterSelfie || v.voterPhoto) : ''
+        }));
       }
       if (closingObj && Array.isArray(closingObj.votes) && closingObj.votes.length > 0) {
-        return closingObj.votes.map(function (v) {
-          return {
-            voterName: String((v && (v.voter || v.voterName)) || 'Giocatore'),
-            targetName: String((v && (v.target || v.targetName)) || '—'),
-            voterSelfie: isValidPhotoSrc(v && (v.voterPhoto || v.voterSelfie)) ? (v.voterPhoto || v.voterSelfie) : ''
-          };
-        });
+        return closingObj.votes.map((v) => ({
+          voterName: findPlayerDisplayName((v && (v.voter || v.voterName)) || 'Giocatore'),
+          targetName: findPlayerDisplayName((v && (v.target || v.targetName)) || '—'),
+          voterSelfie: isValidPhotoSrc(v && (v.voterPhoto || v.voterSelfie)) ? (v.voterPhoto || v.voterSelfie) : ''
+        }));
+      }
+      if (rawVotes && typeof rawVotes === 'object' && !Array.isArray(rawVotes)) {
+        const keys = Object.keys(rawVotes);
+        if (keys.length > 0) {
+          return keys.map((vk) => ({
+            voterName: findPlayerDisplayName(vk),
+            targetName: findPlayerDisplayName(rawVotes[vk] || '—'),
+            voterSelfie: findSelfieByName(vk)
+          }));
+        }
       }
       return [];
     }
@@ -598,41 +448,48 @@
     }
 
     function renderAvatarContent(selfieUrl, name) {
-      var initial = escapeHtml((name || 'G').slice(0, 1).toUpperCase());
+      const initial = escHtml((name || 'G').slice(0, 1).toUpperCase());
       if (isValidPhotoSrc(selfieUrl)) {
-        return '<img src="' + selfieUrl + '" alt="' + escapeHtml(name) + '" />';
+        return `<img src="${selfieUrl}" alt="${escHtml(name)}" />`;
       }
       return initial;
     }
 
     function renderFaceChip(roleLabel, name, selfieUrl, isCrimson) {
-      var initial = escapeHtml((name || 'M').slice(0, 1).toUpperCase());
-      var avatar = isValidPhotoSrc(selfieUrl)
-        ? '<img src="' + selfieUrl + '" alt="' + escapeHtml(name) + '" />'
-        : '<div class="face-chip-initial">' + initial + '</div>';
-      return (
-        '<div class="face-chip ' + (isCrimson ? 'crimson-border' : '') + '">' +
-          avatar +
-          '<div>' +
-            '<div class="face-chip-role">' + escapeHtml(roleLabel) + '</div>' +
-            '<div class="face-chip-name">' + escapeHtml(name || '—') + '</div>' +
-          '</div>' +
-        '</div>'
-      );
+      const initial = escHtml((name || 'M').slice(0, 1).toUpperCase());
+      const avatar = isValidPhotoSrc(selfieUrl)
+        ? `<img src="${selfieUrl}" alt="${escHtml(name)}" />`
+        : `<div class="face-chip-initial">${initial}</div>`;
+      return `
+        <div class="face-chip ${isCrimson ? 'crimson-border' : ''}">
+          ${avatar}
+          <div>
+            <div class="face-chip-role">${escHtml(roleLabel)}</div>
+            <div class="face-chip-name">${escHtml(name || '—')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function normalizeVideoPath(rawSrc, fallbackSrc) {
+      const s = String(rawSrc || '').trim();
+      if (!s) return fallbackSrc || '';
+      if (/^https?:\/\//i.test(s) || s.indexOf('video/') === 0) return s;
+      return 'video/' + s.replace(/^\.\//, '');
     }
 
     function mountVideo(containerSelector, src, forceRestart) {
-      var wrap = document.querySelector(containerSelector);
-      if (!wrap) return;
-      var oldVid = wrap.querySelector('video');
-      var srcChanged = (lastVideoSrc !== src) || forceRestart || !oldVid;
+      const wrap = document.querySelector(containerSelector);
+      if (!wrap || !src) return;
+      const oldVid = wrap.querySelector('video');
+      const srcChanged = (lastVideoSrc !== src) || forceRestart || !oldVid;
 
       if (srcChanged) {
         if (oldVid) {
           try { oldVid.pause(); } catch (_e) {}
           oldVid.remove();
         }
-        var vid = document.createElement('video');
+        const vid = document.createElement('video');
         vid.src = src;
         vid.autoplay = true;
         vid.playsInline = true;
@@ -641,15 +498,15 @@
         lastVideoSrc = src;
         try { vid.load(); } catch (_e) {}
         if (!tvState.tvVideoPaused) {
-          var p = vid.play();
-          if (p && typeof p.catch === 'function') p.catch(function () {});
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
         }
       } else if (oldVid) {
         if (tvState.tvVideoPaused) {
           if (!oldVid.paused) oldVid.pause();
         } else {
-          var p2 = oldVid.play();
-          if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+          const p2 = oldVid.play();
+          if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
         }
       }
     }
@@ -657,35 +514,39 @@
     function applyData(data) {
       if (!data || typeof data !== 'object') return;
 
-      tvState.tvMode = data.tvMode || 'idle';
+      tvState.players = Array.isArray(data.players) ? data.players : [];
+      tvState.playerSelfies = (data.playerSelfies && typeof data.playerSelfies === 'object') ? data.playerSelfies : {};
+      tvState.tvMode = String(data.tvMode || 'idle').trim();
+      tvState.tvVideo = String(data.tvVideo || '').trim();
       tvState.revealedVoteIndex = Number(data.revealedVoteIndex || 0);
       tvState.ovalVotes = normalizeVotesArray(data.ovalVotes, data.ovalClosing);
-      tvState.playerSelfies = (data.playerSelfies && typeof data.playerSelfies === 'object') ? data.playerSelfies : {};
-      tvState.players = Array.isArray(data.players) ? data.players : [];
       tvState.masterName = String(data.masterName || 'Master');
-      var rawMasterSelfie = data.masterSelfie || findSelfieByName(tvState.masterName) || '';
+
+      const rawMasterSelfie = data.masterSelfie || findSelfieByName(tvState.masterName) || '';
       tvState.masterSelfie = isValidPhotoSrc(rawMasterSelfie) ? rawMasterSelfie : '';
       tvState.tvKillTarget = String(data.tvKillTarget || '');
-      var closingTarget = data.ovalClosing && data.ovalClosing.exiledName ? String(data.ovalClosing.exiledName) : '';
+
+      const closingTarget = data.ovalClosing && data.ovalClosing.exiledName ? String(data.ovalClosing.exiledName) : '';
       tvState.tvExileTarget = String(data.tvExileTarget || closingTarget || data.tvKillTarget || '');
       tvState.tvVideoPaused = Boolean(data.tvVideoPaused);
-      var closingTick = data.ovalClosing && data.ovalClosing.tick ? Number(data.ovalClosing.tick) : 0;
+
+      const closingTick = data.ovalClosing && data.ovalClosing.tick ? Number(data.ovalClosing.tick) : 0;
       tvState.tvRevealTick = Number(data.tvRevealTick || closingTick || 0);
 
-      var tObj = (data.roomTimer && typeof data.roomTimer === 'object')
+      const tObj = (data.roomTimer && typeof data.roomTimer === 'object')
         ? data.roomTimer
         : ((data.timer && typeof data.timer === 'object') ? data.timer : data);
 
       if (typeof tObj.timerRunning === 'boolean') tvState.timerRunning = tObj.timerRunning;
       else if (typeof tObj.running === 'boolean') tvState.timerRunning = tObj.running;
 
-      var endVal = Number(tObj.timerEndAt !== undefined ? tObj.timerEndAt : (tObj.endAt !== undefined ? tObj.endAt : tvState.timerEndAt));
-      if (!isNaN(endVal) && endVal >= 0) tvState.timerEndAt = endVal;
+      const endVal = Number(tObj.timerEndAt !== undefined ? tObj.timerEndAt : (tObj.endAt !== undefined ? tObj.endAt : tvState.timerEndAt));
+      if (!Number.isNaN(endVal) && endVal >= 0) tvState.timerEndAt = endVal;
 
-      var remVal = Number(tObj.timerRemainingSec !== undefined ? tObj.timerRemainingSec : (tObj.remainingSec !== undefined ? tObj.remainingSec : tvState.timerRemainingSec));
-      if (!isNaN(remVal) && remVal >= 0) tvState.timerRemainingSec = remVal;
+      const remVal = Number(tObj.timerRemainingSec !== undefined ? tObj.timerRemainingSec : (tObj.remainingSec !== undefined ? tObj.remainingSec : tvState.timerRemainingSec));
+      if (!Number.isNaN(remVal) && remVal >= 0) tvState.timerRemainingSec = remVal;
 
-      var lblVal = tObj.timerLabel !== undefined ? tObj.timerLabel : (tObj.label !== undefined ? tObj.label : (data.timerPhase || data.phase || tvState.timerLabel));
+      const lblVal = tObj.timerLabel !== undefined ? tObj.timerLabel : (tObj.label !== undefined ? tObj.label : (data.timerPhase || data.phase || tvState.timerLabel));
       tvState.timerLabel = String(lblVal || '').trim();
 
       renderTopbarTimer();
@@ -693,231 +554,233 @@
     }
 
     function startParadeLoop() {
-      var cards = Array.from(document.querySelectorAll('#tv-stage .parade-card'));
+      const cards = Array.from(document.querySelectorAll('#tv-stage .parade-card'));
       if (!cards.length) return;
-      var active = 0;
-      function step() {
-        cards.forEach(function (c, i) {
-          c.classList.toggle('active', i === active);
-        });
+      let active = 0;
+      const step = () => {
+        cards.forEach((c, i) => c.classList.toggle('active', i === active));
         active = (active + 1) % cards.length;
-      }
+      };
       step();
       paradeTimer = setInterval(step, 1400);
     }
 
     function renderExileDoorPhase(targetName, selfieUrl) {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      stage.innerHTML =
-        '<div class="media-box">' +
-          '<span class="eyebrow" style="color:var(--crimson);">Esilio dal Tavolo Ovale · Video</span>' +
-          '<h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">' + escapeHtml(targetName || 'Giocatore Esiliato') + '</h2>' +
-          '<div class="video-stage-wrap" id="tv-video-mount">' +
-            '<div class="overlay-badges">' +
-              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
-              renderFaceChip('Esiliato', targetName || 'Giocatore', selfieUrl, true) +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      mountVideo('#tv-video-mount', VIDEO_SOURCES.exile, true);
+      stage.innerHTML = `
+        <div class="media-box">
+          <span class="eyebrow" style="color:var(--crimson);">Esilio dal Tavolo Ovale · Video</span>
+          <h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">${escHtml(targetName || 'Giocatore Esiliato')}</h2>
+          <div class="video-stage-wrap" id="tv-video-mount">
+            <div class="overlay-badges">
+              ${renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false)}
+              ${renderFaceChip('Esiliato', targetName || 'Giocatore', selfieUrl, true)}
+            </div>
+          </div>
+        </div>
+      `;
+      mountVideo('#tv-video-mount', normalizeVideoPath(tvState.tvVideo, VIDEO_SOURCES.exile), true);
     }
 
     function renderExileSelfiePhase(targetName, selfieUrl) {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
       lastVideoSrc = '';
-      stage.innerHTML =
-        '<div class="vote-card" style="border-color:rgba(224,82,96,0.65);">' +
-          '<span class="eyebrow" style="color:#fca5a5;">Esilio dal Tavolo Ovale</span>' +
-          '<div class="selfie-frame crimson-frame">' + renderAvatarContent(selfieUrl, targetName || 'E') + '</div>' +
-          '<div class="voter-sub">Giocatore esiliato</div>' +
-          '<div class="voter-label">' + escapeHtml(targetName || 'Giocatore Esiliato') + '</div>' +
-          '<div class="voted-under-box">' +
-            '<div class="voted-under-eyebrow">Verdetto</div>' +
-            '<div class="voted-under-name" style="font-size:26px;">ESILIATO DAL TAVOLO</div>' +
-          '</div>' +
-        '</div>';
+      stage.innerHTML = `
+        <div class="vote-card" style="border-color:rgba(224,82,96,0.65);">
+          <span class="eyebrow" style="color:#fca5a5;">Esilio dal Tavolo Ovale</span>
+          <div class="selfie-frame crimson-frame">${renderAvatarContent(selfieUrl, targetName || 'E')}</div>
+          <div class="voter-sub">Giocatore esiliato</div>
+          <div class="voter-label">${escHtml(targetName || 'Giocatore Esiliato')}</div>
+          <div class="voted-under-box">
+            <div class="voted-under-eyebrow">Verdetto</div>
+            <div class="voted-under-name" style="font-size:26px;">ESILIATO DAL TAVOLO</div>
+          </div>
+        </div>
+      `;
 
-      exileTimer = setTimeout(function () {
+      exileTimer = setTimeout(() => {
         renderExileDoorPhase(targetName, selfieUrl);
       }, 2400);
     }
 
     function renderIntroParade() {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      var roster = [];
+      const roster = [];
       if (tvState.masterSelfie || tvState.masterName) {
         roster.push({ name: tvState.masterName || 'Master', roleTag: 'Master', selfie: tvState.masterSelfie });
       }
-      (tvState.players || []).forEach(function (p) {
+      (tvState.players || []).forEach((p) => {
         if (!p || !p.name) return;
         roster.push({ name: p.name, roleTag: 'Giocatore', selfie: findSelfieByName(p.name) });
       });
 
-      var cardsHtml = roster.length
-        ? roster.map(function (item) {
-            return (
-              '<div class="parade-card">' +
-                '<div class="parade-avatar">' + renderAvatarContent(item.selfie, item.name) + '</div>' +
-                '<div class="parade-name">' + escapeHtml(item.name) + '</div>' +
-                '<div style="font-size:10px;color:var(--gold);margin-top:2px;font-weight:700;">' + escapeHtml(item.roleTag) + '</div>' +
-              '</div>'
-            );
-          }).join('')
+      const cardsHtml = roster.length
+        ? roster.map((item) => `
+            <div class="parade-card">
+              <div class="parade-avatar">${renderAvatarContent(item.selfie, item.name)}</div>
+              <div class="parade-name">${escHtml(item.name)}</div>
+              <div style="font-size:10px;color:var(--gold);margin-top:2px;font-weight:700;">${escHtml(item.roleTag)}</div>
+            </div>
+          `).join('')
         : '<p class="idle-sub" style="font-size:13px;">Nessun selfie caricato al momento.</p>';
 
-      stage.innerHTML =
-        '<div class="media-box intro-box">' +
-          '<span class="eyebrow">Apertura della Serata · Sfilata al Tavolo</span>' +
-          '<h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">Ombre al Tavolo — ' + escapeHtml(roomCode) + '</h2>' +
-          '<div class="video-stage-wrap" id="tv-video-mount">' +
-            '<div class="overlay-badges">' +
-              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
-              '<span class="badge">Stanza ' + escapeHtml(roomCode) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="parade-strip">' +
-            '<span class="eyebrow">Volti del Tavolo</span>' +
-            '<div class="parade-grid">' + cardsHtml + '</div>' +
-          '</div>' +
-        '</div>';
+      stage.innerHTML = `
+        <div class="media-box intro-box">
+          <span class="eyebrow">Apertura della Serata · Sfilata al Tavolo</span>
+          <h2 style="margin:8px 0 0;font-size:32px;font-weight:900;color:#fff;">Ombre al Tavolo — ${escHtml(roomCode)}</h2>
+          <div class="video-stage-wrap" id="tv-video-mount">
+            <div class="overlay-badges">
+              ${renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false)}
+              <span class="badge badge-Neutro">Stanza ${escHtml(roomCode)}</span>
+            </div>
+          </div>
+          <div class="parade-strip">
+            <span class="eyebrow">Volti del Tavolo</span>
+            <div class="parade-grid">${cardsHtml}</div>
+          </div>
+        </div>
+      `;
 
       startParadeLoop();
-      mountVideo('#tv-video-mount', VIDEO_SOURCES.intro, true);
+      mountVideo('#tv-video-mount', normalizeVideoPath(tvState.tvVideo, VIDEO_SOURCES.intro), true);
     }
 
     function renderNoKillVideoPhase() {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      stage.innerHTML =
-        '<div class="media-box safe-box">' +
-          '<span class="eyebrow" style="color:var(--gold);">La Notte · Nessuna Vittima</span>' +
-          '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">Nessuno è stato eliminato nella notte</h2>' +
-          '<p class="idle-sub" style="margin-top:6px;font-size:14px;">Il tavolo resta al completo al termine della notte.</p>' +
-          '<div class="video-stage-wrap" id="tv-video-mount">' +
-            '<div class="overlay-badges">' +
-              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
-              '<span class="badge">Nessuna Vittima</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      mountVideo('#tv-video-mount', VIDEO_SOURCES.no_kill, true);
+      stage.innerHTML = `
+        <div class="media-box safe-box">
+          <span class="eyebrow" style="color:var(--gold);">La Notte · Nessuna Vittima</span>
+          <h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">Nessuno è stato eliminato nella notte</h2>
+          <p class="idle-sub" style="margin-top:6px;font-size:14px;">Il tavolo resta al completo al termine della notte.</p>
+          <div class="video-stage-wrap" id="tv-video-mount">
+            <div class="overlay-badges">
+              ${renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false)}
+              <span class="badge badge-Neutro">Nessuna Vittima</span>
+            </div>
+          </div>
+        </div>
+      `;
+      mountVideo('#tv-video-mount', normalizeVideoPath(tvState.tvVideo, VIDEO_SOURCES.no_kill), true);
     }
 
     function renderKillVideoPhase(target, targetSelfie) {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      stage.innerHTML =
-        '<div class="media-box">' +
-          '<span class="eyebrow" style="color:var(--crimson);">La Notte · Eliminazione</span>' +
-          '<h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">' + escapeHtml(target || 'Eliminazione') + '</h2>' +
-          '<div class="video-stage-wrap" id="tv-video-mount">' +
-            '<div class="overlay-badges">' +
-              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
-              (target ? renderFaceChip('Eliminato', target, targetSelfie, true) : '') +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      mountVideo('#tv-video-mount', VIDEO_SOURCES.kill, true);
+      stage.innerHTML = `
+        <div class="media-box">
+          <span class="eyebrow" style="color:var(--crimson);">La Notte · Eliminazione</span>
+          <h2 style="margin:8px 0 0;font-size:34px;font-weight:900;color:#fff;">${escHtml(target || 'Eliminazione')}</h2>
+          <div class="video-stage-wrap" id="tv-video-mount">
+            <div class="overlay-badges">
+              ${renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false)}
+              ${target ? renderFaceChip('Eliminato', target, targetSelfie, true) : ''}
+            </div>
+          </div>
+        </div>
+      `;
+      mountVideo('#tv-video-mount', normalizeVideoPath(tvState.tvVideo, VIDEO_SOURCES.kill), true);
     }
 
     function renderKillScene() {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
       lastVideoSrc = '';
-      var target = String(tvState.tvKillTarget || '').trim();
-      if (!target) {
-        var deadList = (tvState.players || []).filter(function (p) { return p && (p.isDead || p.eliminated || p.alive === false); });
-        if (deadList.length) target = String(deadList[deadList.length - 1].name || '').trim();
-      }
-      var targetSelfie = findSelfieByName(target);
+      const target = String(tvState.tvKillTarget || '').trim();
+      const targetSelfie = findSelfieByName(target);
 
       if (!target) {
         renderNoKillVideoPhase();
         return;
       }
 
-      stage.innerHTML =
-        '<div class="vote-card" style="border-color:rgba(224,82,96,0.65);">' +
-          '<span class="eyebrow" style="color:#fca5a5;">La Notte · Eliminazione</span>' +
-          '<div class="selfie-frame crimson-frame">' + renderAvatarContent(targetSelfie, target) + '</div>' +
-          '<div class="voter-sub">Giocatore colpito nella notte</div>' +
-          '<div class="voter-label">' + escapeHtml(target) + '</div>' +
-          '<div class="voted-under-box">' +
-            '<div class="voted-under-eyebrow">Esito</div>' +
-            '<div class="voted-under-name" style="font-size:26px;">ELIMINATO</div>' +
-          '</div>' +
-        '</div>';
+      stage.innerHTML = `
+        <div class="vote-card" style="border-color:rgba(224,82,96,0.65);">
+          <span class="eyebrow" style="color:#fca5a5;">La Notte · Eliminazione</span>
+          <div class="selfie-frame crimson-frame">${renderAvatarContent(targetSelfie, target)}</div>
+          <div class="voter-sub">Giocatore colpito nella notte</div>
+          <div class="voter-label">${escHtml(target)}</div>
+          <div class="voted-under-box">
+            <div class="voted-under-eyebrow">Esito</div>
+            <div class="voted-under-name" style="font-size:26px;">ELIMINATO</div>
+          </div>
+        </div>
+      `;
 
-      exileTimer = setTimeout(function () {
+      exileTimer = setTimeout(() => {
         renderKillVideoPhase(target, targetSelfie);
       }, 2200);
     }
 
     function renderVictoryScene(mode) {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      var info = VICTORY_LABELS[mode] || { title: 'Fine della Partita', subtitle: 'Il destino del tavolo è compiuto.' };
-      var src = VIDEO_SOURCES[mode] || VIDEO_SOURCES.win_fedeli;
+      const info = VICTORY_LABELS[mode] || { title: 'Fine della Partita', subtitle: 'Il destino del tavolo è compiuto.' };
+      const src = normalizeVideoPath(tvState.tvVideo, VIDEO_SOURCES[mode] || VIDEO_SOURCES.win_fedeli);
 
-      stage.innerHTML =
-        '<div class="media-box win-box">' +
-          '<span class="eyebrow">Verdetto Finale</span>' +
-          '<h2 style="margin:8px 0 0;font-size:36px;font-weight:900;color:#fff;">' + escapeHtml(info.title) + '</h2>' +
-          '<p class="idle-sub" style="margin-top:6px;font-size:14px;">' + escapeHtml(info.subtitle) + '</p>' +
-          '<div class="video-stage-wrap" id="tv-video-mount">' +
-            '<div class="overlay-badges">' +
-              renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false) +
-              '<span class="badge">' + escapeHtml(info.title) + '</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
+      stage.innerHTML = `
+        <div class="media-box win-box">
+          <span class="eyebrow">Verdetto Finale</span>
+          <h2 style="margin:8px 0 0;font-size:36px;font-weight:900;color:#fff;">${escHtml(info.title)}</h2>
+          <p class="idle-sub" style="margin-top:6px;font-size:14px;">${escHtml(info.subtitle)}</p>
+          <div class="video-stage-wrap" id="tv-video-mount">
+            <div class="overlay-badges">
+              ${renderFaceChip('Master', tvState.masterName, tvState.masterSelfie, false)}
+              <span class="badge badge-Neutro">${escHtml(info.title)}</span>
+            </div>
+          </div>
+        </div>
+      `;
       mountVideo('#tv-video-mount', src, true);
     }
 
     function renderVotesScene() {
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (!stage) return;
-      var votes = tvState.ovalVotes || [];
+      const votes = tvState.ovalVotes || [];
       if (!votes.length) {
-        stage.innerHTML =
-          '<div class="idle-box">' +
-            '<span class="eyebrow">Tavolo Ovale · Voti</span>' +
-            '<h1 class="idle-title">In attesa dei voti</h1>' +
-            '<p class="idle-sub">I voti verranno rivelati uno alla volta dal Master.</p>' +
-          '</div>';
+        stage.innerHTML = `
+          <div class="idle-box">
+            <span class="eyebrow">Tavolo Ovale · Voti</span>
+            <h1 class="idle-title">In attesa dei voti</h1>
+            <p class="idle-sub">I voti verranno rivelati uno alla volta.</p>
+          </div>
+        `;
         return;
       }
 
-      var idx = Math.max(0, Math.min(votes.length - 1, tvState.revealedVoteIndex));
-      var vote = votes[idx] || {};
-      var voterName = String(vote.voterName || 'Giocatore');
-      var targetName = String(vote.targetName || '—');
-      var voterSelfie = getSelfie(vote);
+      const idx = Math.max(0, Math.min(votes.length - 1, tvState.revealedVoteIndex));
+      const vote = votes[idx] || {};
+      const voterName = String(vote.voterName || 'Giocatore');
+      const targetName = String(vote.targetName || '—');
+      const voterSelfie = getSelfie(vote);
 
-      stage.innerHTML =
-        '<div class="vote-card">' +
-          '<span class="eyebrow">Voto ' + (idx + 1) + ' di ' + votes.length + '</span>' +
-          '<div class="selfie-frame">' + renderAvatarContent(voterSelfie, voterName) + '</div>' +
-          '<div class="voter-sub">Ha votato</div>' +
-          '<div class="voter-label">' + escapeHtml(voterName) + '</div>' +
-          '<div class="voted-under-box">' +
-            '<div class="voted-under-eyebrow">Bersaglio votato</div>' +
-            '<div class="voted-under-name">' + escapeHtml(targetName) + '</div>' +
-          '</div>' +
-        '</div>';
+      stage.innerHTML = `
+        <div class="vote-card">
+          <span class="eyebrow">Voto ${idx + 1} di ${votes.length}</span>
+          <div class="selfie-frame">${renderAvatarContent(voterSelfie, voterName)}</div>
+          <div class="voter-sub">Ha votato</div>
+          <div class="voter-label">${escHtml(voterName)}</div>
+          <div class="voted-under-box">
+            <div class="voted-under-eyebrow">Bersaglio votato</div>
+            <div class="voted-under-name">${escHtml(targetName)}</div>
+          </div>
+        </div>
+      `;
     }
 
     function updateBadge(mode) {
-      var badge = document.getElementById('tv-mode-badge');
+      const badge = document.getElementById('tv-mode-badge');
       if (!badge) return;
-      var map = {
+      const map = {
         idle: 'Stand-by',
         votes: 'Rivelazione Voti',
         intro: 'Ingresso + Sfilata',
         kill: 'La Notte · Eliminazione',
+        no_kill: 'La Notte · Nessuna Vittima',
         exile: 'Video Esilio',
         win_fedeli: 'Vittoria Fedeli',
         win_traditori: 'Vittoria Traditori',
@@ -927,10 +790,18 @@
     }
 
     function renderTv() {
-      var mode = tvState.tvMode || 'idle';
+      const mode = tvState.tvMode || 'idle';
       updateBadge(mode);
 
-      var stateKey = mode + '|' + tvState.tvRevealTick + '|' + tvState.tvKillTarget + '|' + tvState.tvExileTarget + '|' + tvState.revealedVoteIndex;
+      const stateKey = [
+        mode,
+        tvState.tvRevealTick,
+        tvState.tvKillTarget,
+        tvState.tvExileTarget,
+        tvState.revealedVoteIndex,
+        tvState.ovalVotes.length
+      ].join('|');
+
       if (stateKey === lastRenderedKey) {
         mountVideo('#tv-video-mount', lastVideoSrc, false);
         return;
@@ -940,9 +811,10 @@
       clearStageTimers();
 
       if (mode === 'intro') { renderIntroParade(); return; }
+      if (mode === 'no_kill') { renderNoKillVideoPhase(); return; }
       if (mode === 'kill') { renderKillScene(); return; }
       if (mode === 'exile') {
-        var exTarget = tvState.tvExileTarget || 'Giocatore Esiliato';
+        const exTarget = tvState.tvExileTarget || 'Giocatore Esiliato';
         renderExileSelfiePhase(exTarget, findSelfieByName(exTarget));
         return;
       }
@@ -954,36 +826,23 @@
       }
 
       lastVideoSrc = '';
-      var stage = document.getElementById('tv-stage');
+      const stage = document.getElementById('tv-stage');
       if (stage) {
-        stage.innerHTML =
-          '<div class="idle-box">' +
-            '<span class="eyebrow">Schermo Principale · ' + escapeHtml(roomCode) + '</span>' +
-            '<h1 class="idle-title">Ombre al Tavolo</h1>' +
-            '<p class="idle-sub">In attesa di un comando dal Master.</p>' +
-          '</div>';
+        stage.innerHTML = `
+          <div class="idle-box">
+            <span class="eyebrow">Schermo Principale · ${escHtml(roomCode)}</span>
+            <h1 class="idle-title">Ombre al Tavolo</h1>
+            <p class="idle-sub">In attesa di un comando dal Master.</p>
+          </div>
+        `;
       }
     }
 
-    try {
-      var localRaw = localStorage.getItem(ROOM_PREFIX + roomCode);
-      if (localRaw) applyData(JSON.parse(localRaw));
-      else renderTv();
-    } catch (_e) {
-      renderTv();
-    }
+    const localData = readLocalRoom(roomCode);
+    if (localData) applyData(localData);
+    else renderTv();
 
-    if (db) {
-      var ref = doc(db, 'stanze', roomCode);
-      getDoc(ref).then(function (snap) {
-        if (snap.exists()) applyData(snap.data() || {});
-      }).catch(function () {});
-
-      onSnapshot(ref, function (snap) {
-        if (!snap.exists()) return;
-        applyData(snap.data() || {});
-      });
-    }
+    subscribeRoom(db, roomCode, (data) => applyData(data));
   </script>
 </body>
 </html>
