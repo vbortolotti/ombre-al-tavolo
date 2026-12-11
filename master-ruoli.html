@@ -93,17 +93,11 @@
       isValidPhotoSrc,
       loadMissionCatalog
     } from "./ombre-shared.js";
-
-    const ROLE_DETAILS = {
-      assassino: { name: 'Assassino', faction: 'Traditori' },
-      sabotatore: { name: 'Sabotatore', faction: 'Traditori' },
-      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori' },
-      investigatore: { name: 'Investigatore', faction: 'Fedeli' },
-      guardia: { name: 'Guardia', faction: 'Fedeli' },
-      martire: { name: 'Martire', faction: 'Fedeli' },
-      mediatore: { name: 'Mediatore', faction: 'Fedeli' },
-      cacciatore: { name: 'Cacciatore', faction: 'Neutro' }
-    };
+    import {
+      ROLE_CATALOG,
+      buildRoleDeckWithAssassin,
+      promoteSuccessorAssassinIfNeeded
+    } from "./role-rules.js";
 
     const FALLBACK_CATALOG = [
       { id: 'TRD-01', faction: 'Traditori', title: 'Sguardo d’Intesa', type: 'Contatto', repeatable: true, points: 1, desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.' },
@@ -168,37 +162,6 @@
       }
     }
 
-    function shuffleArray(items) {
-      const arr = (items || []).slice();
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function buildRandomRoleDeck(playerCount, allowDuplicates) {
-      const allKeys = Object.keys(ROLE_DETAILS);
-      if (!allKeys.length || playerCount <= 0) return [];
-      if (allowDuplicates) {
-        const dupDeck = [];
-        for (let i = 0; i < playerCount; i++) {
-          dupDeck.push(allKeys[Math.floor(Math.random() * allKeys.length)]);
-        }
-        return dupDeck;
-      }
-      const deck = [];
-      if (playerCount >= 2) {
-        deck.push('assassino', 'investigatore');
-      }
-      let remaining = shuffleArray(allKeys.filter((rk) => rk !== 'assassino' && rk !== 'investigatore'));
-      while (deck.length < playerCount) {
-        if (!remaining.length) remaining = shuffleArray(allKeys);
-        deck.push(remaining.pop());
-      }
-      return shuffleArray(deck.slice(0, playerCount));
-    }
-
     function buildFiveMissionsForFaction(faction, existingList) {
       let pool = state.catalog.filter((item) => String(item.faction || '').toLowerCase() === String(faction || '').toLowerCase());
       if (!pool.length) {
@@ -237,6 +200,15 @@
         else if (m.masterApproved) pts += Number(m.points || 1);
       });
       state.playerPoints[key] = pts;
+    }
+
+    function ensureFactionMissionsForPlayer(player) {
+      if (!player || !player.name || !player.assignedRoleKey || !ROLE_CATALOG[player.assignedRoleKey]) return;
+      const k = nameKey(player.name);
+      const faction = ROLE_CATALOG[player.assignedRoleKey].faction;
+      const built = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
+      state.missionAssignments[k] = built;
+      recomputePlayerPoints(k, built);
     }
 
     async function pushRoomUpdate(extra) {
@@ -291,8 +263,8 @@
       state.allowDuplicateRoles = Boolean(checked);
       state.banner = {
         text: state.allowDuplicateRoles
-          ? 'Ripetizione ruoli casuali ATTIVA: i ruoli possono ripetersi anche con pochi giocatori.'
-          : 'Ripetizione ruoli casuali DISATTIVA: cerca di distribuire ruoli distinti finché disponibili.',
+          ? 'Ripetizione ruoli casuali ATTIVA (viene comunque garantito almeno un Assassino).'
+          : 'Ripetizione ruoli casuali DISATTIVA: distribuisce ruoli distinti finché disponibili.',
         type: 'info'
       };
       await pushRoomUpdate({ allowDuplicateRoles: state.allowDuplicateRoles });
@@ -334,7 +306,19 @@
       state.players = state.players.filter((p) => nameKey(p.name) !== k);
       state.eliminatedPlayers = state.eliminatedPlayers.filter((n) => nameKey(n) !== k);
       purgeEliminatedPlayerFromState(playerName);
-      state.banner = { text: `Giocatore "${playerName}" rimosso dalla stanza.`, type: 'info' };
+
+      const promo = promoteSuccessorAssassinIfNeeded(state.players, state.eliminatedPlayers);
+      state.players = promo.players;
+      if (promo.promotedPlayer) {
+        ensureFactionMissionsForPlayer(promo.promotedPlayer);
+      }
+
+      state.banner = {
+        text: promo.promotedPlayer
+          ? `Giocatore "${playerName}" rimosso: ${promo.promotedPlayer.name} è diventato il nuovo Assassino.`
+          : `Giocatore "${playerName}" rimosso dalla stanza.`,
+        type: 'info'
+      };
       await pushRoomUpdate();
       render();
     };
@@ -343,15 +327,12 @@
       const k = nameKey(playerName);
       const idx = state.players.findIndex((p) => nameKey(p.name) === k);
       if (idx === -1) return;
-      const normalizedRole = roleKey && ROLE_DETAILS[roleKey] ? roleKey : null;
+      const normalizedRole = roleKey && ROLE_CATALOG[roleKey] ? roleKey : null;
       state.players[idx].assignedRoleKey = normalizedRole;
       state.rolesConfirmed = false;
 
       if (normalizedRole) {
-        const rInfo = ROLE_DETAILS[normalizedRole];
-        const built = buildFiveMissionsForFaction(rInfo.faction, state.missionAssignments[k] || []);
-        state.missionAssignments[k] = built;
-        recomputePlayerPoints(k, built);
+        ensureFactionMissionsForPlayer(state.players[idx]);
       }
 
       state.banner = {
@@ -369,23 +350,19 @@
         render();
         return;
       }
-      const deck = buildRandomRoleDeck(activeList.length, state.allowDuplicateRoles);
+      const deck = buildRoleDeckWithAssassin(activeList.length, state.allowDuplicateRoles);
       activeList.forEach((activeP, idx) => {
         const roleKey = deck[idx];
         const targetIdx = state.players.findIndex((p) => nameKey(p.name) === nameKey(activeP.name));
-        if (targetIdx !== -1 && roleKey && ROLE_DETAILS[roleKey]) {
+        if (targetIdx !== -1 && roleKey && ROLE_CATALOG[roleKey]) {
           state.players[targetIdx].assignedRoleKey = roleKey;
-          const k = nameKey(state.players[targetIdx].name);
-          const faction = ROLE_DETAILS[roleKey].faction;
-          const built = buildFiveMissionsForFaction(faction, state.missionAssignments[k] || []);
-          state.missionAssignments[k] = built;
-          recomputePlayerPoints(k, built);
+          ensureFactionMissionsForPlayer(state.players[targetIdx]);
         }
       });
 
       state.rolesConfirmed = false;
       state.banner = {
-        text: `Anteprima ruoli generata per ${activeList.length} giocatori: controlla o modifica i ruoli e poi premi "Conferma assegnazione".`,
+        text: `Anteprima ruoli generata per ${activeList.length} giocatori (con almeno 1 Assassino): premi "Conferma assegnazione".`,
         type: 'info'
       };
       await pushRoomUpdate();
@@ -410,19 +387,30 @@
       state.players[idx].eliminated = nextElim;
       state.players[idx].alive = !nextElim;
       state.players[idx].status = nextElim ? 'eliminated' : 'alive';
+
+      let promoMsg = '';
       if (nextElim) {
         if (!state.eliminatedPlayers.some((n) => nameKey(n) === k)) {
           state.eliminatedPlayers.push(state.players[idx].name);
         }
         purgeEliminatedPlayerFromState(state.players[idx].name);
+
+        const promo = promoteSuccessorAssassinIfNeeded(state.players, state.eliminatedPlayers);
+        state.players = promo.players;
+        if (promo.promotedPlayer) {
+          ensureFactionMissionsForPlayer(promo.promotedPlayer);
+          const prevLabel = ROLE_CATALOG[promo.previousRoleKey]?.name || promo.previousRoleKey;
+          promoMsg = ` · ${promo.promotedPlayer.name} (ex ${prevLabel}) è diventato il nuovo Assassino!`;
+        }
       } else {
         state.eliminatedPlayers = state.eliminatedPlayers.filter((n) => nameKey(n) !== k);
       }
+
       state.banner = {
         text: nextElim
-          ? `Giocatore "${state.players[idx].name}" segnato come eliminato.`
+          ? `Giocatore "${state.players[idx].name}" segnato come eliminato.${promoMsg}`
           : `Giocatore "${state.players[idx].name}" riportato in gioco.`,
-        type: 'info'
+        type: promoMsg ? 'success' : 'info'
       };
       await pushRoomUpdate();
       render();
@@ -444,7 +432,7 @@
     };
 
     window.setCeremonyRole = function (rk) {
-      state.ceremonyRoleKey = rk && ROLE_DETAILS[rk] ? rk : 'assassino';
+      state.ceremonyRoleKey = rk && ROLE_CATALOG[rk] ? rk : 'assassino';
       render();
     };
 
@@ -467,14 +455,14 @@
         '3. Conferma Schede Private',
         '4. Chiusura Cerimonia'
       ];
-      const activeRole = ROLE_DETAILS[state.ceremonyRoleKey] || ROLE_DETAILS.assassino;
+      const activeRole = ROLE_CATALOG[state.ceremonyRoleKey] || ROLE_CATALOG.assassino;
       const rolePlayers = getActivePlayers().filter((p) => p.assignedRoleKey === state.ceremonyRoleKey);
       const stepBtns = steps.map((label, idx) => {
         const cls = state.ceremonyStepIndex === idx ? 'btn-gold' : 'btn-ghost';
         return `<button type="button" class="${cls}" onclick="setCeremonyStep(${idx})">${escHtml(label)}</button>`;
       }).join('');
-      const roleOpts = Object.keys(ROLE_DETAILS).map((rk) =>
-        `<option value="${rk}"${state.ceremonyRoleKey === rk ? ' selected' : ''}>${escHtml(ROLE_DETAILS[rk].name)} (${escHtml(ROLE_DETAILS[rk].faction)})</option>`
+      const roleOpts = Object.keys(ROLE_CATALOG).map((rk) =>
+        `<option value="${rk}"${state.ceremonyRoleKey === rk ? ' selected' : ''}>${escHtml(ROLE_CATALOG[rk].name)} (${escHtml(ROLE_CATALOG[rk].faction)})</option>`
       ).join('');
 
       const holderHtml = rolePlayers.length
@@ -507,13 +495,13 @@
         ? state.players.map((p) => {
             const k = nameKey(p.name);
             const elim = isPlayerEliminated(p.name);
-            const roleKey = p.assignedRoleKey && ROLE_DETAILS[p.assignedRoleKey] ? p.assignedRoleKey : '';
-            const roleObj = roleKey ? ROLE_DETAILS[roleKey] : null;
+            const roleKey = p.assignedRoleKey && ROLE_CATALOG[p.assignedRoleKey] ? p.assignedRoleKey : '';
+            const roleObj = roleKey ? ROLE_CATALOG[roleKey] : null;
             const pts = elim ? 0 : Number(state.playerPoints[k] || 0);
             const safeName = escapeJsSingle(p.name);
 
-            const roleSelectOpts = '<option value="">-- Nessun ruolo --</option>' + Object.keys(ROLE_DETAILS).map((rk) =>
-              `<option value="${rk}"${roleKey === rk ? ' selected' : ''}>${escHtml(ROLE_DETAILS[rk].name)} (${escHtml(ROLE_DETAILS[rk].faction)})</option>`
+            const roleSelectOpts = '<option value="">-- Nessun ruolo --</option>' + Object.keys(ROLE_CATALOG).map((rk) =>
+              `<option value="${rk}"${roleKey === rk ? ' selected' : ''}>${escHtml(ROLE_CATALOG[rk].name)} (${escHtml(ROLE_CATALOG[rk].faction)})</option>`
             ).join('');
 
             const statusBadges = [];
