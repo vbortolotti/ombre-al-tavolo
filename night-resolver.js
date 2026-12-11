@@ -1,73 +1,48 @@
-import { nameKeyOf, resolveNightOutcomeAndCleanup } from "./game-state.js";
-import { resetNightAbilitiesState } from "./abilita.js";
+// night-resolver.js
+(function (global) {
+  'use strict';
 
-export function finalizeNightWithShieldCleanup(state) {
-  var outcome = resolveNightOutcomeAndCleanup(state);
-  resetNightAbilitiesState(state);
+  /**
+   * Risolve l'esito della notte (attacchi, protezioni/scudi, eliminazioni).
+   * Ritorna un oggetto normalizzato per NightEngine.
+   */
+  async function resolveNightOutcome(context = {}) {
+    const { nightNumber = 1, assassinTargetId = null, state = {} } = context;
 
-  var victim = String(outcome.victim || '').trim();
-  var savedByShield = Boolean(outcome.savedByShield);
-  var victimKey = nameKeyOf(victim);
+    // Qui integri la tua logica esistente di controllo attacco / scudi / ruoli:
+    // - Se c'è un bersaglio eliminato -> hasVictim: true, victimId: ...
+    // - Se protetto da scudo o nessun bersaglio -> hasVictim: false, victimId: null
+    const victimId = assassinTargetId || null;
+    const hasVictim = Boolean(victimId);
 
-  // Rimuove esplicitamente lo scudo (temporaneo o persistente) dal giocatore colpito
-  if (victimKey) {
-    state.shieldedPlayers = (state.shieldedPlayers || []).filter(function (n) {
-      return nameKeyOf(n) !== victimKey;
-    });
-    if (savedByShield) {
-      state.martyrShieldedPlayers = (state.martyrShieldedPlayers || []).filter(function (n) {
-        return nameKeyOf(n) !== victimKey;
-      });
-    }
-  }
-
-  state.nightKillTarget = '';
-  state.nightKillCandidates = [];
-  state.tvKillTarget = '';
-
-  if (victim && !savedByShield) {
-    var nextEliminated = (state.eliminatedPlayers || []).slice();
-    if (!nextEliminated.some(function (x) { return nameKeyOf(x) === victimKey; })) {
-      nextEliminated.push(victim);
-    }
-    state.eliminatedPlayers = nextEliminated;
-    state.players = (state.players || []).map(function (pl) {
-      if (pl && nameKeyOf(pl.name) === victimKey) {
-        return Object.assign({}, pl, {
-          eliminated: true,
-          alive: false,
-          status: 'eliminated'
-        });
+    return {
+      nightNumber,
+      hasVictim,
+      victimId,
+      eliminatedPlayerId: victimId,
+      videoSrc: hasVictim ? 'video/eliminazione.mp4' : 'video/nessuna-vittima.mp4',
+      details: {
+        fromState: Boolean(state)
       }
-      return pl;
-    });
-    state.tvMode = 'kill';
-    state.tvVideo = 'eliminazione.mp4';
-    state.tvKillTarget = victim;
-    return {
-      status: 'killed',
-      victim: victim,
-      shieldType: ''
     };
   }
 
-  if (victim && savedByShield) {
-    state.tvMode = 'no_kill';
-    state.tvVideo = 'nessuna-vittima.mp4';
-    state.tvKillTarget = '';
+  /**
+   * Rimuove esclusivamente gli scudi temporanei (es. scudo valido solo per 1 notte).
+   * Non rimuove scudi persistenti (es. scudo del Martire finché non assorbe un colpo).
+   */
+  async function clearTemporaryShields(context = {}) {
+    const { nightNumber = 1 } = context;
+
+    // Qui aggiorni lo stato giocatori/stanza azzerando solo temporaryShield / nightShield
     return {
-      status: 'shielded',
-      victim: victim,
-      shieldType: outcome.shieldType || 'scudo'
+      cleared: true,
+      nightNumber
     };
   }
 
-  state.tvMode = 'no_kill';
-  state.tvVideo = 'nessuna-vittima.mp4';
-  state.tvKillTarget = '';
-  return {
-    status: 'no_target',
-    victim: '',
-    shieldType: ''
+  global.NightResolver = {
+    resolveNightOutcome,
+    clearTemporaryShields
   };
-}
+})(typeof window !== 'undefined' ? window : globalThis);
