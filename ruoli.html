@@ -4,93 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ombre al Tavolo — Spiegazione dei Ruoli</title>
+  <link rel="stylesheet" href="ombre-theme.css" />
   <style>
-    :root {
-      --bg: #0c0e14;
-      --surface: #151924;
-      --surface-2: #1d2230;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --gold: #e5b85c;
-      --crimson: #e05260;
-      --emerald: #3ec98c;
-      --indigo: #7c8cff;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-
-    .app-wrap {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: block;
-    }
-
-    h1 { margin: 2px 0 0; font-size: 25px; font-weight: 800; color: #fff; }
-    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
-    h3 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; }
-    .subtext { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button {
-      font-family: inherit;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .btn-gold { background: var(--gold); color: #0c0e14; border: none; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 12px; }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .badge-Traditori { background: rgba(224, 82, 96, 0.15); color: var(--crimson); border-color: rgba(224, 82, 96, 0.4); }
-    .badge-Fedeli { background: rgba(62, 201, 140, 0.15); color: var(--emerald); border-color: rgba(62, 201, 140, 0.4); }
-    .badge-Neutro { background: rgba(229, 184, 92, 0.15); color: var(--gold); border-color: rgba(229, 184, 92, 0.4); }
+    .app-wrap { max-width: 1020px; }
 
     .roles-grid {
       display: grid;
@@ -125,20 +41,16 @@
       margin-top: 10px;
     }
 
-    .rule-box p {
-      margin: 0;
-      font-size: 13px;
-      color: #e5e7eb;
-    }
+    .rule-box p { margin: 0; font-size: 13px; color: #e5e7eb; }
   </style>
 </head>
 <body>
   <div id="roles-compendium-app" class="app-wrap"></div>
 
-  <script>
-    var ACCESS_KEY = 'ombre_accesso_tavolo_v1';
+  <script type="module">
+    import { readSessionContext, escHtml } from "./ombre-shared.js";
 
-    var ROLES = [
+    const ROLES = [
       {
         key: 'assassino',
         name: 'Assassino',
@@ -194,28 +106,8 @@
       }
     ];
 
-    var activeFilter = 'Tutti';
-
-    function isMasterSession() {
-      try {
-        var params = new URLSearchParams(window.location.search || '');
-        if (params.get('master') === '1' || params.get('role') === 'master') return true;
-        var raw = localStorage.getItem(ACCESS_KEY);
-        if (!raw) return false;
-        var parsed = JSON.parse(raw);
-        var roleVal = String(parsed.role || parsed.accountType || '').toLowerCase();
-        var nameVal = String(parsed.playerName || '').trim().toLowerCase();
-        return roleVal === 'master' || nameVal === 'master';
-      } catch (_e) {
-        return false;
-      }
-    }
-
-    function esc(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const ctx = readSessionContext('Giocatore');
+    let activeFilter = 'Tutti';
 
     window.setFilter = function (f) {
       activeFilter = f || 'Tutti';
@@ -223,75 +115,66 @@
     };
 
     window.goBack = function () {
-      if (isMasterSession()) {
-        window.location.href = 'master.html';
-      } else {
-        window.location.href = 'giocatore.html';
-      }
+      window.location.href = ctx.isMaster ? 'master.html' : 'giocatore.html';
     };
 
-    window.goPlayer = function () { window.location.href = 'giocatore.html'; };
+    window.goPlayer = function () {
+      window.location.href = 'giocatore.html';
+    };
+
     window.goMaster = function () {
-      if (isMasterSession()) {
-        window.location.href = 'master.html';
-      }
+      if (ctx.isMaster) window.location.href = 'master.html';
     };
 
     function render() {
-      var root = document.getElementById('roles-compendium-app');
+      const root = document.getElementById('roles-compendium-app');
       if (!root) return;
 
-      var masterAllowed = isMasterSession();
-      var filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
-      var filterHtml = filters.map(function (f) {
-        return '<button type="button" class="' + (activeFilter === f ? 'btn-gold' : 'btn-ghost') + '" onclick="setFilter(&#39;' + f + '&#39;)">' + esc(f) + '</button>';
-      }).join('');
+      const filters = ['Tutti', 'Fedeli', 'Traditori', 'Neutro'];
+      const filterHtml = filters.map((f) =>
+        `<button type="button" class="${activeFilter === f ? 'btn-gold' : 'btn-ghost'}" onclick="setFilter('${f}')">${escHtml(f)}</button>`
+      ).join('');
 
-      var list = ROLES.filter(function (r) {
-        if (activeFilter === 'Tutti') return true;
-        return r.faction === activeFilter;
-      });
+      const list = ROLES.filter((r) => activeFilter === 'Tutti' || r.faction === activeFilter);
+      const cardsHtml = list.map((r) => `
+        <article class="role-card">
+          <div class="header-row">
+            <h3>${escHtml(r.name)}</h3>
+            <span class="badge badge-${escHtml(r.faction)}">${escHtml(r.faction)}</span>
+          </div>
+          <p class="subtext" style="color:#e5e7eb;margin:0;">${escHtml(r.summary)}</p>
+          ${r.rule ? `<div class="rule-note">${escHtml(r.rule)}</div>` : ''}
+        </article>
+      `).join('');
 
-      var cardsHtml = list.map(function (r) {
-        return (
-          '<article class="role-card">' +
-            '<div class="header-row">' +
-              '<h3>' + esc(r.name) + '</h3>' +
-              '<span class="badge badge-' + esc(r.faction) + '">' + esc(r.faction) + '</span>' +
-            '</div>' +
-            '<p class="subtext" style="color:#e5e7eb;margin:0;">' + esc(r.summary) + '</p>' +
-            (r.rule ? '<div class="rule-note">' + esc(r.rule) + '</div>' : '') +
-          '</article>'
-        );
-      }).join('');
-
-      var navButtonsHtml =
+      const navButtonsHtml =
         '<button type="button" class="btn-gold" onclick="goBack()">← Indietro</button>' +
         '<button type="button" class="btn-ghost" onclick="goPlayer()">Scheda Giocatore</button>' +
-        (masterAllowed ? '<button type="button" class="btn-ghost" onclick="goMaster()">Regia Master</button>' : '');
+        (ctx.isMaster ? '<button type="button" class="btn-ghost" onclick="goMaster()">Regia Master</button>' : '');
 
-      root.innerHTML =
-        '<header class="card">' +
-          '<div class="header-row">' +
-            '<div>' +
-              '<span class="eyebrow">Guida Ufficiale Sempre Accessibile</span>' +
-              '<h1>Ruoli e Regole di Ombre al Tavolo</h1>' +
-              '<p class="subtext">Tutti i ruoli, i poteri speciali e le dinamiche di eliminazione e vittoria.</p>' +
-            '</div>' +
-            '<div class="btn-row">' + navButtonsHtml + '</div>' +
-          '</div>' +
-          '<div class="rule-box">' +
-            '<span class="eyebrow" style="margin-bottom:4px;">Dinamica Chiave · Uccisione, "La Notte", Scudi e Tavolo Ovale</span>' +
-            '<p>L’<strong>Assassino</strong> designa 1 bersaglio a notte (2 se c’è il <strong>Traditore Segreto</strong>, che sceglie quale dei due eliminare) e la morte si risolve nella fase <strong>"La Notte"</strong>. Lo scudo della <strong>Guardia</strong> dura 1 sola notte, mentre quello del <strong>Martire</strong> persiste nelle notti successive finché non blocca un attacco. I giocatori <strong>sabotati</strong> non lo sanno e perdono il potere al momento dell’attivazione. Al <strong>Tavolo Ovale</strong> (prima di ogni Notte eccetto la prima), in caso di ballottaggio a pari voti col <strong>Mediatore</strong> esce l’altro giocatore.</p>' +
-          '</div>' +
-        '</header>' +
-        '<section class="card">' +
-          '<div class="header-row">' +
-            '<div><span class="eyebrow">Elenco Ruoli</span><h2>Filtra per Fazione</h2></div>' +
-            '<div class="btn-row">' + filterHtml + '</div>' +
-          '</div>' +
-          '<div class="roles-grid">' + cardsHtml + '</div>' +
-        '</section>';
+      root.innerHTML = `
+        <header class="card">
+          <div class="header-row">
+            <div>
+              <span class="eyebrow">Guida Ufficiale Sempre Accessibile</span>
+              <h1>Ruoli e Regole di Ombre al Tavolo</h1>
+              <p class="subtext">Tutti i ruoli, i poteri speciali e le dinamiche di eliminazione e vittoria.</p>
+            </div>
+            <div class="btn-row">${navButtonsHtml}</div>
+          </div>
+          <div class="rule-box">
+            <span class="eyebrow" style="margin-bottom:4px;">Dinamica Chiave · Uccisione, "La Notte", Scudi e Tavolo Ovale</span>
+            <p>L’<strong>Assassino</strong> designa 1 bersaglio a notte (2 se c’è il <strong>Traditore Segreto</strong>, che sceglie quale dei due eliminare) e la morte si risolve nella fase <strong>"La Notte"</strong>. Lo scudo della <strong>Guardia</strong> dura 1 sola notte, mentre quello del <strong>Martire</strong> persiste nelle notti successive finché non blocca un attacco. I giocatori <strong>sabotati</strong> non lo sanno e perdono il potere al momento dell’attivazione. Al <strong>Tavolo Ovale</strong> (prima di ogni Notte eccetto la prima), in caso di ballottaggio a pari voti col <strong>Mediatore</strong> esce l’altro giocatore.</p>
+          </div>
+        </header>
+        <section class="card">
+          <div class="header-row">
+            <div><span class="eyebrow">Elenco Ruoli</span><h2>Filtra per Fazione</h2></div>
+            <div class="btn-row">${filterHtml}</div>
+          </div>
+          <div class="roles-grid">${cardsHtml}</div>
+        </section>
+      `;
     }
 
     render();
