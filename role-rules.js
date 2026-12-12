@@ -8,8 +8,14 @@ export const ROLE_CATALOG = {
   guardia: { name: 'Guardia', faction: 'Fedeli' },
   martire: { name: 'Martire', faction: 'Fedeli' },
   mediatore: { name: 'Mediatore', faction: 'Fedeli' },
+  ispiratore: { name: 'Ispiratore', faction: 'Fedeli' },
   cacciatore: { name: 'Cacciatore', faction: 'Neutro' }
 };
+
+export function getPlayerFaction(player) {
+  if (!player || !player.assignedRoleKey) return '';
+  return ROLE_CATALOG[player.assignedRoleKey]?.faction || '';
+}
 
 function shuffle(items) {
   const arr = (items || []).slice();
