@@ -18,6 +18,30 @@ export const DEFAULT_FIREBASE_CONFIG = {
   measurementId: "G-BZ4K22W409"
 };
 
+const MISSION_TEMPLATES_BY_FACTION = {
+  Fedeli: [
+    ['Chiedi un chiarimento', 'Verbale', 'Fai una domanda diretta su un voto o un sospetto del turno.'],
+    ['Difendi una tesi', 'Verbale', 'Argomenta perché un giocatore ti sembra affidabile al tavolo.'],
+    ['Osserva le reazioni', 'Contatto', 'Nota chi cambia postura o tono durante una discussione accesa.'],
+    ['Richiama ai fatti', 'Verbale', 'Riporta il discorso su un evento accaduto nel turno precedente.'],
+    ['Proponi un confronto', 'Verbale', 'Invita due giocatori a chiarire una divergenza davanti a tutti.']
+  ],
+  Traditori: [
+    ['Semina un dubbio', 'Verbale', 'Lancia un sospetto leggero senza accusare apertamente nessuno.'],
+    ['Sposta il focus', 'Verbale', 'Reindirizza la discussione lontano da un compagno di fazione.'],
+    ['Intesa discreta', 'Contatto', 'Scambia un cenno o uno sguardo concordato senza destare sospetti.'],
+    ['Finta apertura', 'Verbale', 'Mostrati d’accordo con un Fedele per guadagnarne la fiducia.'],
+    ['Domanda deviante', 'Verbale', 'Poni una domanda che sembra innocua ma sposta l’attenzione.']
+  ],
+  Neutro: [
+    ['Mantieni il centro', 'Risposta', 'Resta equilibrato quando il tavolo si divide in due fazioni.'],
+    ['Testa le alleanze', 'Verbale', 'Chiedi a qualcuno di esporsi su chi ritiene più pericoloso.'],
+    ['Cambia ritmo', 'Risposta', 'Intervieni con una frase breve quando la discussione si arena.'],
+    ['Lettura del tavolo', 'Contatto', 'Osserva chi parla di più e chi resta in silenzio nei momenti chiave.'],
+    ['Mossa imprevedibile', 'Risposta', 'Rispondi in modo inaspettato a una battuta rivolta al gruppo.']
+  ]
+};
+
 export function getFirebaseConfig() {
   if (typeof window !== 'undefined' && window.OMBRE_FIREBASE_CONFIG && window.OMBRE_FIREBASE_CONFIG.projectId) {
     return window.OMBRE_FIREBASE_CONFIG;
@@ -175,6 +199,49 @@ export function normalizeCatalogMission(item, idx = 0) {
   };
 }
 
+export function expandCatalogToFiveHundred(baseList = []) {
+  const cleanBase = (Array.isArray(baseList) ? baseList : []).map((item, idx) =>
+    normalizeCatalogMission(item, idx)
+  );
+  const result = cleanBase.slice(0, 500);
+  const factions = ['Fedeli', 'Traditori', 'Neutro'];
+  const variants = [
+    'in apertura di turno',
+    'durante il confronto',
+    'prima del voto',
+    'dopo una replica',
+    'con tono calmo',
+    'senza alzare la voce',
+    'con un esempio concreto',
+    'in modo sintetico'
+  ];
+
+  let counter = result.length + 1;
+  while (result.length < 500) {
+    const faction = factions[(counter - 1) % factions.length];
+    const tplGroup = MISSION_TEMPLATES_BY_FACTION[faction];
+    const tpl = tplGroup[(counter - 1) % tplGroup.length];
+    const variant = variants[Math.floor((counter - 1) / tplGroup.length) % variants.length];
+    const repeatable = counter % 3 === 0;
+    const prefix = faction === 'Fedeli' ? 'FED' : (faction === 'Traditori' ? 'TRD' : 'NEU');
+
+    result.push({
+      id: `${prefix}-${String(counter).padStart(3, '0')}`,
+      number: counter,
+      faction,
+      type: tpl[1],
+      difficulty: counter % 5 === 0 ? 'hard' : 'normal',
+      repeatable,
+      points: 1,
+      title: `${tpl[0]} (${variant})`,
+      desc: `${tpl[2]} Variante #${counter}.`
+    });
+    counter += 1;
+  }
+
+  return result;
+}
+
 export async function loadMissionCatalog(fallbackList = []) {
   for (const url of CATALOG_CANDIDATES) {
     try {
@@ -183,9 +250,9 @@ export async function loadMissionCatalog(fallbackList = []) {
       const json = await res.json();
       const rawList = Array.isArray(json) ? json : (Array.isArray(json?.missions) ? json.missions : []);
       if (rawList.length > 0) {
-        return rawList.map((item, idx) => normalizeCatalogMission(item, idx));
+        return expandCatalogToFiveHundred(rawList);
       }
     } catch (_e) {}
   }
-  return (Array.isArray(fallbackList) ? fallbackList : []).map((item, idx) => normalizeCatalogMission(item, idx));
+  return expandCatalogToFiveHundred(fallbackList);
 }
