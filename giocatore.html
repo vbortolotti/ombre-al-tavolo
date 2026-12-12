@@ -6,8 +6,8 @@
   <title>Ombre al Tavolo — Scheda Giocatore</title>
   <link rel="stylesheet" href="ombre-theme.css" />
   <style>
-    .app-wrap { max-width: 860px; }
-    input[type="text"] {
+    .app-wrap { max-width: 880px; }
+    input[type="text"], select {
       width: 100%;
       background: var(--bg);
       color: #fff;
@@ -24,12 +24,14 @@
       border: 2px solid var(--gold);
       background: var(--surface-2);
     }
-    .mission-item {
+    .mission-item, .ability-box, .notebook-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 10px;
+    }
+    .mission-item {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -55,6 +57,13 @@
       padding: 9px 12px;
       font-size: 13px;
     }
+    .traitor-box {
+      background: rgba(224, 82, 96, 0.08);
+      border: 1px solid rgba(224, 82, 96, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -76,13 +85,29 @@
     const ROLE_INFO = {
       assassino: { name: 'Assassino', faction: 'Traditori', desc: 'Designa la vittima notturna (2 candidati se c’è il Traditore Segreto).' },
       sabotatore: { name: 'Sabotatore', faction: 'Traditori', desc: 'Sabota un giocatore: il potere speso non ha effetto.' },
-      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori', desc: 'Conosce i Traditori e decide quale dei 2 candidati eliminare.' },
+      traditore_segreto: { name: 'Traditore Segreto', faction: 'Traditori', desc: 'Conosce i Traditori (non viene rivelato a loro) e sceglie quale dei 2 candidati eliminare.' },
       investigatore: { name: 'Investigatore', faction: 'Fedeli', desc: 'Raccoglie indizi sulle missioni dei Traditori nel taccuino.' },
       guardia: { name: 'Guardia', faction: 'Fedeli', desc: 'Assegna uno scudo notturno temporaneo contro l’Assassino.' },
       martire: { name: 'Martire', faction: 'Fedeli', desc: 'Guadagna punti quando subisce missioni; ha scudo persistente e Smaschera.' },
       mediatore: { name: 'Mediatore', faction: 'Fedeli', desc: 'Voto +1 al Tavolo Ovale con Argomenta; vince i ballottaggi a pari voti.' },
       ispiratore: { name: 'Ispiratore', faction: 'Fedeli', desc: 'Spende 1 punto per provare a donare +1 punto a un giocatore (perso se è un Traditore; esito segreto).' },
       cacciatore: { name: 'Cacciatore', faction: 'Neutro', desc: 'Verifica ruoli (1 pt) o fazioni (5 pt) e vince indovinando 3 ruoli con Uccidi.' }
+    };
+
+    const FACTIONS = ['Fedeli', 'Traditori', 'Neutro'];
+
+    const POWER_COSTS = {
+      kill: 2,
+      sabotage: 1,
+      investigator_clue: 1,
+      guard_shield: 1,
+      martyr_shield: 1,
+      martyr_unmask: 2,
+      mediator_argue: 1,
+      inspirer_give: 1,
+      hunter_clue: 1,
+      hunter_faction: 5,
+      hunter_kill: 3
     };
 
     const db = initFirestore();
@@ -97,12 +122,30 @@
       eliminatedPlayers: [],
       missionAssignments: {},
       playerPoints: {},
-      rolesConfirmed: false,
-      ovalActive: false,
+      shieldedPlayers: [],
+      martyrShieldedPlayers: [],
+      sabotagedPlayers: [],
+      mediatorBoosted: false,
       nightOpen: false,
       nightAlertBanner: '',
+      nightKillTarget: '',
+      nightKillCandidates: [],
+      tvMode: 'idle',
+      tvVideo: '',
+      tvRevealTick: 0,
+      rolesConfirmed: false,
+      ovalActive: false,
+      investigatorNotebook: [],
+      hunterNotebook: [],
       masterChat: [],
+      traitorsChat: [],
       chatDraft: '',
+      traitorChatDraft: '',
+      selectedTargetName: '',
+      selectedRoleGuess: 'assassino',
+      selectedFactionGuess: 'Traditori',
+      hunterTargets: ['', '', ''],
+      hunterRoleGuesses: ['assassino', 'assassino', 'assassino'],
       banner: null
     };
 
@@ -115,11 +158,32 @@
       return (state.players || []).find((p) => nameKey(p && p.name) === k) || null;
     }
 
-    function isEliminated() {
-      const k = myKey();
-      if ((state.eliminatedPlayers || []).some((x) => nameKey(x) === k)) return true;
+    function getMyRoleKey() {
       const p = getMyPlayer();
+      return (p && p.assignedRoleKey) ? String(p.assignedRoleKey) : '';
+    }
+
+    function getMyFaction() {
+      const rk = getMyRoleKey();
+      return ROLE_INFO[rk]?.faction || '';
+    }
+
+    function isEliminatedName(name) {
+      const k = nameKey(name);
+      if (!k) return false;
+      if ((state.eliminatedPlayers || []).some((x) => nameKey(x) === k)) return true;
+      const p = (state.players || []).find((pl) => nameKey(pl && pl.name) === k);
       return Boolean(p && (p.eliminated === true || p.alive === false || p.status === 'eliminated'));
+    }
+
+    function isEliminated() {
+      return isEliminatedName(state.playerName);
+    }
+
+    function getMyPoints() {
+      if (isEliminated()) return 0;
+      const k = myKey();
+      return Math.max(0, Number((state.playerPoints && state.playerPoints[k]) || 0));
     }
 
     function getMyPhoto() {
@@ -128,6 +192,80 @@
       const p = getMyPlayer();
       const raw = p && (p.selfie || p.selfieDataUrl || p.photo);
       return isValidPhotoSrc(raw) ? raw : '';
+    }
+
+    function getAliveTargets(excludeSelf = true) {
+      const myK = myKey();
+      return (state.players || []).filter((p) => {
+        if (!p || !p.name || p.isMaster === true || nameKey(p.name) === 'master') return false;
+        if (isEliminatedName(p.name)) return false;
+        if (excludeSelf && nameKey(p.name) === myK) return false;
+        return true;
+      });
+    }
+
+    function getAllRosterPlayers(excludeSelf = false) {
+      const myK = myKey();
+      return (state.players || []).filter((p) => {
+        if (!p || !p.name || p.isMaster === true || nameKey(p.name) === 'master') return false;
+        if (excludeSelf && nameKey(p.name) === myK) return false;
+        return true;
+      });
+    }
+
+    function consumeSilentSabotageIfAny() {
+      const myK = myKey();
+      const had = (state.sabotagedPlayers || []).some((n) => nameKey(n) === myK);
+      if (had) {
+        state.sabotagedPlayers = (state.sabotagedPlayers || []).filter((n) => nameKey(n) !== myK);
+      }
+      return had;
+    }
+
+    async function spendPointsAndSync(cost, extraPatch = {}) {
+      const myK = myKey();
+      const curPts = getMyPoints();
+      const c = Number(cost || 0);
+      if (curPts < c) {
+        state.banner = { text: `Punti insufficienti: servono ${c} pt, ne hai ${curPts}.`, type: 'error' };
+        render();
+        return false;
+      }
+      state.playerPoints[myK] = Math.max(0, curPts - c);
+      const res = await saveRoomPatch(db, state.roomCode, Object.assign({
+        playerPoints: state.playerPoints,
+        sabotagedPlayers: state.sabotagedPlayers
+      }, extraPatch));
+      state.syncStatus = res.status;
+      return true;
+    }
+
+    function findTraitorMissionClue() {
+      const allLists = Object.values(state.missionAssignments || {});
+      for (const list of allLists) {
+        if (!Array.isArray(list)) continue;
+        for (const m of list) {
+          if (!m) continue;
+          const f = String(m.faction || '').toLowerCase();
+          if (f === 'traditori' || f === 'traitors') {
+            const alreadyKnown = (state.investigatorNotebook || []).some((entry) => entry.title === m.title);
+            if (!alreadyKnown) {
+              return {
+                title: m.title || 'Missione Traditore',
+                type: m.type || 'Verbale',
+                desc: m.desc || '',
+                repeatable: isRepeatableMission(m)
+              };
+            }
+          }
+        }
+      }
+      return {
+        title: 'Sguardo d’Intesa',
+        type: 'Contatto',
+        desc: 'Stabilisci un contatto visivo o un cenno d’intesa discreto al tavolo.',
+        repeatable: true
+      };
     }
 
     async function syncRoom(patch) {
@@ -142,6 +280,10 @@
         state.playerSelfies = Object.assign({}, data.playerSelfies);
       }
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
+      if (Array.isArray(data.shieldedPlayers)) state.shieldedPlayers = data.shieldedPlayers.slice();
+      if (Array.isArray(data.martyrShieldedPlayers)) state.martyrShieldedPlayers = data.martyrShieldedPlayers.slice();
+      if (Array.isArray(data.sabotagedPlayers)) state.sabotagedPlayers = data.sabotagedPlayers.slice();
+      if (typeof data.mediatorBoosted === 'boolean') state.mediatorBoosted = data.mediatorBoosted;
       if (data.missionAssignments && typeof data.missionAssignments === 'object') {
         state.missionAssignments = Object.assign({}, data.missionAssignments);
       }
@@ -152,13 +294,372 @@
       if (typeof data.ovalActive === 'boolean') state.ovalActive = data.ovalActive;
       if (typeof data.nightOpen === 'boolean') state.nightOpen = data.nightOpen;
       if (typeof data.nightAlertBanner === 'string') state.nightAlertBanner = data.nightAlertBanner;
+      if (typeof data.nightKillTarget === 'string') state.nightKillTarget = data.nightKillTarget;
+      if (Array.isArray(data.nightKillCandidates)) state.nightKillCandidates = data.nightKillCandidates.slice();
+      if (typeof data.tvMode === 'string') state.tvMode = data.tvMode;
+      if (typeof data.tvVideo === 'string') state.tvVideo = data.tvVideo;
+      if (typeof data.tvRevealTick === 'number') state.tvRevealTick = Number(data.tvRevealTick);
       if (Array.isArray(data.masterChat)) state.masterChat = data.masterChat.slice();
+      if (Array.isArray(data.traitorsChat)) state.traitorsChat = data.traitorsChat.slice();
+
+      const k = myKey();
+      if (data.investigatorNotebooks && typeof data.investigatorNotebooks === 'object' && Array.isArray(data.investigatorNotebooks[k])) {
+        state.investigatorNotebook = data.investigatorNotebooks[k].slice();
+      }
+      if (data.hunterNotebooks && typeof data.hunterNotebooks === 'object' && Array.isArray(data.hunterNotebooks[k])) {
+        state.hunterNotebook = data.hunterNotebooks[k].slice();
+      }
 
       if (state.ovalActive && !redirectedToOval) {
         redirectedToOval = true;
         window.location.href = `tavola-ovale.html?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerName)}`;
       }
     }
+
+    window.setAbilityTarget = function (val) { state.selectedTargetName = String(val || ''); };
+    window.setAbilityRoleGuess = function (val) { state.selectedRoleGuess = String(val || 'assassino'); };
+    window.setAbilityFactionGuess = function (val) { state.selectedFactionGuess = String(val || 'Traditori'); };
+    window.setHunterSlotTarget = function (idx, val) { state.hunterTargets[Number(idx)] = String(val || ''); };
+    window.setHunterSlotRole = function (idx, val) { state.hunterRoleGuesses[Number(idx)] = String(val || 'assassino'); };
+
+    window.useAssassinKill = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un bersaglio vivo prima di attivare Uccidi.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.kill);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ sabotagedPlayers: state.sabotagedPlayers, playerPoints: state.playerPoints });
+        state.banner = { text: 'Potere attivato: hai speso i punti ma l’azione non ha avuto effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const hasSecretTraitor = (state.players || []).some((p) => p && !isEliminatedName(p.name) && p.assignedRoleKey === 'traditore_segreto');
+      if (hasSecretTraitor) {
+        const cands = (state.nightKillCandidates || []).filter((n) => nameKey(n) !== nameKey(target)).slice(0, 1);
+        cands.push(target);
+        state.nightKillCandidates = cands;
+        if (cands.length >= 2) state.nightKillTarget = cands[0];
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          nightKillCandidates: state.nightKillCandidates,
+          nightKillTarget: state.nightKillTarget
+        });
+        state.banner = { text: `Candidato notturno registrato (${cands.join(' / ')}). Il Traditore Segreto deciderà la vittima.`, type: 'success' };
+      } else {
+        state.nightKillTarget = target;
+        state.nightKillCandidates = [target];
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          nightKillTarget: state.nightKillTarget,
+          nightKillCandidates: state.nightKillCandidates
+        });
+        state.banner = { text: `Bersaglio notturno impostato su ${target}.`, type: 'success' };
+      }
+      render();
+    };
+
+    window.useSabotage = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore da sabotare.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.sabotage);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ sabotagedPlayers: state.sabotagedPlayers, playerPoints: state.playerPoints });
+        state.banner = { text: 'Potere attivato: hai speso i punti ma l’azione non ha avuto effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const tk = nameKey(target);
+      if (!(state.sabotagedPlayers || []).some((n) => nameKey(n) === tk)) {
+        state.sabotagedPlayers.push(target);
+      }
+      await syncRoom({ playerPoints: state.playerPoints, sabotagedPlayers: state.sabotagedPlayers });
+      state.banner = { text: `Azione Sabota registrata su ${target}.`, type: 'success' };
+      render();
+    };
+
+    window.useInvestigatorClue = async function () {
+      const ok = await spendPointsAndSync(POWER_COSTS.investigator_clue);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        const k = myKey();
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          sabotagedPlayers: state.sabotagedPlayers,
+          investigatorNotebooks: { [k]: state.investigatorNotebook }
+        });
+        state.banner = { text: 'Hai speso 1 pt per Indizio, ma il taccuino non ha rilevato nulla.', type: 'info' };
+        render();
+        return;
+      }
+
+      const clue = findTraitorMissionClue();
+      state.investigatorNotebook.push(Object.assign({}, clue, { at: Date.now() }));
+      const k = myKey();
+      await syncRoom({
+        playerPoints: state.playerPoints,
+        sabotagedPlayers: state.sabotagedPlayers,
+        investigatorNotebooks: { [k]: state.investigatorNotebook }
+      });
+      state.banner = { text: `Nuovo indizio aggiunto al taccuino: "${clue.title}".`, type: 'success' };
+      render();
+    };
+
+    window.useGuardShield = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore da difendere con lo scudo notturno.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.guard_shield);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ sabotagedPlayers: state.sabotagedPlayers, playerPoints: state.playerPoints });
+        state.banner = { text: 'Scudo attivato ma privo di effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const tk = nameKey(target);
+      if (!(state.shieldedPlayers || []).some((n) => nameKey(n) === tk)) {
+        state.shieldedPlayers.push(target);
+      }
+      await syncRoom({ playerPoints: state.playerPoints, shieldedPlayers: state.shieldedPlayers });
+      state.banner = { text: `Scudo temporaneo assegnato a ${target} per la notte.`, type: 'success' };
+      render();
+    };
+
+    window.useMartyrShield = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore per lo scudo persistente del Martire.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.martyr_shield);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ sabotagedPlayers: state.sabotagedPlayers, playerPoints: state.playerPoints });
+        state.banner = { text: 'Scudo del Martire attivato ma privo di effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const tk = nameKey(target);
+      if (!(state.martyrShieldedPlayers || []).some((n) => nameKey(n) === tk)) {
+        state.martyrShieldedPlayers.push(target);
+      }
+      await syncRoom({ playerPoints: state.playerPoints, martyrShieldedPlayers: state.martyrShieldedPlayers });
+      state.banner = { text: `Scudo persistente del Martire assegnato a ${target}.`, type: 'success' };
+      render();
+    };
+
+    window.useMartyrUnmask = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore da smascherare.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.martyr_unmask);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ sabotagedPlayers: state.sabotagedPlayers, playerPoints: state.playerPoints });
+        state.banner = { text: 'Smascheramento attivato ma privo di effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const found = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+      const rInfo = found && ROLE_INFO[found.assignedRoleKey] ? ROLE_INFO[found.assignedRoleKey] : { name: 'Ruolo non assegnato', faction: 'Neutro' };
+      state.banner = { text: `${target} ha il ruolo: ${rInfo.name} (${rInfo.faction}).`, type: 'success' };
+      render();
+    };
+
+    window.useMediatorArgue = async function () {
+      const ok = await spendPointsAndSync(POWER_COSTS.mediator_argue);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        state.mediatorBoosted = false;
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          sabotagedPlayers: state.sabotagedPlayers,
+          mediatorBoosted: false
+        });
+        state.banner = { text: 'Argomenta attivato, ma il voto extra non è stato applicato.', type: 'info' };
+        render();
+        return;
+      }
+
+      state.mediatorBoosted = true;
+      await syncRoom({ playerPoints: state.playerPoints, mediatorBoosted: true });
+      state.banner = { text: 'Argomenta attivato: il tuo voto al Tavolo Ovale vale +1.', type: 'success' };
+      render();
+    };
+
+    window.useInspirerTransferPoint = async function () {
+      const target = state.selectedTargetName;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore dal menu a tendina.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.inspirer_give);
+      if (!ok) return;
+
+      const targetPlayer = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+      const targetFaction = targetPlayer && ROLE_INFO[targetPlayer.assignedRoleKey]
+        ? ROLE_INFO[targetPlayer.assignedRoleKey].faction
+        : '';
+      const isTraitor = targetFaction === 'Traditori';
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ playerPoints: state.playerPoints, sabotagedPlayers: state.sabotagedPlayers });
+        state.banner = { text: 'Azione completata: il punto è stato speso.', type: 'info' };
+        render();
+        return;
+      }
+
+      if (!isTraitor) {
+        const tk = nameKey(target);
+        state.playerPoints[tk] = Math.max(0, Number(state.playerPoints[tk] || 0)) + 1;
+      }
+
+      await syncRoom({ playerPoints: state.playerPoints });
+      state.banner = { text: 'Azione completata: il punto è stato speso.', type: 'info' };
+      render();
+    };
+
+    window.useHunterClue = async function () {
+      const target = state.selectedTargetName;
+      const guessRole = state.selectedRoleGuess;
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore da verificare.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.hunter_clue);
+      if (!ok) return;
+
+      const k = myKey();
+      if (consumeSilentSabotageIfAny()) {
+        state.hunterNotebook.push({ targetName: target, guessedRole: guessRole, correct: false, at: Date.now() });
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          sabotagedPlayers: state.sabotagedPlayers,
+          hunterNotebooks: { [k]: state.hunterNotebook }
+        });
+        state.banner = { text: `Verifica su ${target}: ESITO SBAGLIATO.`, type: 'info' };
+        render();
+        return;
+      }
+
+      const found = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+      const isCorrect = Boolean(found && found.assignedRoleKey === guessRole);
+      state.hunterNotebook.push({ targetName: target, guessedRole: guessRole, correct: isCorrect, at: Date.now() });
+      await syncRoom({ playerPoints: state.playerPoints, hunterNotebooks: { [k]: state.hunterNotebook } });
+      state.banner = {
+        text: `Verifica su ${target} per "${(ROLE_INFO[guessRole] || {}).name || guessRole}": ${isCorrect ? 'CORRETTO ✓' : 'SBAGLIATO ✗'}.`,
+        type: isCorrect ? 'success' : 'info'
+      };
+      render();
+    };
+
+    window.useHunterFactionCheck = async function () {
+      const target = state.selectedTargetName;
+      const factionGuess = state.selectedFactionGuess || 'Traditori';
+      if (!target) {
+        state.banner = { text: 'Seleziona un giocatore per verificare la fazione.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.hunter_faction);
+      if (!ok) return;
+
+      const k = myKey();
+      if (consumeSilentSabotageIfAny()) {
+        state.hunterNotebook.push({ targetName: target, guessedFaction: factionGuess, correct: false, at: Date.now() });
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          sabotagedPlayers: state.sabotagedPlayers,
+          hunterNotebooks: { [k]: state.hunterNotebook }
+        });
+        state.banner = { text: `Verifica fazione su ${target}: ESITO NEGATIVO.`, type: 'info' };
+        render();
+        return;
+      }
+
+      const found = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+      const actualFaction = found && ROLE_INFO[found.assignedRoleKey] ? ROLE_INFO[found.assignedRoleKey].faction : '';
+      const isCorrect = Boolean(actualFaction && actualFaction === factionGuess);
+
+      state.hunterNotebook.push({ targetName: target, guessedFaction: factionGuess, correct: isCorrect, at: Date.now() });
+      await syncRoom({ playerPoints: state.playerPoints, hunterNotebooks: { [k]: state.hunterNotebook } });
+      state.banner = {
+        text: `Verifica fazione su ${target} (${factionGuess}): ${isCorrect ? 'CORRETTO ✓' : 'SBAGLIATO ✗'}.`,
+        type: isCorrect ? 'success' : 'info'
+      };
+      render();
+    };
+
+    window.executeHunterKill = async function () {
+      const targets = state.hunterTargets.map((t) => String(t || '').trim());
+      const roles = state.hunterRoleGuesses.map((r) => String(r || '').trim());
+      if (targets.some((t) => !t)) {
+        state.banner = { text: 'Seleziona tutti e 3 i bersagli per attivare Uccidi.', type: 'error' };
+        render();
+        return;
+      }
+      const ok = await spendPointsAndSync(POWER_COSTS.hunter_kill);
+      if (!ok) return;
+
+      if (consumeSilentSabotageIfAny()) {
+        await syncRoom({ playerPoints: state.playerPoints, sabotagedPlayers: state.sabotagedPlayers });
+        state.banner = { text: 'Colpo del Cacciatore attivato ma privo di effetto.', type: 'info' };
+        render();
+        return;
+      }
+
+      const allThreeCorrect = [0, 1, 2].every((idx) => {
+        const found = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(targets[idx]));
+        return Boolean(found && found.assignedRoleKey === roles[idx]);
+      });
+
+      if (allThreeCorrect) {
+        state.tvMode = 'win_solitario';
+        state.tvVideo = 'video/vittoria-solitario.mp4';
+        state.tvRevealTick = Number(state.tvRevealTick || 0) + 1;
+        await syncRoom({
+          playerPoints: state.playerPoints,
+          hunterWinner: state.playerName,
+          tvMode: state.tvMode,
+          tvVideo: state.tvVideo,
+          tvRevealTick: state.tvRevealTick
+        });
+        state.banner = { text: 'VITTORIA SOLITARIA! Hai indovinato tutti e 3 i ruoli e proclamato la vittoria sulla TV.', type: 'success' };
+      } else {
+        state.banner = { text: 'Colpo del Cacciatore non andato a segno: almeno uno dei 3 ruoli non corrisponde.', type: 'error' };
+      }
+      render();
+    };
 
     window.onSelfieUpload = function (file) {
       if (!file) return;
@@ -204,6 +705,266 @@
       await syncRoom({ masterChat: state.masterChat });
       render();
     };
+
+    window.sendTraitorChat = async function () {
+      if (getMyFaction() !== 'Traditori') return;
+      const txt = String(state.traitorChatDraft || '').trim();
+      if (!txt) return;
+      const isSecret = getMyRoleKey() === 'traditore_segreto';
+      const displaySender = isSecret ? 'Traditore Segreto' : state.playerName;
+
+      state.traitorsChat = (state.traitorsChat || []).concat([{
+        id: 'tc_' + Date.now(),
+        fromMaster: false,
+        isSecretTraitor: isSecret,
+        senderName: displaySender,
+        text: txt,
+        createdAt: Date.now()
+      }]).slice(-150);
+      state.traitorChatDraft = '';
+      await syncRoom({ traitorsChat: state.traitorsChat });
+      render();
+    };
+
+    function buildTargetOptions(list, selectedVal) {
+      return '<option value="">-- Seleziona giocatore --</option>' + (list || []).map((p) =>
+        `<option value="${escHtml(p.name)}"${nameKey(p.name) === nameKey(selectedVal) ? ' selected' : ''}>${escHtml(p.name)}${isEliminatedName(p.name) ? ' (Eliminato)' : ''}</option>`
+      ).join('');
+    }
+
+    function buildRoleOptions(selectedRole) {
+      return Object.keys(ROLE_INFO).map((rk) =>
+        `<option value="${rk}"${rk === selectedRole ? ' selected' : ''}>${escHtml(ROLE_INFO[rk].name)}</option>`
+      ).join('');
+    }
+
+    function buildFactionOptions(selectedFaction) {
+      return FACTIONS.map((f) =>
+        `<option value="${escHtml(f)}"${f === selectedFaction ? ' selected' : ''}>${escHtml(f)}</option>`
+      ).join('');
+    }
+
+    function renderAbilitiesAndNotebookSection(roleKey, pts, elim) {
+      if (!state.rolesConfirmed || !roleKey || !ROLE_INFO[roleKey]) {
+        return `
+          <section class="card">
+            <span class="eyebrow">Poteri &amp; Taccuino</span>
+            <h2>Abilità del Ruolo</h2>
+            <p class="subtext" style="margin-top:8px;">Le abilità e il taccuino compariranno qui appena il Master confermerà i ruoli.</p>
+          </section>
+        `;
+      }
+
+      if (elim) {
+        return `
+          <section class="card">
+            <span class="eyebrow">Poteri &amp; Taccuino</span>
+            <h2>Abilità del Ruolo</h2>
+            <p class="subtext" style="margin-top:8px;">Sei eliminato: non puoi più attivare poteri.</p>
+          </section>
+        `;
+      }
+
+      const aliveTargets = getAliveTargets(true);
+      const allTargets = getAllRosterPlayers(true);
+      let controlsHtml = '';
+
+      if (roleKey === 'assassino') {
+        controlsHtml = `
+          <div class="grid-2">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Bersaglio notturno</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-crimson" ${pts < POWER_COSTS.kill ? 'disabled' : ''} onclick="useAssassinKill()">Uccidi (${POWER_COSTS.kill} pt)</button>
+            </div>
+          </div>
+        `;
+      } else if (roleKey === 'sabotatore' || roleKey === 'traditore_segreto') {
+        controlsHtml = `
+          <div class="grid-2">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Bersaglio da sabotare</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-crimson" ${pts < POWER_COSTS.sabotage ? 'disabled' : ''} onclick="useSabotage()">Sabota (${POWER_COSTS.sabotage} pt)</button>
+            </div>
+          </div>
+        `;
+      } else if (roleKey === 'investigatore') {
+        const notesHtml = (state.investigatorNotebook || []).length
+          ? state.investigatorNotebook.map((n) => `<li><strong>${escHtml(n.title)}</strong> (${escHtml(n.type)}) — ${escHtml(n.desc)}</li>`).join('')
+          : '<li class="subtext">Nessun indizio ancora svelato nel taccuino.</li>';
+        controlsHtml = `
+          <div class="btn-row">
+            <button type="button" class="btn-gold" ${pts < POWER_COSTS.investigator_clue ? 'disabled' : ''} onclick="useInvestigatorClue()">Indizio (${POWER_COSTS.investigator_clue} pt)</button>
+          </div>
+          <div class="notebook-box">
+            <span class="eyebrow">Taccuino Investigatore</span>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;">${notesHtml}</ul>
+          </div>
+        `;
+      } else if (roleKey === 'guardia') {
+        controlsHtml = `
+          <div class="grid-2">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore da difendere per la notte</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-emerald" ${pts < POWER_COSTS.guard_shield ? 'disabled' : ''} onclick="useGuardShield()">Difendi (${POWER_COSTS.guard_shield} pt)</button>
+            </div>
+          </div>
+        `;
+      } else if (roleKey === 'martire') {
+        controlsHtml = `
+          <div class="grid-2">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Bersaglio</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-emerald" ${pts < POWER_COSTS.martyr_shield ? 'disabled' : ''} onclick="useMartyrShield()">Difendi (${POWER_COSTS.martyr_shield} pt)</button>
+              <button type="button" class="btn-gold" ${pts < POWER_COSTS.martyr_unmask ? 'disabled' : ''} onclick="useMartyrUnmask()">Smaschera (${POWER_COSTS.martyr_unmask} pt)</button>
+            </div>
+          </div>
+        `;
+      } else if (roleKey === 'mediatore') {
+        controlsHtml = `
+          <div class="btn-row">
+            <button type="button" class="btn-gold" ${pts < POWER_COSTS.mediator_argue ? 'disabled' : ''} onclick="useMediatorArgue()">Argomenta (${POWER_COSTS.mediator_argue} pt)</button>
+            <span class="badge ${state.mediatorBoosted ? 'badge-Fedeli' : 'badge-Muted'}">${state.mediatorBoosted ? 'Voto +1 attivo' : 'Voto standard'}</span>
+          </div>
+        `;
+      } else if (roleKey === 'ispiratore') {
+        controlsHtml = `
+          <div class="grid-2">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore a cui donare il punto</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-emerald" ${pts < POWER_COSTS.inspirer_give ? 'disabled' : ''} onclick="useInspirerTransferPoint()">Dona Punto (${POWER_COSTS.inspirer_give} pt)</button>
+            </div>
+          </div>
+          <p class="subtext" style="margin-top:8px;">Se il bersaglio non è un Traditore riceve +1 punto; se è un Traditore il punto va perso. Non potrai vedere l’esito.</p>
+        `;
+      } else if (roleKey === 'cacciatore') {
+        const slotsHtml = [0, 1, 2].map((idx) => `
+          <div class="grid-2" style="margin-bottom:8px;">
+            <select onchange="setHunterSlotTarget(${idx}, this.value)">${buildTargetOptions(allTargets, state.hunterTargets[idx])}</select>
+            <select onchange="setHunterSlotRole(${idx}, this.value)">${buildRoleOptions(state.hunterRoleGuesses[idx])}</select>
+          </div>
+        `).join('');
+        const hNotesHtml = (state.hunterNotebook || []).length
+          ? state.hunterNotebook.map((n) => {
+              const label = n.guessedFaction
+                ? `${escHtml(n.targetName)} · Fazione: ${escHtml(n.guessedFaction)}`
+                : `${escHtml(n.targetName)} · Ruolo: ${escHtml((ROLE_INFO[n.guessedRole] || {}).name || n.guessedRole)}`;
+              return `<li><strong>${label}</strong> → <strong>${n.correct ? 'CORRETTO' : 'SBAGLIATO'}</strong></li>`;
+            }).join('')
+          : '<li class="subtext">Nessuna verifica registrata nel taccuino.</li>';
+
+        controlsHtml = `
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore da verificare</label>
+              <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(allTargets, state.selectedTargetName)}</select>
+            </div>
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Ruolo ipotizzato (1 pt)</label>
+              <select onchange="setAbilityRoleGuess(this.value)">${buildRoleOptions(state.selectedRoleGuess)}</select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="subtext" style="display:block;margin-bottom:4px;">Fazione ipotizzata (5 pt)</label>
+              <select onchange="setAbilityFactionGuess(this.value)">${buildFactionOptions(state.selectedFactionGuess)}</select>
+            </div>
+            <div class="btn-row" style="align-items:flex-end;">
+              <button type="button" class="btn-gold" ${pts < POWER_COSTS.hunter_clue ? 'disabled' : ''} onclick="useHunterClue()">Indizio Ruolo (${POWER_COSTS.hunter_clue} pt)</button>
+              <button type="button" class="btn-indigo" ${pts < POWER_COSTS.hunter_faction ? 'disabled' : ''} onclick="useHunterFactionCheck()">Verifica Fazione (${POWER_COSTS.hunter_faction} pt)</button>
+            </div>
+          </div>
+          <div class="notebook-box" style="margin-bottom:10px;">
+            <span class="eyebrow">Colpo Finale del Cacciatore (3 bersagli)</span>
+            <div style="margin-top:8px;">${slotsHtml}</div>
+            <button type="button" class="btn-crimson" ${pts < POWER_COSTS.hunter_kill ? 'disabled' : ''} onclick="executeHunterKill()">Uccidi (${POWER_COSTS.hunter_kill} pt)</button>
+          </div>
+          <div class="notebook-box">
+            <span class="eyebrow">Taccuino Cacciatore</span>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;">${hNotesHtml}</ul>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="card card-gold">
+          <div class="header-row">
+            <div>
+              <span class="eyebrow">Poteri &amp; Taccuino</span>
+              <h2>Abilità del Ruolo</h2>
+            </div>
+            <span class="badge badge-Neutro">Punti disponibili: ${pts} pt</span>
+          </div>
+          <div class="ability-box">${controlsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderTraitorsSection(roleKey) {
+      if (!state.rolesConfirmed || getMyFaction() !== 'Traditori') return '';
+
+      const myK = myKey();
+      const isSecretTraitor = roleKey === 'traditore_segreto';
+      const visibleTraitors = (state.players || []).filter((p) => {
+        if (!p || !p.name || p.isMaster === true || nameKey(p.name) === 'master') return false;
+        const rk = String(p.assignedRoleKey || '');
+        const isTraitorFaction = ROLE_INFO[rk]?.faction === 'Traditori';
+        if (!isTraitorFaction) return false;
+        if (nameKey(p.name) === myK) return false;
+        // Il Traditore Segreto non viene mai rivelato agli altri Traditori
+        if (!isSecretTraitor && rk === 'traditore_segreto') return false;
+        return true;
+      });
+
+      const knownHtml = visibleTraitors.length
+        ? visibleTraitors.map((t) => {
+            const rName = ROLE_INFO[t.assignedRoleKey]?.name || 'Traditore';
+            const elimBadge = isEliminatedName(t.name) ? ' <span class="badge badge-Traditori">Eliminato</span>' : '';
+            return `<span class="badge badge-Traditori">${escHtml(t.name)} (${escHtml(rName)})${elimBadge}</span>`;
+          }).join(' ')
+        : '<span class="subtext">Nessun altro Traditore visibile al momento.</span>';
+
+      const tMsgsHtml = (state.traitorsChat || []).length
+        ? state.traitorsChat.map((m) => `
+            <div class="chat-msg">
+              <strong>${escHtml(m.fromMaster ? 'Master' : (m.senderName || 'Traditore'))}:</strong>
+              <span>${escHtml(m.text || '')}</span>
+            </div>
+          `).join('')
+        : '<p class="subtext">Nessun messaggio nella chat dei Traditori.</p>';
+
+      return `
+        <section class="card">
+          <span class="eyebrow eyebrow-crimson">Conclave Segreto</span>
+          <h2>Tavolo dei Traditori</h2>
+          <div class="traitor-box">
+            <span class="eyebrow" style="margin-bottom:6px;">
+              ${isSecretTraitor ? 'Traditori conosciuti (tu resti segreto per loro)' : 'Traditori conosciuti (il Traditore Segreto resta ignoto)'}
+            </span>
+            <div class="btn-row">${knownHtml}</div>
+          </div>
+          <div class="chat-list">${tMsgsHtml}</div>
+          <div class="btn-row" style="margin-top:10px;">
+            <input type="text" value="${escHtml(state.traitorChatDraft)}" oninput="state.traitorChatDraft = this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sendTraitorChat();}" placeholder="${isSecretTraitor ? 'Scrivi come Traditore Segreto...' : 'Scrivi ai Traditori...'}" style="flex:1;" />
+            <button type="button" class="btn-crimson" onclick="sendTraitorChat()">Invia ai Traditori</button>
+          </div>
+        </section>
+      `;
+    }
 
     function render() {
       const root = document.getElementById('player-app');
@@ -265,7 +1026,6 @@
               <p class="subtext">Stanza: <strong class="mono">${escHtml(state.roomCode)}</strong> · Punti: <strong>${pts} pt</strong> ${elim ? '· <strong style="color:var(--crimson);">ELIMINATO</strong>' : ''}</p>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn-gold" onclick="location.href='abilita.html?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerName)}'">Abilità &amp; Taccuino</button>
               <button type="button" class="btn-ghost" onclick="location.href='ruoli.html'">Regolamento</button>
             </div>
           </div>
@@ -300,6 +1060,9 @@
             </div>
           </div>
         </section>
+
+        ${renderAbilitiesAndNotebookSection(roleKey, pts, elim)}
+        ${renderTraitorsSection(roleKey)}
 
         <section class="card">
           <span class="eyebrow">Obiettivi</span>
