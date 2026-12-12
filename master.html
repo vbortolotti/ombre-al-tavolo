@@ -60,7 +60,8 @@
       saveRoomPatch,
       subscribeRoom,
       nameKey,
-      escHtml
+      escHtml,
+      buildCleanRoomState
     } from "./ombre-shared.js";
     import { resolveNightWithEngine } from "./night-resolver.js";
 
@@ -74,6 +75,7 @@
       masterName: ctx.playerName,
       syncStatus: db ? 'Cloud Firestore attivo' : 'Locale',
       players: [],
+      playerSelfies: {},
       eliminatedPlayers: [],
       shieldedPlayers: [],
       martyrShieldedPlayers: [],
@@ -97,10 +99,12 @@
       timerLabel: 'Discussione al Tavolo',
       timerInputMinutes: 5,
       masterChat: [],
+      resetArmed: false,
       banner: null
     };
 
     let timerTickInterval = null;
+    let resetDisarmTimer = null;
 
     const nightEngine = window.NightEngine.createNightEngine({
       initialNightNumber: 1,
@@ -139,6 +143,65 @@
       const res = await saveRoomPatch(db, state.roomCode, extra);
       state.syncStatus = res.status;
     }
+
+    window.armOrExecuteRoomReset = async function () {
+      if (!state.resetArmed) {
+        state.resetArmed = true;
+        if (resetDisarmTimer) clearTimeout(resetDisarmTimer);
+        resetDisarmTimer = setTimeout(() => {
+          state.resetArmed = false;
+          render();
+        }, 6000);
+        state.banner = {
+          text: 'Seconda conferma richiesta: premi di nuovo "Conferma Pulizia Partita" entro 6 secondi per azzerare ruoli, punti, notti e voti.',
+          type: 'info'
+        };
+        render();
+        return;
+      }
+
+      state.resetArmed = false;
+      if (resetDisarmTimer) {
+        clearTimeout(resetDisarmTimer);
+        resetDisarmTimer = null;
+      }
+
+      state.timerRunning = false;
+      state.timerEndAt = 0;
+      state.timerRemainingSec = 0;
+      if (timerTickInterval) {
+        clearInterval(timerTickInterval);
+        timerTickInterval = null;
+      }
+
+      const cleanPayload = buildCleanRoomState(state.roomCode, state.players, state.playerSelfies);
+      Object.assign(state, cleanPayload, {
+        roomTimer: buildRoomTimerPayload(),
+        banner: {
+          text: `Partita ripulita per la stanza ${state.roomCode}: giocatori e selfie mantenuti, ruoli, punti e fasi azzerati.`,
+          type: 'success'
+        }
+      });
+
+      nightEngine.setNightNumber(1);
+      nightEngine.markRoundTableCompleted(true);
+      nightEngine.completeNight();
+
+      await pushRoomUpdate(Object.assign({}, cleanPayload, {
+        roomTimer: buildRoomTimerPayload()
+      }));
+      render();
+    };
+
+    window.cancelRoomReset = function () {
+      state.resetArmed = false;
+      if (resetDisarmTimer) {
+        clearTimeout(resetDisarmTimer);
+        resetDisarmTimer = null;
+      }
+      state.banner = { text: 'Pulizia partita annullata.', type: 'info' };
+      render();
+    };
 
     function getDisplayTimerSeconds() {
       if (state.timerRunning && state.timerEndAt > 0) {
@@ -421,6 +484,9 @@
     function applySnapshot(data) {
       if (!data || typeof data !== 'object') return;
       if (Array.isArray(data.players)) state.players = data.players;
+      if (data.playerSelfies && typeof data.playerSelfies === 'object') {
+        state.playerSelfies = Object.assign({}, data.playerSelfies);
+      }
       if (Array.isArray(data.eliminatedPlayers)) state.eliminatedPlayers = data.eliminatedPlayers.slice();
       if (Array.isArray(data.shieldedPlayers)) state.shieldedPlayers = data.shieldedPlayers.slice();
       if (Array.isArray(data.martyrShieldedPlayers)) state.martyrShieldedPlayers = data.martyrShieldedPlayers.slice();
@@ -466,6 +532,13 @@
             ? `<span class="target-pill">Candidati in attesa: ${escHtml(state.nightKillCandidates.join(' / '))}</span>`
             : '<span class="subtext">Nessun bersaglio ancora designato per questa notte.</span>');
 
+      const resetControlsHtml = state.resetArmed
+        ? `
+            <button type="button" class="btn-crimson" onclick="armOrExecuteRoomReset()">Conferma Pulizia Partita</button>
+            <button type="button" class="btn-ghost" onclick="cancelRoomReset()">Annulla</button>
+          `
+        : '<button type="button" class="btn-ghost" onclick="armOrExecuteRoomReset()">Pulisci Partita</button>';
+
       root.innerHTML = `
         <header class="card">
           <div class="header-row">
@@ -480,6 +553,7 @@
               <button type="button" class="btn-ghost" onclick="location.href='master-chat.html'">Chat</button>
               <button type="button" class="btn-ghost" onclick="window.open('tv.html?room=${encodeURIComponent(state.roomCode)}','_blank')">Apri Schermo TV</button>
               <button type="button" class="btn-ghost" onclick="location.href='ruoli.html?master=1'">Regolamento</button>
+              ${resetControlsHtml}
             </div>
           </div>
         </header>
