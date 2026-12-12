@@ -100,6 +100,7 @@
       win_traditori: 'Vittoria Traditori',
       win_solitario: 'Vittoria Cacciatore',
       night_kill: 'Esito Notturno',
+      no_kill: 'Nessuna vittima',
       exile: 'Esilio dal Tavolo'
     };
 
@@ -159,6 +160,7 @@
       banner: null
     };
 
+    window.ombrePlayerState = state;
     let redirectedToOval = false;
 
     function myKey() { return nameKey(state.playerName); }
@@ -325,6 +327,14 @@
         window.location.href = `tavola-ovale.html?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerName)}`;
       }
     }
+
+    window.setChatDraft = function (val) {
+      state.chatDraft = String(val || '');
+    };
+
+    window.setTraitorChatDraft = function (val) {
+      state.traitorChatDraft = String(val || '');
+    };
 
     window.toggleReplayVideo = function (open) {
       state.replayVideoOpen = Boolean(open);
@@ -973,7 +983,7 @@
           </div>
           <div class="chat-list">${tMsgsHtml}</div>
           <div class="btn-row" style="margin-top:10px;">
-            <input type="text" value="${escHtml(state.traitorChatDraft)}" oninput="state.traitorChatDraft = this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sendTraitorChat();}" placeholder="${isSecretTraitor ? 'Scrivi come Traditore Segreto...' : 'Scrivi ai Traditori...'}" style="flex:1;" />
+            <input type="text" value="${escHtml(state.traitorChatDraft)}" oninput="setTraitorChatDraft(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sendTraitorChat();}" placeholder="${isSecretTraitor ? 'Scrivi come Traditore Segreto...' : 'Scrivi ai Traditori...'}" style="flex:1;" />
             <button type="button" class="btn-crimson" onclick="sendTraitorChat()">Invia ai Traditori</button>
           </div>
         </section>
@@ -1117,7 +1127,7 @@
           <h2>Chat con il Master</h2>
           <div class="chat-list">${msgsHtml}</div>
           <div class="btn-row" style="margin-top:10px;">
-            <input type="text" value="${escHtml(state.chatDraft)}" oninput="state.chatDraft = this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sendPlayerChat();}" placeholder="Scrivi al Master..." style="flex:1;" />
+            <input type="text" value="${escHtml(state.chatDraft)}" oninput="setChatDraft(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sendPlayerChat();}" placeholder="Scrivi al Master..." style="flex:1;" />
             <button type="button" class="btn-gold" onclick="sendPlayerChat()">Invia</button>
           </div>
         </section>
