@@ -33,7 +33,7 @@ const POWER_COSTS = {
   mediator_argue: 1,
   inspirer_give: 1,
   hunter_clue: 1,
-  hunter_faction: 5,
+  hunter_faction: 1,
   hunter_kill: 3
 };
 
