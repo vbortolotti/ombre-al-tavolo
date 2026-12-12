@@ -17,8 +17,11 @@ const ROLE_LABELS = {
   guardia: { name: 'Guardia', faction: 'Fedeli' },
   martire: { name: 'Martire', faction: 'Fedeli' },
   mediatore: { name: 'Mediatore', faction: 'Fedeli' },
+  ispiratore: { name: 'Ispiratore', faction: 'Fedeli' },
   cacciatore: { name: 'Cacciatore', faction: 'Neutro' }
 };
+
+const FACTIONS = ['Fedeli', 'Traditori', 'Neutro'];
 
 const POWER_COSTS = {
   kill: 2,
@@ -28,7 +31,9 @@ const POWER_COSTS = {
   martyr_shield: 1,
   martyr_unmask: 2,
   mediator_argue: 1,
+  inspirer_give: 1,
   hunter_clue: 1,
+  hunter_faction: 5,
   hunter_kill: 3
 };
 
@@ -58,6 +63,7 @@ const state = {
   hunterNotebook: [],
   selectedTargetName: '',
   selectedRoleGuess: 'assassino',
+  selectedFactionGuess: 'Traditori',
   hunterTargets: ['', '', ''],
   hunterRoleGuesses: ['assassino', 'assassino', 'assassino'],
   banner: null
@@ -108,11 +114,6 @@ function getAllRosterPlayers(excludeSelf = false) {
     if (excludeSelf && nameKey(p.name) === myK) return false;
     return true;
   });
-}
-
-function isSabotagedNow() {
-  const myK = getMyKey();
-  return (state.sabotagedPlayers || []).some((n) => nameKey(n) === myK);
 }
 
 function consumeSilentSabotageIfAny() {
@@ -203,6 +204,7 @@ function findTraitorMissionClue() {
 
 window.setAbilityTarget = function (val) { state.selectedTargetName = String(val || ''); };
 window.setAbilityRoleGuess = function (val) { state.selectedRoleGuess = String(val || 'assassino'); };
+window.setAbilityFactionGuess = function (val) { state.selectedFactionGuess = String(val || 'Traditori'); };
 window.setHunterSlotTarget = function (idx, val) { state.hunterTargets[Number(idx)] = String(val || ''); };
 window.setHunterSlotRole = function (idx, val) { state.hunterRoleGuesses[Number(idx)] = String(val || 'assassino'); };
 
@@ -408,6 +410,45 @@ window.useMediatorArgue = async function () {
   renderAbilities();
 };
 
+window.useInspirerTransferPoint = async function () {
+  const target = state.selectedTargetName;
+  if (!target) {
+    state.banner = { text: 'Seleziona un giocatore dal menu a tendina.', type: 'error' };
+    renderAbilities();
+    return;
+  }
+  const ok = await spendPointsAndSync(POWER_COSTS.inspirer_give);
+  if (!ok) return;
+
+  const targetPlayer = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+  const targetFaction = targetPlayer && ROLE_LABELS[targetPlayer.assignedRoleKey]
+    ? ROLE_LABELS[targetPlayer.assignedRoleKey].faction
+    : '';
+  const isTraitor = targetFaction === 'Traditori';
+
+  if (consumeSilentSabotageIfAny()) {
+    await saveRoomPatch(db, state.roomCode, {
+      playerPoints: state.playerPoints,
+      sabotagedPlayers: state.sabotagedPlayers
+    });
+    state.banner = { text: 'Azione completata: il punto è stato speso.', type: 'info' };
+    renderAbilities();
+    return;
+  }
+
+  if (!isTraitor) {
+    const tk = nameKey(target);
+    state.playerPoints[tk] = Math.max(0, Number(state.playerPoints[tk] || 0)) + 1;
+  }
+
+  await saveRoomPatch(db, state.roomCode, {
+    playerPoints: state.playerPoints
+  });
+
+  state.banner = { text: 'Azione completata: il punto è stato speso.', type: 'info' };
+  renderAbilities();
+};
+
 window.useHunterClue = async function () {
   const target = state.selectedTargetName;
   const guessRole = state.selectedRoleGuess;
@@ -453,6 +494,57 @@ window.useHunterClue = async function () {
   });
   state.banner = {
     text: `Verifica su ${target} per "${(ROLE_LABELS[guessRole] || {}).name || guessRole}": ${isCorrect ? 'CORRETTO ✓' : 'SBAGLIATO ✗'}.`,
+    type: isCorrect ? 'success' : 'info'
+  };
+  renderAbilities();
+};
+
+window.useHunterFactionCheck = async function () {
+  const target = state.selectedTargetName;
+  const factionGuess = state.selectedFactionGuess || 'Traditori';
+  if (!target) {
+    state.banner = { text: 'Seleziona un giocatore per verificare la fazione.', type: 'error' };
+    renderAbilities();
+    return;
+  }
+  const ok = await spendPointsAndSync(POWER_COSTS.hunter_faction);
+  if (!ok) return;
+
+  if (consumeSilentSabotageIfAny()) {
+    state.hunterNotebook.push({
+      targetName: target,
+      guessedFaction: factionGuess,
+      correct: false,
+      at: Date.now()
+    });
+    const myK = getMyKey();
+    await saveRoomPatch(db, state.roomCode, {
+      playerPoints: state.playerPoints,
+      sabotagedPlayers: state.sabotagedPlayers,
+      hunterNotebooks: { [myK]: state.hunterNotebook }
+    });
+    state.banner = { text: `Verifica fazione su ${target}: ESITO NEGATIVO.`, type: 'info' };
+    renderAbilities();
+    return;
+  }
+
+  const found = (state.players || []).find((p) => nameKey(p && p.name) === nameKey(target));
+  const actualFaction = found && ROLE_LABELS[found.assignedRoleKey] ? ROLE_LABELS[found.assignedRoleKey].faction : '';
+  const isCorrect = Boolean(actualFaction && actualFaction === factionGuess);
+
+  state.hunterNotebook.push({
+    targetName: target,
+    guessedFaction: factionGuess,
+    correct: isCorrect,
+    at: Date.now()
+  });
+  const myK = getMyKey();
+  await saveRoomPatch(db, state.roomCode, {
+    playerPoints: state.playerPoints,
+    hunterNotebooks: { [myK]: state.hunterNotebook }
+  });
+  state.banner = {
+    text: `Verifica fazione su ${target} (${factionGuess}): ${isCorrect ? 'CORRETTO ✓' : 'SBAGLIATO ✗'}.`,
     type: isCorrect ? 'success' : 'info'
   };
   renderAbilities();
@@ -508,6 +600,12 @@ function buildTargetOptions(list, selectedVal) {
 function buildRoleOptions(selectedRole) {
   return Object.keys(ROLE_LABELS).map((rk) =>
     `<option value="${rk}"${rk === selectedRole ? ' selected' : ''}>${escHtml(ROLE_LABELS[rk].name)}</option>`
+  ).join('');
+}
+
+function buildFactionOptions(selectedFaction) {
+  return FACTIONS.map((f) =>
+    `<option value="${escHtml(f)}"${f === selectedFaction ? ' selected' : ''}>${escHtml(f)}</option>`
   ).join('');
 }
 
@@ -602,6 +700,19 @@ export function renderAbilities() {
         <span class="badge ${state.mediatorBoosted ? 'badge-Fedeli' : 'badge-Muted'}">${state.mediatorBoosted ? 'Voto +1 attivo' : 'Voto standard'}</span>
       </div>
     `;
+  } else if (myRoleKey === 'ispiratore') {
+    bodyHtml = `
+      <div class="grid-2">
+        <div>
+          <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore a cui donare il punto</label>
+          <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(aliveTargets, state.selectedTargetName)}</select>
+        </div>
+        <div class="btn-row" style="align-items:flex-end;">
+          <button type="button" class="btn-emerald" ${pts < POWER_COSTS.inspirer_give ? 'disabled' : ''} onclick="useInspirerTransferPoint()">Dona Punto (${POWER_COSTS.inspirer_give} pt)</button>
+        </div>
+      </div>
+      <p class="subtext" style="margin-top:10px;">Se il bersaglio non è un Traditore riceve +1 punto; se è un Traditore il punto va perso. Non potrai vedere l’esito.</p>
+    `;
   } else if (myRoleKey === 'cacciatore') {
     const slotsHtml = [0, 1, 2].map((idx) => `
       <div class="grid-2" style="margin-bottom:8px;">
@@ -610,22 +721,34 @@ export function renderAbilities() {
       </div>
     `).join('');
     const hNotesHtml = (state.hunterNotebook || []).length
-      ? state.hunterNotebook.map((n) => `<li><strong>${escHtml(n.targetName)}</strong> · Ruolo: ${escHtml((ROLE_LABELS[n.guessedRole] || {}).name || n.guessedRole)} → <strong>${n.correct ? 'CORRETTO' : 'SBAGLIATO'}</strong></li>`).join('')
+      ? state.hunterNotebook.map((n) => {
+          const label = n.guessedFaction
+            ? `${escHtml(n.targetName)} · Fazione: ${escHtml(n.guessedFaction)}`
+            : `${escHtml(n.targetName)} · Ruolo: ${escHtml((ROLE_LABELS[n.guessedRole] || {}).name || n.guessedRole)}`;
+          return `<li><strong>${label}</strong> → <strong>${n.correct ? 'CORRETTO' : 'SBAGLIATO'}</strong></li>`;
+        }).join('')
       : '<li class="subtext">Nessuna verifica registrata nel taccuino.</li>';
 
     bodyHtml = `
       <div class="grid-2" style="margin-bottom:14px;">
         <div>
-          <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore per Indizio</label>
+          <label class="subtext" style="display:block;margin-bottom:4px;">Giocatore da verificare</label>
           <select onchange="setAbilityTarget(this.value)">${buildTargetOptions(allTargets, state.selectedTargetName)}</select>
         </div>
         <div>
-          <label class="subtext" style="display:block;margin-bottom:4px;">Ruolo ipotizzato</label>
+          <label class="subtext" style="display:block;margin-bottom:4px;">Ruolo ipotizzato (1 pt)</label>
           <select onchange="setAbilityRoleGuess(this.value)">${buildRoleOptions(state.selectedRoleGuess)}</select>
         </div>
       </div>
-      <div class="btn-row" style="margin-bottom:14px;">
-        <button type="button" class="btn-gold" ${pts < POWER_COSTS.hunter_clue ? 'disabled' : ''} onclick="useHunterClue()">Indizio (${POWER_COSTS.hunter_clue} pt)</button>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label class="subtext" style="display:block;margin-bottom:4px;">Fazione ipotizzata (5 pt)</label>
+          <select onchange="setAbilityFactionGuess(this.value)">${buildFactionOptions(state.selectedFactionGuess)}</select>
+        </div>
+        <div class="btn-row" style="align-items:flex-end;">
+          <button type="button" class="btn-gold" ${pts < POWER_COSTS.hunter_clue ? 'disabled' : ''} onclick="useHunterClue()">Indizio Ruolo (${POWER_COSTS.hunter_clue} pt)</button>
+          <button type="button" class="btn-indigo" ${pts < POWER_COSTS.hunter_faction ? 'disabled' : ''} onclick="useHunterFactionCheck()">Verifica Fazione (${POWER_COSTS.hunter_faction} pt)</button>
+        </div>
       </div>
       <div class="status-box" style="margin-bottom:14px;">
         <span class="eyebrow">Colpo Finale del Cacciatore (3 bersagli)</span>
