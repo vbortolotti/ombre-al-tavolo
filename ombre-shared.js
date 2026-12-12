@@ -255,6 +255,8 @@ export async function loadMissionCatalog(fallbackList = []) {
     } catch (_e) {}
   }
   return expandCatalogToFiveHundred(fallbackList);
+}
+
 export function buildCleanRoomState(roomCode, existingPlayers = [], existingSelfies = {}) {
   const cleanPlayers = (Array.isArray(existingPlayers) ? existingPlayers : []).map((p) =>
     Object.assign({}, p, {
@@ -299,5 +301,4 @@ export function buildCleanRoomState(roomCode, existingPlayers = [], existingSelf
     hunterNotebooks: {},
     hunterWinner: ''
   };
-}
 }
