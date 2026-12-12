@@ -91,7 +91,16 @@
       martire: { name: 'Martire', faction: 'Fedeli', desc: 'Guadagna punti quando subisce missioni; ha scudo persistente e Smaschera.' },
       mediatore: { name: 'Mediatore', faction: 'Fedeli', desc: 'Voto +1 al Tavolo Ovale con Argomenta; vince i ballottaggi a pari voti.' },
       ispiratore: { name: 'Ispiratore', faction: 'Fedeli', desc: 'Spende 1 punto per provare a donare +1 punto a un giocatore (perso se è un Traditore; esito segreto).' },
-      cacciatore: { name: 'Cacciatore', faction: 'Neutro', desc: 'Verifica ruoli (1 pt) o fazioni (5 pt) e vince indovinando 3 ruoli con Uccidi.' }
+      cacciatore: { name: 'Cacciatore', faction: 'Neutro', desc: 'Verifica ruoli (1 pt) o fazioni (1 pt) e vince indovinando 3 ruoli con Uccidi.' }
+    };
+
+    const TV_MODE_LABELS = {
+      intro: 'Ingresso & Sfilata',
+      win_fedeli: 'Vittoria Fedeli',
+      win_traditori: 'Vittoria Traditori',
+      win_solitario: 'Vittoria Cacciatore',
+      night_kill: 'Esito Notturno',
+      exile: 'Esilio dal Tavolo'
     };
 
     const FACTIONS = ['Fedeli', 'Traditori', 'Neutro'];
@@ -133,6 +142,7 @@
       tvMode: 'idle',
       tvVideo: '',
       tvRevealTick: 0,
+      replayVideoOpen: false,
       rolesConfirmed: false,
       ovalActive: false,
       investigatorNotebook: [],
@@ -315,6 +325,11 @@
         window.location.href = `tavola-ovale.html?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerName)}`;
       }
     }
+
+    window.toggleReplayVideo = function (open) {
+      state.replayVideoOpen = Boolean(open);
+      render();
+    };
 
     window.setAbilityTarget = function (val) { state.selectedTargetName = String(val || ''); };
     window.setAbilityRoleGuess = function (val) { state.selectedRoleGuess = String(val || 'assassino'); };
@@ -925,7 +940,6 @@
         const isTraitorFaction = ROLE_INFO[rk]?.faction === 'Traditori';
         if (!isTraitorFaction) return false;
         if (nameKey(p.name) === myK) return false;
-        // Il Traditore Segreto non viene mai rivelato agli altri Traditori
         if (!isSecretTraitor && rk === 'traditore_segreto') return false;
         return true;
       });
@@ -985,6 +999,32 @@
         return !targetK || targetK === k || senderK === k;
       });
 
+      const replayVideoHtml = state.tvVideo
+        ? `
+            <section class="card">
+              <div class="header-row">
+                <div>
+                  <span class="eyebrow">Replay Regia</span>
+                  <h2>Ultimo Video Trasmesso</h2>
+                  <p class="subtext">Clip: <strong>${escHtml(TV_MODE_LABELS[state.tvMode] || state.tvMode || 'Clip di scena')}</strong></p>
+                </div>
+                <div class="btn-row">
+                  ${!state.replayVideoOpen
+                    ? '<button type="button" class="btn-gold" onclick="toggleReplayVideo(true)">Rivedi Video</button>'
+                    : '<button type="button" class="btn-ghost" onclick="toggleReplayVideo(false)">Chiudi Player</button>'}
+                </div>
+              </div>
+              ${state.replayVideoOpen
+                ? `
+                    <div style="margin-top:12px;">
+                      <video src="${escHtml(state.tvVideo)}" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;background:#000;"></video>
+                    </div>
+                  `
+                : ''}
+            </section>
+          `
+        : '';
+
       const missionsHtml = roleKey === 'martire'
         ? '<p class="subtext" style="margin-top:10px;">Come <strong>Martire</strong> non visualizzi le tue missioni: guadagni punti quando subisci le missioni del tavolo.</p>'
         : (missions.length
@@ -1026,6 +1066,7 @@
               <p class="subtext">Stanza: <strong class="mono">${escHtml(state.roomCode)}</strong> · Punti: <strong>${pts} pt</strong> ${elim ? '· <strong style="color:var(--crimson);">ELIMINATO</strong>' : ''}</p>
             </div>
             <div class="btn-row">
+              <button type="button" class="btn-gold" onclick="window.open('tv.html?room=' + encodeURIComponent(state.roomCode), '_blank', 'noopener,noreferrer')">Schermo TV</button>
               <button type="button" class="btn-ghost" onclick="location.href='ruoli.html'">Regolamento</button>
             </div>
           </div>
@@ -1063,6 +1104,7 @@
 
         ${renderAbilitiesAndNotebookSection(roleKey, pts, elim)}
         ${renderTraitorsSection(roleKey)}
+        ${replayVideoHtml}
 
         <section class="card">
           <span class="eyebrow">Obiettivi</span>
