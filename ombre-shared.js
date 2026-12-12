@@ -255,4 +255,49 @@ export async function loadMissionCatalog(fallbackList = []) {
     } catch (_e) {}
   }
   return expandCatalogToFiveHundred(fallbackList);
+export function buildCleanRoomState(roomCode, existingPlayers = [], existingSelfies = {}) {
+  const cleanPlayers = (Array.isArray(existingPlayers) ? existingPlayers : []).map((p) =>
+    Object.assign({}, p, {
+      assignedRoleKey: null,
+      eliminated: false,
+      alive: true,
+      status: 'alive'
+    })
+  );
+
+  return {
+    roomCode,
+    players: cleanPlayers,
+    playerSelfies: existingSelfies && typeof existingSelfies === 'object' ? Object.assign({}, existingSelfies) : {},
+    missionAssignments: {},
+    playerPoints: {},
+    shieldedPlayers: [],
+    martyrShieldedPlayers: [],
+    sabotagedPlayers: [],
+    eliminatedPlayers: [],
+    mediatorBoosted: false,
+    rolesConfirmed: false,
+    nightOpen: false,
+    firstNightDone: false,
+    nightCount: 0,
+    nightKillTarget: '',
+    nightKillCandidates: [],
+    ovalActive: false,
+    ovalRoundCount: 0,
+    ovalVotes: {},
+    ovalClosing: null,
+    tvMode: 'idle',
+    tvVideo: '',
+    tvKillTarget: '',
+    tvExileTarget: '',
+    tvVideoPaused: false,
+    tvRevealTick: 0,
+    revealedVoteIndex: 0,
+    nightAlertBanner: '',
+    masterChat: [],
+    investigatorNotebooks: {},
+    hunterNotebooks: {},
+    hunterWinner: ''
+  };
+}
 }
